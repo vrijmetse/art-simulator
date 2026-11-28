@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bddjcj6v3wplc"
-path="res://.godot/imported/kamar_art_small_lightmap.png-bf7d1e9fcb9f721e8fd19b88848e5114.ctex"
+path.astc="res://.godot/imported/kamar_art_small_lightmap.png-bf7d1e9fcb9f721e8fd19b88848e5114.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/lightmaps/kamar_art_small_lightmap.png"
-dest_files=["res://.godot/imported/kamar_art_small_lightmap.png-bf7d1e9fcb9f721e8fd19b88848e5114.ctex"]
+dest_files=["res://.godot/imported/kamar_art_small_lightmap.png-bf7d1e9fcb9f721e8fd19b88848e5114.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

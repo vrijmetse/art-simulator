@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dfri4o0y6u183"
-path="res://.godot/imported/kampung_street_lightmap.png-1a3f56dac2de30d51f27d78d65e75a15.ctex"
+path.astc="res://.godot/imported/kampung_street_lightmap.png-1a3f56dac2de30d51f27d78d65e75a15.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/lightmaps/kampung_street_lightmap.png"
-dest_files=["res://.godot/imported/kampung_street_lightmap.png-1a3f56dac2de30d51f27d78d65e75a15.ctex"]
+dest_files=["res://.godot/imported/kampung_street_lightmap.png-1a3f56dac2de30d51f27d78d65e75a15.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

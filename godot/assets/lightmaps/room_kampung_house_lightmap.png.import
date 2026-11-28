@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcjf1j7dstewl"
-path="res://.godot/imported/room_kampung_house_lightmap.png-e0fed9a8e4c6765db0ee1943f794aa5e.ctex"
+path.astc="res://.godot/imported/room_kampung_house_lightmap.png-e0fed9a8e4c6765db0ee1943f794aa5e.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/lightmaps/room_kampung_house_lightmap.png"
-dest_files=["res://.godot/imported/room_kampung_house_lightmap.png-e0fed9a8e4c6765db0ee1943f794aa5e.ctex"]
+dest_files=["res://.godot/imported/room_kampung_house_lightmap.png-e0fed9a8e4c6765db0ee1943f794aa5e.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

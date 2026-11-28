@@ -1433,7 +1433,7 @@ func _initialize() -> void:
 	_assert_true("assets/portraits/_raw/*" in ep_txt2, "export_presets.cfg excludes intermediate _raw portrait renders")
 
 	_assert_true("should_show_virtual_joystick" in mg_src and "get_phone_layout_mode" in mg_src, "main_game wires responsive joystick and Smartphone OS layout")
-	_assert_true("_hp_bottom_left" in mg_src and "apply_unified_material_pass(player, false, false" in mg_src, "main_game places HP bottom-left and disables harsh character outline")
+	_assert_true("d_ph[\"wrap\"]" in mg_src and "apply_unified_material_pass(player, false, false" in mg_src, "main_game integrates HP into bottom-right dock and disables harsh character outline")
 
 	# 40. Mobile Touch Prompts (Zero [E] on Touch), Tappable World Prompt, Friendly Color Labels & Modal Wrapping
 	_assert_true(not ArtAtmosphere.should_show_keyboard_hints(Vector2(780, 437), true, true), "mobile 780x437 hides keyboard [E] hints")
@@ -1939,10 +1939,27 @@ func _initialize() -> void:
 	_assert_true("top_r_row.add_child(_btn_photo)" in mg_src, "Landscape top bar integrates _btn_photo inline without orphaned second row")
 	_assert_true("tl_panel.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Top-left HUD panel uses Warm Cream & Teak palette")
 	_assert_true("dock_scrim.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Footer action dock uses Warm Cream & Teak palette")
-	_assert_true("hp_panel.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Bottom-left HP pill uses Warm Cream & Teak palette")
 	_assert_true("screen_panel.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Phone OS screen uses Warm Cream & Teak palette")
 	_assert_true("title_card.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Title screen card uses Warm Cream & Teak palette")
-	_assert_true(not ("elif show_joy:" in mg_src), "Bottom-left HP keeps consistent side-by-side placement beside joystick without <920 stacking branch")
+	_assert_true(not ("elif show_joy:" in mg_src), "Bottom-left courier toast skips <920 HP stacking branch")
+
+	# 51. Round 11 No Stones Unturned: Dock HP, >=44px Touch Targets, Autowrap, Screen Polish & VRAM Lightmaps
+	_assert_true(not ("_hp_bottom_left" in mg_src) and "[d_act[\"wrap\"], d_shift[\"wrap\"], d_car[\"wrap\"], d_ward[\"wrap\"], d_up[\"wrap\"], d_ph[\"wrap\"]]" in mg_src, "HP icon sits inside bottom-right dock without separate _hp_bottom_left panel")
+	for small_sz in ["Vector2(0, 38)", "Vector2(88, 36)", "Vector2(96, 36)", "Vector2(90, 38)"]:
+		_assert_true(not (small_sz in mg_src), "Zero sub-44px interactive button size: " + small_sz)
+	_assert_true(not ("elif aid == \"log\":" in mg_src), "Phone OS Daily Log opens inline inside Phone OS instead of jumping out to modal")
+	_assert_true("d_hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART" in mg_src and "l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART" in mg_src, "Phone debt header and summary modal labels enable autowrap_mode")
+	var lm_dir := DirAccess.open("res://assets/lightmaps")
+	_assert_true(lm_dir != null, "lightmaps asset directory exists")
+	if lm_dir != null:
+		lm_dir.list_dir_begin()
+		var lmf := lm_dir.get_next()
+		while lmf != "":
+			if lmf.ends_with(".png.import"):
+				var imp_txt := FileAccess.get_file_as_string("res://assets/lightmaps/" + lmf)
+				_assert_true("compress/mode=2" in imp_txt, "Lightmap uses VRAM compression (compress/mode=2): " + lmf)
+			lmf = lm_dir.get_next()
+		lm_dir.list_dir_end()
 
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

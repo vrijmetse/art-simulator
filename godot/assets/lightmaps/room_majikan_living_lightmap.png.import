@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cho0nged0cy18"
-path="res://.godot/imported/room_majikan_living_lightmap.png-db6851fb7a5135255e98509e029a14fc.ctex"
+path.astc="res://.godot/imported/room_majikan_living_lightmap.png-db6851fb7a5135255e98509e029a14fc.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/lightmaps/room_majikan_living_lightmap.png"
-dest_files=["res://.godot/imported/room_majikan_living_lightmap.png-db6851fb7a5135255e98509e029a14fc.ctex"]
+dest_files=["res://.godot/imported/room_majikan_living_lightmap.png-db6851fb7a5135255e98509e029a14fc.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

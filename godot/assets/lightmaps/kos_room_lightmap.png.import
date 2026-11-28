@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://223v250kaywj"
-path="res://.godot/imported/kos_room_lightmap.png-ea109ee17cc560b1590c7b30938e7c7f.ctex"
+path.astc="res://.godot/imported/kos_room_lightmap.png-ea109ee17cc560b1590c7b30938e7c7f.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/lightmaps/kos_room_lightmap.png"
-dest_files=["res://.godot/imported/kos_room_lightmap.png-ea109ee17cc560b1590c7b30938e7c7f.ctex"]
+dest_files=["res://.godot/imported/kos_room_lightmap.png-ea109ee17cc560b1590c7b30938e7c7f.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1795905987|4758266';
+const CACHE_VERSION = '1795907409|4653125';
 /** @type {string} */
 const CACHE_PREFIX = 'ART Simulator-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
