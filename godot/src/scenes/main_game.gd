@@ -152,6 +152,8 @@ var _btn_ward: Button
 var _btn_kos: Button
 var _tl_card: Control
 var _tr_vbox: VBoxContainer
+var _tr_row1: HBoxContainer
+var _tr_row2: HBoxContainer
 var _tc_center: CenterContainer
 var _br_vbox: VBoxContainer
 var _stars_row: HBoxContainer
@@ -453,6 +455,15 @@ func _apply_mobile_safe_area() -> void:
 	if _tr_vbox != null:
 		_tr_vbox.offset_right = -16.0 - pad_r
 		_tr_vbox.offset_top = 10.0 + pad_t
+		var is_port_hud := vp.x < vp.y
+		if _tr_row1 != null and _tr_row2 != null and _btn_map != null and _btn_photo != null and _btn_settings != null:
+			var target_parent: Node = _tr_row2 if is_port_hud else _tr_row1
+			for hb in [_btn_map, _btn_photo, _btn_settings]:
+				if hb.get_parent() != target_parent:
+					if hb.get_parent() != null:
+						hb.get_parent().remove_child(hb)
+					target_parent.add_child(hb)
+			_tr_row2.visible = is_port_hud
 	if _br_vbox != null:
 		_br_vbox.offset_right = -14.0 - pad_r
 		_br_vbox.offset_bottom = -12.0 - pad_b
@@ -462,8 +473,8 @@ func _apply_mobile_safe_area() -> void:
 		_joy_base.offset_bottom = -14.0 - pad_b
 		_joy_base.offset_top = -112.0 - pad_b
 	if _tc_center != null:
-		var tl_w := maxf(304.0, _tl_card.size.x if _tl_card != null else 304.0)
-		var tr_w := maxf(396.0, _tr_vbox.size.x if _tr_vbox != null else 396.0)
+		var tl_w := maxf(290.0, _tl_card.size.x if _tl_card != null else 290.0)
+		var tr_w := maxf(260.0 if vp.x < vp.y else 430.0, _tr_vbox.size.x if _tr_vbox != null else 396.0)
 		var tc_b := Atmosphere.compute_top_center_bounds(vp.x, tl_w, tr_w, pad_l, pad_r)
 		_tc_center.offset_left = float(tc_b["offset_left"])
 		_tc_center.offset_right = float(tc_b["offset_right"])
@@ -2037,16 +2048,11 @@ func _refresh_hud() -> void:
 		_joy_base.visible = show_joy and (not ui_cover) and (not dlg_active) and (not phone_os_active)
 	if _hp_bottom_left != null:
 		_hp_bottom_left.visible = (not ui_cover) and (not dlg_active) and (not phone_os_active)
-		if show_joy and canvas_sz.x >= 920.0:
+		if show_joy:
 			_hp_bottom_left.offset_left = 122.0 + pad_l
 			_hp_bottom_left.offset_right = 192.0 + pad_l
 			_hp_bottom_left.offset_top = -90.0 - pad_b
 			_hp_bottom_left.offset_bottom = -12.0 - pad_b
-		elif show_joy:
-			_hp_bottom_left.offset_left = 14.0 + pad_l
-			_hp_bottom_left.offset_right = 84.0 + pad_l
-			_hp_bottom_left.offset_top = -196.0 - pad_b
-			_hp_bottom_left.offset_bottom = -118.0 - pad_b
 		else:
 			_hp_bottom_left.offset_left = 14.0 + pad_l
 			_hp_bottom_left.offset_right = 84.0 + pad_l
@@ -2054,10 +2060,7 @@ func _refresh_hud() -> void:
 			_hp_bottom_left.offset_bottom = -12.0 - pad_b
 	if _courier_toast != null:
 		_courier_toast.offset_left = 14.0 + pad_l
-		if show_joy and canvas_sz.x < 920.0:
-			_courier_toast.offset_bottom = -206.0 - pad_b
-			_courier_toast.offset_top = -274.0 - pad_b
-		elif show_joy:
+		if show_joy:
 			_courier_toast.offset_bottom = -120.0 - pad_b
 			_courier_toast.offset_top = -188.0 - pad_b
 		else:
@@ -2097,7 +2100,7 @@ func _refresh_hud() -> void:
 		if _lbl_mood != null:
 			var bonus_tag := _t(" (+15%!)", " (+15%!)") if m_val >= 80 else (_t(" (Lelah)", " (Tired)") if m_val <= 25 else "")
 			_lbl_mood.text = "%s %d%%%s" % [_t("SEMANGAT", "MOOD"), m_val, bonus_tag]
-			_lbl_mood.add_theme_color_override("font_color", Color(0.98, 0.84, 0.34) if m_val >= 80 else (Color(0.96, 0.56, 0.34) if m_val <= 25 else Color(0.76, 0.92, 1.0)))
+			_lbl_mood.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118) if m_val >= 80 else (Color(0.659, 0.196, 0.141) if m_val <= 25 else Color(0.176, 0.129, 0.094)))
 		if _bar_mood != null:
 			_bar_mood.max_value = 100
 			_bar_mood.value = m_val
@@ -2120,13 +2123,13 @@ func _refresh_hud() -> void:
 			var reward_rp := int(ChoreEngine.CHORES.get(cid, {}).get("base_rp", 12000))
 			row.text = "%s %s (%s)" % [mark, String(item["label"]), I18n.format_balance(reward_rp, _loc())]
 			row.add_theme_font_size_override("font_size", 12)
-			row.add_theme_color_override("font_color", Color(0.50, 0.95, 0.52) if bool(item["done"]) else Color(0.95, 0.94, 0.90))
+			row.add_theme_color_override("font_color", Color(0.118, 0.420, 0.259) if bool(item["done"]) else Color(0.176, 0.129, 0.094))
 			_tasks_list.add_child(row)
 		var hint_row := Label.new()
 		hint_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint_row.text = Atmosphere.format_tasks_hint(_loc(), _show_keyboard_hints())
 		hint_row.add_theme_font_size_override("font_size", 11)
-		hint_row.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98))
+		hint_row.add_theme_color_override("font_color", Color(0.420, 0.341, 0.267))
 		_tasks_list.add_child(hint_row)
 		_tasks_list.visible = not _tasks_collapsed
 		_tasks_card.visible = true
@@ -2150,7 +2153,7 @@ func _refresh_hud() -> void:
 		if _lbl_mood != null:
 			var h_bonus := _t(" (+15%!)", " (+15%!)") if h_mood >= 80 else ""
 			_lbl_mood.text = "%s %d%%%s" % [_t("SEMANGAT", "MOOD"), h_mood, h_bonus]
-			_lbl_mood.add_theme_color_override("font_color", Color(0.98, 0.84, 0.34) if h_mood >= 80 else Color(0.76, 0.92, 1.0))
+			_lbl_mood.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118) if h_mood >= 80 else Color(0.176, 0.129, 0.094))
 		if _bar_mood != null:
 			_bar_mood.max_value = 100
 			_bar_mood.value = h_mood
@@ -3878,21 +3881,24 @@ func _style_bar(bar: ProgressBar, fill_col: Color, bg_col: Color = Color(0.08, 0
 func _shadow_label(lbl: Label, sz: int, col: Color, outline_sz: int = 5) -> void:
 	lbl.add_theme_font_size_override("font_size", sz)
 	lbl.add_theme_color_override("font_color", col)
-	lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08, 0.96))
-	lbl.add_theme_constant_override("outline_size", outline_sz)
+	if outline_sz > 0:
+		lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08, 0.96))
+		lbl.add_theme_constant_override("outline_size", outline_sz)
+	else:
+		lbl.add_theme_constant_override("outline_size", 0)
 
 func _make_dock_icon_btn(key: String, icon_name: String, badge_col: Color = Color(0.86, 0.18, 0.16)) -> Dictionary:
 	var wrap := VBoxContainer.new()
 	wrap.alignment = BoxContainer.ALIGNMENT_CENTER
-	wrap.add_theme_constant_override("separation", 1)
+	wrap.add_theme_constant_override("separation", 2)
 	var ic_box := Control.new()
-	ic_box.custom_minimum_size = Vector2(54, 48)
+	ic_box.custom_minimum_size = Vector2(54, 46)
 	var btn := Button.new()
 	btn.set_anchors_preset(Control.PRESET_FULL_RECT)
 	btn.flat = true
 	btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	btn.add_theme_stylebox_override("hover", _make_box(Color(1, 1, 1, 0.12), Color(0.98, 0.84, 0.34, 0.65), 14, 2, 2))
-	btn.add_theme_stylebox_override("pressed", _make_box(Color(0, 0, 0, 0.18), Color(0.98, 0.84, 0.34, 0.95), 14, 2, 2))
+	btn.add_theme_stylebox_override("hover", _make_box(Color(0.941, 0.878, 0.784, 0.92), Color(0.776, 0.612, 0.427, 0.85), 14, 2, 2))
+	btn.add_theme_stylebox_override("pressed", _make_box(Color(0.894, 0.812, 0.702, 0.96), Color(0.680, 0.490, 0.310, 0.95), 14, 2, 2))
 	var icon_rect := TextureRect.new()
 	icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -3918,7 +3924,7 @@ func _make_dock_icon_btn(key: String, icon_name: String, badge_col: Color = Colo
 	var lbl := Label.new()
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.custom_minimum_size = Vector2(58, 0)
-	_shadow_label(lbl, 11, Color(0.98, 0.97, 0.94), 5)
+	_shadow_label(lbl, 12, Color(0.176, 0.129, 0.094), 0)
 	wrap.add_child(ic_box)
 	wrap.add_child(lbl)
 	_dock_labels[key] = lbl
@@ -3931,22 +3937,22 @@ func _build_hud() -> void:
 	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vig.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var v_sh := Shader.new()
-	v_sh.code = "shader_type canvas_item;\nvoid fragment() {\n	float d = length((UV - 0.5) * vec2(1.0, 0.85));\n	float a = smoothstep(0.45, 1.05, d) * 0.22;\n	COLOR = vec4(0.03, 0.04, 0.07, a);\n}\n"
+	v_sh.code = "shader_type canvas_item;\nvoid fragment() {\n	float d = length((UV - 0.5) * vec2(1.0, 0.85));\n	float a = smoothstep(0.45, 1.05, d) * 0.16;\n	COLOR = vec4(0.05, 0.03, 0.02, a);\n}\n"
 	var v_mat := ShaderMaterial.new()
 	v_mat.shader = v_sh
 	vig.material = v_mat
 	hud.add_child(vig)
 
-	var obsidian_gold := _make_box(Color(0.08, 0.09, 0.12, 0.92), Color(0.95, 0.78, 0.26, 0.92), 14, 14, 10)
-	var gold_pill := _make_box(Color(0.96, 0.78, 0.24, 1.0), Color(0.99, 0.89, 0.48, 1.0), 10, 14, 7)
-	var dark_ink := Color(0.11, 0.09, 0.06)
-	var light_ink := Color(0.97, 0.96, 0.93)
+	var obsidian_gold := _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), 16, 14, 10)
+	var gold_pill := _make_box(Color(0.957, 0.847, 0.580, 1.0), Color(0.84, 0.67, 0.36, 1.0), 12, 14, 7)
+	var dark_ink := Color(0.176, 0.129, 0.094)
+	var light_ink := Color(0.98, 0.97, 0.94)
 
-	# 1. TOP-LEFT COHESIVE GLASS HUD (Big Clock + 5 Stars + Both ENERGI & SEMANGAT Bars)
+	# 1. TOP-LEFT COHESIVE WARM CREAM & TEAK HUD
 	var tl_panel := PanelContainer.new()
 	tl_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	tl_panel.position = Vector2(14, 10)
-	tl_panel.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.10, 0.08, 0.80), Color(0.84, 0.66, 0.44, 0.62), 14, 11, 7))
+	tl_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.93), Color(0.776, 0.612, 0.427, 0.95), 16, 13, 8))
 	_tl_card = tl_panel
 	var tl_v := VBoxContainer.new()
 	tl_v.add_theme_constant_override("separation", 4)
@@ -3954,49 +3960,49 @@ func _build_hud() -> void:
 	var clock_row := HBoxContainer.new()
 	clock_row.add_theme_constant_override("separation", 10)
 	_lbl_meta = Label.new()
-	_shadow_label(_lbl_meta, 25, light_ink, 6)
+	_shadow_label(_lbl_meta, 23, dark_ink, 0)
 	var day_col := VBoxContainer.new()
 	day_col.add_theme_constant_override("separation", 1)
 	_lbl_day_sub = Label.new()
-	_shadow_label(_lbl_day_sub, 12, Color(0.98, 0.86, 0.42), 5)
+	_shadow_label(_lbl_day_sub, 11, Color(0.541, 0.322, 0.118), 0)
 	_lbl_trust = Label.new()
-	_shadow_label(_lbl_trust, 12, Color(0.92, 0.94, 0.98), 5)
+	_shadow_label(_lbl_trust, 11, Color(0.361, 0.263, 0.188), 0)
 	day_col.add_child(_lbl_day_sub)
 	day_col.add_child(_lbl_trust)
 	clock_row.add_child(_lbl_meta)
 	clock_row.add_child(day_col)
 
 	_stars_row = HBoxContainer.new()
-	_stars_row.add_theme_constant_override("separation", 5)
+	_stars_row.add_theme_constant_override("separation", 4)
 	for _si in range(5):
 		var st := TextureRect.new()
-		st.custom_minimum_size = Vector2(18, 18)
+		st.custom_minimum_size = Vector2(16, 16)
 		st.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		st.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		st.texture = Portraits.get_ui_icon("star_empty")
 		_stars_row.add_child(st)
 
 	var bars_row := HBoxContainer.new()
-	bars_row.add_theme_constant_override("separation", 12)
+	bars_row.add_theme_constant_override("separation", 10)
 	var e_col := VBoxContainer.new()
 	e_col.add_theme_constant_override("separation", 2)
 	_lbl_energy = Label.new()
-	_shadow_label(_lbl_energy, 11, Color(0.45, 0.96, 0.48), 5)
+	_shadow_label(_lbl_energy, 11, Color(0.118, 0.420, 0.231), 0)
 	_bar_energy = ProgressBar.new()
-	_bar_energy.custom_minimum_size = Vector2(120, 10)
+	_bar_energy.custom_minimum_size = Vector2(114, 9)
 	_bar_energy.show_percentage = false
-	_style_bar(_bar_energy, Color(0.32, 0.88, 0.40), Color(0.06, 0.08, 0.10, 0.65))
+	_style_bar(_bar_energy, Color(0.176, 0.478, 0.325), Color(0.918, 0.878, 0.816))
 	e_col.add_child(_lbl_energy)
 	e_col.add_child(_bar_energy)
 
 	var m_col := VBoxContainer.new()
 	m_col.add_theme_constant_override("separation", 2)
 	_lbl_mood = Label.new()
-	_shadow_label(_lbl_mood, 11, Color(0.76, 0.92, 1.0), 5)
+	_shadow_label(_lbl_mood, 11, dark_ink, 0)
 	_bar_mood = ProgressBar.new()
-	_bar_mood.custom_minimum_size = Vector2(120, 10)
+	_bar_mood.custom_minimum_size = Vector2(114, 9)
 	_bar_mood.show_percentage = false
-	_style_bar(_bar_mood, Color(0.98, 0.78, 0.24), Color(0.06, 0.08, 0.10, 0.65))
+	_style_bar(_bar_mood, Color(0.851, 0.541, 0.169), Color(0.918, 0.878, 0.816))
 	m_col.add_child(_lbl_mood)
 	m_col.add_child(_bar_mood)
 
@@ -4009,7 +4015,7 @@ func _build_hud() -> void:
 	_tl_card.add_child(tl_v)
 	hud.add_child(_tl_card)
 
-	# 2. TOP-RIGHT FRAMELESS BALANCE + LEVEL BADGE + COMPACT MENU + TASKS DROPDOWN
+	# 2. TOP-RIGHT WARM CREAM & TEAK UTILITY BAR + TASKS DROPDOWN
 	_tr_vbox = VBoxContainer.new()
 	_tr_vbox.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_tr_vbox.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -4018,45 +4024,48 @@ func _build_hud() -> void:
 	_tr_vbox.add_theme_constant_override("separation", 6)
 
 	var top_r_row := HBoxContainer.new()
+	_tr_row1 = top_r_row
 	top_r_row.alignment = BoxContainer.ALIGNMENT_END
-	top_r_row.add_theme_constant_override("separation", 10)
+	top_r_row.add_theme_constant_override("separation", 8)
 
 	var lv_pill := PanelContainer.new()
-	lv_pill.add_theme_stylebox_override("panel", _make_box(Color(0.96, 0.78, 0.24, 0.96), Color(0.99, 0.92, 0.60), 10, 10, 4))
+	lv_pill.add_theme_stylebox_override("panel", _make_box(Color(0.949, 0.761, 0.286, 0.98), Color(0.776, 0.580, 0.220), 12, 10, 6))
 	_lbl_level_badge = Label.new()
 	_lbl_level_badge.add_theme_font_size_override("font_size", 13)
 	_lbl_level_badge.add_theme_color_override("font_color", dark_ink)
 	lv_pill.add_child(_lbl_level_badge)
 
 	var bal_pill := PanelContainer.new()
-	bal_pill.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.10, 0.08, 0.80), Color(0.84, 0.66, 0.44, 0.62), 12, 10, 4))
+	bal_pill.add_theme_stylebox_override("panel", _make_box(Color(0.894, 0.957, 0.906, 0.96), Color(0.557, 0.761, 0.620), 12, 12, 5))
 	_lbl_balance = Label.new()
-	_shadow_label(_lbl_balance, 21, Color(0.44, 0.96, 0.44), 5)
+	_shadow_label(_lbl_balance, 18, Color(0.118, 0.420, 0.231), 0)
 	bal_pill.add_child(_lbl_balance)
 
 	_btn_map = Button.new()
 	_btn_settings = Button.new()
+	_btn_photo = Button.new()
 	_btn_map.custom_minimum_size = Vector2(64, 44)
+	_btn_photo.custom_minimum_size = Vector2(64, 44)
 	_btn_settings.custom_minimum_size = Vector2(76, 44)
-	_style_btn(_btn_map, Color(0.14, 0.10, 0.08, 0.84), Color(0.84, 0.66, 0.44, 0.75))
-	_style_btn(_btn_settings, Color(0.14, 0.10, 0.08, 0.84), Color(0.84, 0.66, 0.44, 0.75))
+	_btn_photo.text = _t("Foto", "Photo")
+	_style_btn(_btn_map, Color(1.0, 0.973, 0.933, 0.95), Color(0.776, 0.612, 0.427, 0.95), dark_ink)
+	_style_btn(_btn_photo, Color(1.0, 0.973, 0.933, 0.95), Color(0.776, 0.612, 0.427, 0.95), dark_ink)
+	_style_btn(_btn_settings, Color(1.0, 0.973, 0.933, 0.95), Color(0.776, 0.612, 0.427, 0.95), dark_ink)
 	_btn_map.pressed.connect(_open_map_modal)
+	_btn_photo.pressed.connect(func(): _set_photo_mode(true))
 	_btn_settings.pressed.connect(_open_settings_modal)
 	top_r_row.add_child(lv_pill)
 	top_r_row.add_child(bal_pill)
 	top_r_row.add_child(_btn_map)
+	top_r_row.add_child(_btn_photo)
 	top_r_row.add_child(_btn_settings)
 	_tr_vbox.add_child(top_r_row)
 
-	var photo_row := HBoxContainer.new()
-	photo_row.alignment = BoxContainer.ALIGNMENT_END
-	_btn_photo = Button.new()
-	_btn_photo.custom_minimum_size = Vector2(68, 44)
-	_btn_photo.text = _t("Foto", "Photo")
-	_style_btn(_btn_photo, Color(0.14, 0.10, 0.08, 0.86), Color(0.84, 0.66, 0.44, 0.78))
-	_btn_photo.pressed.connect(func(): _set_photo_mode(true))
-	photo_row.add_child(_btn_photo)
-	_tr_vbox.add_child(photo_row)
+	_tr_row2 = HBoxContainer.new()
+	_tr_row2.alignment = BoxContainer.ALIGNMENT_END
+	_tr_row2.add_theme_constant_override("separation", 8)
+	_tr_row2.visible = false
+	_tr_vbox.add_child(_tr_row2)
 
 	_btn_photo_exit = Button.new()
 	_btn_photo_exit.visible = false
@@ -4066,12 +4075,12 @@ func _build_hud() -> void:
 	_btn_photo_exit.offset_right = -18
 	_btn_photo_exit.offset_bottom = -18
 	_btn_photo_exit.custom_minimum_size = Vector2(130, 44)
-	_style_btn(_btn_photo_exit, Color(0.08, 0.11, 0.16, 0.86), Color(0.98, 0.84, 0.34))
+	_style_btn(_btn_photo_exit, Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427), dark_ink)
 	_btn_photo_exit.pressed.connect(func(): _set_photo_mode(false))
 	hud.add_child(_btn_photo_exit)
 
 	_tasks_card = PanelContainer.new()
-	_tasks_card.add_theme_stylebox_override("panel", _make_box(Color(0.08, 0.10, 0.14, 0.86), Color(0.95, 0.78, 0.26, 0.75), 12, 10, 6))
+	_tasks_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.93), Color(0.776, 0.612, 0.427, 0.95), 14, 12, 8))
 	var tk_v := VBoxContainer.new()
 	tk_v.add_theme_constant_override("separation", 3)
 	_lbl_tasks_hdr = Label.new()
@@ -4080,9 +4089,11 @@ func _build_hud() -> void:
 	_btn_tasks_toggle.custom_minimum_size = Vector2(180, 44)
 	_btn_tasks_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_btn_tasks_toggle.add_theme_font_size_override("font_size", 13)
-	_btn_tasks_toggle.add_theme_color_override("font_color", Color(0.98, 0.84, 0.34))
+	_btn_tasks_toggle.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+	_btn_tasks_toggle.add_theme_color_override("font_hover_color", dark_ink)
+	_btn_tasks_toggle.add_theme_color_override("font_pressed_color", dark_ink)
 	_btn_tasks_toggle.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	_btn_tasks_toggle.add_theme_stylebox_override("hover", _make_box(Color(1, 1, 1, 0.08), Color(0, 0, 0, 0), 4, 4, 2))
+	_btn_tasks_toggle.add_theme_stylebox_override("hover", _make_box(Color(0.937, 0.890, 0.824, 0.8), Color(0, 0, 0, 0), 8, 6, 2))
 	_btn_tasks_toggle.pressed.connect(func():
 		_tasks_collapsed = not _tasks_collapsed
 		_refresh_hud()
@@ -4143,7 +4154,7 @@ func _build_hud() -> void:
 
 	_toast_panel = PanelContainer.new()
 	_toast_panel.visible = false
-	_toast_panel.add_theme_stylebox_override("panel", _make_box(Color(0.10, 0.13, 0.16, 0.92), Color(0.95, 0.78, 0.26, 0.75), 14, 14, 7))
+	_toast_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), 16, 14, 9))
 	var toast_h := HBoxContainer.new()
 	toast_h.add_theme_constant_override("separation", 8)
 	_toast_portrait = TextureRect.new()
@@ -4154,7 +4165,7 @@ func _build_hud() -> void:
 	_toast_lbl = Label.new()
 	_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast_lbl.custom_minimum_size = Vector2(220, 0)
-	_toast_lbl.add_theme_color_override("font_color", light_ink)
+	_toast_lbl.add_theme_color_override("font_color", dark_ink)
 	toast_h.add_child(_toast_portrait)
 	toast_h.add_child(_toast_lbl)
 	_toast_panel.add_child(toast_h)
@@ -4175,7 +4186,7 @@ func _build_hud() -> void:
 	_world_prompt.focus_mode = Control.FOCUS_NONE
 	_world_prompt.mouse_filter = Control.MOUSE_FILTER_STOP
 	_world_prompt.custom_minimum_size = Vector2(0, 44)
-	_style_btn(_world_prompt, Color(0.14, 0.54, 0.38, 0.95), Color(0.96, 0.84, 0.42), light_ink)
+	_style_btn(_world_prompt, Color(0.176, 0.478, 0.325, 0.96), Color(1.0, 0.973, 0.933, 0.95), Color(1.0, 1.0, 1.0))
 	_world_prompt.pressed.connect(_trigger_world_action)
 	hud.add_child(_world_prompt)
 
@@ -4190,11 +4201,11 @@ func _build_hud() -> void:
 	_chore_bar_wrap.add_theme_stylebox_override("panel", obsidian_gold)
 	var ch_v := VBoxContainer.new()
 	_lbl_chore_prog = Label.new()
-	_lbl_chore_prog.add_theme_color_override("font_color", light_ink)
+	_lbl_chore_prog.add_theme_color_override("font_color", dark_ink)
 	_bar_chore = ProgressBar.new()
 	_bar_chore.custom_minimum_size = Vector2(260, 14)
 	_bar_chore.show_percentage = false
-	_style_bar(_bar_chore, Color(0.24, 0.84, 0.48))
+	_style_bar(_bar_chore, Color(0.176, 0.478, 0.325), Color(0.918, 0.878, 0.816))
 	ch_v.add_child(_lbl_chore_prog)
 	ch_v.add_child(_bar_chore)
 	_chore_bar_wrap.add_child(ch_v)
@@ -4209,13 +4220,13 @@ func _build_hud() -> void:
 	_joy_base.offset_top = -114
 	_joy_base.offset_right = 116
 	_joy_base.custom_minimum_size = Vector2(98, 98)
-	_joy_base.add_theme_stylebox_override("panel", _make_box(Color(0.10, 0.12, 0.14, 0.24), Color(0.94, 0.90, 0.78, 0.42), 49, 0, 0))
+	_joy_base.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.42), Color(0.776, 0.612, 0.427, 0.72), 49, 0, 0))
 	_joy_base.gui_input.connect(_on_joy_gui_input)
 	_joy_knob = Panel.new()
 	_joy_knob.custom_minimum_size = Vector2(34, 34)
 	_joy_knob.size = Vector2(34, 34)
 	_joy_knob.position = Vector2(32, 32)
-	_joy_knob.add_theme_stylebox_override("panel", _make_box(Color(0.95, 0.78, 0.28, 0.75), Color(0.98, 0.96, 0.90), 17, 0, 0))
+	_joy_knob.add_theme_stylebox_override("panel", _make_box(Color(0.949, 0.761, 0.286, 0.90), Color(1.0, 0.973, 0.933), 17, 0, 0))
 	_joy_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_joy_base.add_child(_joy_knob)
 	hud.add_child(_joy_base)
@@ -4231,7 +4242,7 @@ func _build_hud() -> void:
 		_open_phone_os("home")
 	)
 	var hp_panel := PanelContainer.new()
-	hp_panel.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.10, 0.08, 0.80), Color(0.84, 0.66, 0.44, 0.62), 14, 6, 4))
+	hp_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.94), Color(0.776, 0.612, 0.427, 0.95), 16, 6, 4))
 	hp_panel.add_child(d_ph["wrap"])
 	_hp_bottom_left = hp_panel
 	_hp_bottom_left.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -4289,7 +4300,7 @@ func _build_hud() -> void:
 	for dw in [d_act["wrap"], d_shift["wrap"], d_car["wrap"], d_ward["wrap"], d_up["wrap"]]:
 		dock.add_child(dw)
 	var dock_scrim := PanelContainer.new()
-	dock_scrim.add_theme_stylebox_override("panel", _make_box(Color(0.14, 0.10, 0.08, 0.82), Color(0.84, 0.66, 0.44, 0.65), 16, 8, 4))
+	dock_scrim.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.94), Color(0.776, 0.612, 0.427, 0.95), 18, 10, 5))
 	dock_scrim.add_child(dock)
 	_br_vbox.add_child(dock_scrim)
 	hud.add_child(_br_vbox)
@@ -4388,7 +4399,7 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, gold_pill: StyleBoxFlat, d
 	hdr_row.add_theme_constant_override("separation", 6)
 	_ob_btn_back = Button.new()
 	_ob_btn_back.custom_minimum_size = Vector2(76, 44)
-	_style_btn(_ob_btn_back, Color(0.14, 0.16, 0.20), Color(0.55, 0.58, 0.65))
+	_style_btn(_ob_btn_back, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), dark_ink)
 	_ob_btn_back.pressed.connect(func():
 		if _onboarding_wrap != null:
 			_onboarding_wrap.visible = false
@@ -4404,7 +4415,7 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, gold_pill: StyleBoxFlat, d
 	hdr_pill.add_child(_ob_title)
 	_ob_btn_lang = Button.new()
 	_ob_btn_lang.custom_minimum_size = Vector2(52, 44)
-	_style_btn(_ob_btn_lang, Color(0.14, 0.16, 0.20), Color(0.96, 0.78, 0.26))
+	_style_btn(_ob_btn_lang, Color(1.0, 1.0, 1.0), Color(0.776, 0.612, 0.427), dark_ink)
 	_ob_btn_lang.pressed.connect(func():
 		_save["locale"] = "en" if _loc() == "id" else "id"
 		SaveStore.save_to_slot(_save, _active_slot)
@@ -4426,14 +4437,14 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, gold_pill: StyleBoxFlat, d
 	_ob_story = Label.new()
 	_ob_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ob_story.add_theme_font_size_override("font_size", 13)
-	_ob_story.add_theme_color_override("font_color", Color(0.94, 0.94, 0.90))
+	_ob_story.add_theme_color_override("font_color", dark_ink)
 	vb.add_child(_ob_story)
 
 	_ob_name_edit = LineEdit.new()
 	_ob_name_edit.custom_minimum_size = Vector2(0, 44)
 	_ob_name_edit.max_length = 24
-	_ob_name_edit.add_theme_stylebox_override("normal", _make_box(Color(0.14, 0.16, 0.20), Color(0.95, 0.78, 0.26, 0.8), 10, 10, 6))
-	_ob_name_edit.add_theme_color_override("font_color", light_ink)
+	_ob_name_edit.add_theme_stylebox_override("normal", _make_box(Color(1.0, 1.0, 1.0), Color(0.776, 0.612, 0.427, 0.92), 11, 12, 6))
+	_ob_name_edit.add_theme_color_override("font_color", dark_ink)
 	vb.add_child(_ob_name_edit)
 
 	var style_row := HBoxContainer.new()
@@ -4458,7 +4469,7 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, gold_pill: StyleBoxFlat, d
 
 	_ob_skin_lbl = Label.new()
 	_ob_skin_lbl.add_theme_font_size_override("font_size", 12)
-	_ob_skin_lbl.add_theme_color_override("font_color", Color(0.95, 0.80, 0.34))
+	_ob_skin_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	vb.add_child(_ob_skin_lbl)
 	var skin_row := HBoxContainer.new()
 	skin_row.add_theme_constant_override("separation", 8)
@@ -4511,14 +4522,14 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, gold_pill: StyleBoxFlat, d
 
 	_ob_btn_start = Button.new()
 	_ob_btn_start.custom_minimum_size = Vector2(0, 48)
-	_style_btn(_ob_btn_start, Color(0.96, 0.78, 0.24), Color(0.99, 0.89, 0.48), dark_ink)
+	_style_btn(_ob_btn_start, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	_ob_btn_start.pressed.connect(_finish_onboarding)
 	outer_v.add_child(_ob_btn_start)
 
 	_ob_season_lbl = Label.new()
 	_ob_season_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ob_season_lbl.add_theme_font_size_override("font_size", 12)
-	_ob_season_lbl.add_theme_color_override("font_color", Color(0.84, 0.94, 1.0))
+	_ob_season_lbl.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 	outer_v.add_child(_ob_season_lbl)
 
 	right_card.add_child(outer_v)
@@ -4536,7 +4547,7 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	title_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	title_card.offset_left = 24
 	title_card.offset_bottom = -20
-	title_card.add_theme_stylebox_override("panel", _make_box(Color(0.06, 0.08, 0.12, 0.86), Color(0.96, 0.78, 0.26, 0.85), 16, 16, 14))
+	title_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), 18, 18, 16))
 	var left_col := VBoxContainer.new()
 	left_col.add_theme_constant_override("separation", 10)
 
@@ -4549,7 +4560,7 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 
 	_title_btn_continue = Button.new()
 	_title_btn_continue.custom_minimum_size = Vector2(280, 48)
-	_style_btn(_title_btn_continue, Color(0.96, 0.78, 0.24), Color(0.99, 0.89, 0.48), dark_ink)
+	_style_btn(_title_btn_continue, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	_title_btn_continue.pressed.connect(func():
 		_unlock_audio()
 		if _title_wrap != null:
@@ -4567,7 +4578,7 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 
 	_title_btn_new = Button.new()
 	_title_btn_new.custom_minimum_size = Vector2(280, 46)
-	_style_btn(_title_btn_new, Color(0.14, 0.17, 0.23, 0.92), Color(0.95, 0.78, 0.26))
+	_style_btn(_title_btn_new, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), dark_ink)
 	_title_btn_new.pressed.connect(func():
 		_unlock_audio()
 		_save = Progression.create_player_save()
@@ -4579,12 +4590,12 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 
 	_title_btn_slots = Button.new()
 	_title_btn_slots.custom_minimum_size = Vector2(280, 44)
-	_style_btn(_title_btn_slots, Color(0.12, 0.14, 0.20, 0.92), Color(0.95, 0.78, 0.26, 0.75))
+	_style_btn(_title_btn_slots, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), dark_ink)
 	_title_btn_slots.pressed.connect(_open_save_slots_modal)
 
 	_title_btn_settings = Button.new()
 	_title_btn_settings.custom_minimum_size = Vector2(280, 44)
-	_style_btn(_title_btn_settings, Color(0.12, 0.14, 0.20, 0.92), Color(0.95, 0.78, 0.26, 0.75))
+	_style_btn(_title_btn_settings, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), dark_ink)
 	_title_btn_settings.pressed.connect(_open_settings_modal)
 
 	for tb in [_title_btn_continue, _title_btn_new, _title_btn_slots, _title_btn_settings]:
@@ -4601,16 +4612,16 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	br_info.add_theme_constant_override("separation", 8)
 	var ver_pill := PanelContainer.new()
 	ver_pill.size_flags_horizontal = Control.SIZE_SHRINK_END
-	ver_pill.add_theme_stylebox_override("panel", _make_box(Color(0.08, 0.10, 0.14, 0.90), Color(0.95, 0.78, 0.26, 0.75), 8, 12, 5))
+	ver_pill.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.94), Color(0.776, 0.612, 0.427, 0.92), 12, 12, 6))
 	var ver_lbl := Label.new()
 	ver_lbl.text = _t("Versi 1.6 (HD)", "Version 1.6 (HD)")
 	ver_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ver_lbl.add_theme_font_size_override("font_size", 12)
-	ver_lbl.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88))
+	ver_lbl.add_theme_color_override("font_color", dark_ink)
 	ver_pill.add_child(ver_lbl)
 	_title_btn_news = Button.new()
 	_title_btn_news.custom_minimum_size = Vector2(148, 44)
-	_style_btn(_title_btn_news, Color(0.14, 0.17, 0.24, 0.94), Color(0.95, 0.78, 0.26))
+	_style_btn(_title_btn_news, Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427), dark_ink)
 	_title_btn_news.pressed.connect(_open_whats_new_modal)
 	br_info.add_child(ver_pill)
 	br_info.add_child(_title_btn_news)
@@ -4625,16 +4636,16 @@ func _open_title_screen() -> void:
 		_onboarding_wrap.visible = false
 	var has_save := bool(_save.get("onboarding_done", false))
 	_title_btn_continue.visible = has_save
-	_title_btn_continue.text = _t("LANJUTKAN (Hari %d)" % int(_save.get("day", 1)), "CONTINUE (Day %d)" % int(_save.get("day", 1)))
-	_title_btn_new.text = _t("MULAI BARU", "NEW GAME")
+	_title_btn_continue.text = _t("Lanjutkan (Hari %d)" % int(_save.get("day", 1)), "Continue (Day %d)" % int(_save.get("day", 1)))
+	_title_btn_new.text = _t("Mulai Baru", "New Game")
 	if has_save:
-		_style_btn(_title_btn_new, Color(0.14, 0.17, 0.23, 0.92), Color(0.95, 0.78, 0.26))
+		_style_btn(_title_btn_new, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
 		_title_btn_continue.call_deferred("grab_focus")
 	else:
-		_style_btn(_title_btn_new, Color(0.96, 0.78, 0.24), Color(0.99, 0.89, 0.48), Color(0.11, 0.09, 0.06))
+		_style_btn(_title_btn_new, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 		_title_btn_new.call_deferred("grab_focus")
-	_title_btn_slots.text = _t("MUAT SAVE (3 SLOT)", "LOAD SAVE (3 SLOTS)")
-	_title_btn_settings.text = _t("PENGATURAN", "SETTINGS")
+	_title_btn_slots.text = _t("Muat Save (3 Slot)", "Load Save (3 Slots)")
+	_title_btn_settings.text = _t("Pengaturan", "Settings")
 	_title_btn_news.text = _t("Info Terbaru", "What's New")
 	cam.position = player.position + Vector3(1.85, 2.05, 3.05)
 	cam.look_at(player.position + Vector3(0.0, 0.90, -0.35), Vector3.UP)
@@ -4731,13 +4742,13 @@ func _build_dialogue_bar() -> void:
 	_dialogue_bar.offset_right = 520
 	_dialogue_bar.offset_top = -132
 	_dialogue_bar.offset_bottom = 0
-	_dialogue_bar.add_theme_stylebox_override("panel", _make_box(Color(0.06, 0.08, 0.12, 0.94), Color(0.96, 0.78, 0.26, 0.92), 0, 22, 12))
+	_dialogue_bar.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.97), Color(0.776, 0.612, 0.427, 0.98), 16, 20, 12))
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 16)
 
 	_dlg_portrait_wrap = PanelContainer.new()
 	_dlg_portrait_wrap.custom_minimum_size = Vector2(96, 96)
-	_dlg_portrait_wrap.add_theme_stylebox_override("panel", _make_box(Color(0.10, 0.16, 0.22), Color(0.96, 0.80, 0.34), 14, 3, 3))
+	_dlg_portrait_wrap.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), 14, 3, 3))
 	var p_over := Control.new()
 	p_over.custom_minimum_size = Vector2(90, 90)
 	_dlg_portrait = TextureRect.new()
@@ -4754,10 +4765,10 @@ func _build_dialogue_bar() -> void:
 	spk_row.add_theme_constant_override("separation", 8)
 	_dlg_speaker = Label.new()
 	_dlg_speaker.add_theme_font_size_override("font_size", 15)
-	_dlg_speaker.add_theme_color_override("font_color", Color(0.36, 0.88, 0.98))
+	_dlg_speaker.add_theme_color_override("font_color", Color(0.118, 0.420, 0.259))
 	_dlg_phone_badge = Label.new()
 	_dlg_phone_badge.text = _t("TELP", "CALL")
-	_dlg_phone_badge.add_theme_stylebox_override("normal", _make_box(Color(0.10, 0.54, 0.32, 0.94), Color(0.96, 0.84, 0.34), 6, 6, 2))
+	_dlg_phone_badge.add_theme_stylebox_override("normal", _make_box(Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), 8, 8, 2))
 	_dlg_phone_badge.add_theme_font_size_override("font_size", 11)
 	_dlg_phone_badge.add_theme_color_override("font_color", Color(1, 1, 1))
 	spk_row.add_child(_dlg_speaker)
@@ -4765,11 +4776,11 @@ func _build_dialogue_bar() -> void:
 	_dlg_body = Label.new()
 	_dlg_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dlg_body.add_theme_font_size_override("font_size", 15)
-	_dlg_body.add_theme_color_override("font_color", Color(0.97, 0.96, 0.93))
+	_dlg_body.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	_dlg_next = Label.new()
 	_dlg_next.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_dlg_next.add_theme_font_size_override("font_size", 13)
-	_dlg_next.add_theme_color_override("font_color", Color(0.99, 0.88, 0.36))
+	_dlg_next.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	tv.add_child(spk_row)
 	tv.add_child(_dlg_body)
 	tv.add_child(_dlg_next)
@@ -4906,28 +4917,28 @@ func _build_spotlight_overlay() -> void:
 	_spotlight_wrap.add_child(_spotlight_hand)
 
 	_spotlight_card = PanelContainer.new()
-	_spotlight_card.add_theme_stylebox_override("panel", _make_box(Color(0.08, 0.10, 0.14, 0.94), Color(0.96, 0.80, 0.28), 14, 14, 10))
+	_spotlight_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.98), Color(0.776, 0.612, 0.427), 16, 14, 12))
 	var sv := VBoxContainer.new()
 	sv.add_theme_constant_override("separation", 6)
 	_spotlight_title = Label.new()
 	_spotlight_title.add_theme_font_size_override("font_size", 13)
-	_spotlight_title.add_theme_color_override("font_color", Color(0.98, 0.84, 0.32))
+	_spotlight_title.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	_spotlight_body = Label.new()
 	_spotlight_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_spotlight_body.custom_minimum_size = Vector2(230, 0)
 	_spotlight_body.add_theme_font_size_override("font_size", 12)
-	_spotlight_body.add_theme_color_override("font_color", Color(0.95, 0.94, 0.90))
+	_spotlight_body.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	var btn_r := HBoxContainer.new()
 	btn_r.add_theme_constant_override("separation", 8)
 	_spotlight_btn_ok = Button.new()
-	_style_btn(_spotlight_btn_ok, Color(0.22, 0.66, 0.38), Color(0.95, 0.90, 0.72))
+	_style_btn(_spotlight_btn_ok, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	_spotlight_btn_ok.pressed.connect(func():
 		_save = WishlistStory.advance_tutorial(_save)
 		SaveStore.save_to_slot(_save, _active_slot)
 		_refresh_spotlight()
 	)
 	_spotlight_btn_skip = Button.new()
-	_style_btn(_spotlight_btn_skip, Color(0.16, 0.18, 0.22), Color(0.60, 0.62, 0.68))
+	_style_btn(_spotlight_btn_skip, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), Color(0.361, 0.263, 0.188))
 	_spotlight_btn_skip.pressed.connect(func():
 		_save = WishlistStory.advance_tutorial(_save, 4)
 		SaveStore.save_to_slot(_save, _active_slot)
@@ -5001,7 +5012,7 @@ func _build_courier_toast() -> void:
 	_courier_toast.offset_left = 128
 	_courier_toast.offset_bottom = -16
 	_courier_toast.offset_top = -86
-	_courier_toast.add_theme_stylebox_override("panel", _make_box(Color(0.08, 0.12, 0.18, 0.94), Color(0.28, 0.68, 0.96), 12, 10, 8))
+	_courier_toast.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), 14, 10, 8))
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	var ic := TextureRect.new()
@@ -5013,15 +5024,15 @@ func _build_courier_toast() -> void:
 	v.add_theme_constant_override("separation", 3)
 	_courier_lbl = Label.new()
 	_courier_lbl.add_theme_font_size_override("font_size", 11)
-	_courier_lbl.add_theme_color_override("font_color", Color(0.96, 0.96, 0.98))
+	_courier_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	_courier_bar = ProgressBar.new()
 	_courier_bar.custom_minimum_size = Vector2(150, 8)
 	_courier_bar.show_percentage = false
-	_style_bar(_courier_bar, Color(0.28, 0.76, 0.98))
+	_style_bar(_courier_bar, Color(0.176, 0.478, 0.325), Color(0.918, 0.878, 0.816))
 	v.add_child(_courier_lbl)
 	v.add_child(_courier_bar)
 	_courier_claim_btn = Button.new()
-	_style_btn(_courier_claim_btn, Color(0.20, 0.64, 0.38), Color(0.95, 0.88, 0.56))
+	_style_btn(_courier_claim_btn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	_courier_claim_btn.pressed.connect(func():
 		var orders: Array = _save.get("courier_orders", [])
 		for o in orders:
@@ -5136,7 +5147,7 @@ func _build_phone_os_overlay() -> void:
 
 	_phone_os_bezel = PanelContainer.new()
 	_phone_os_bezel.custom_minimum_size = Vector2(360, 480)
-	_phone_os_bezel.add_theme_stylebox_override("panel", _make_box(Color(0.07, 0.08, 0.11, 0.99), Color(0.32, 0.36, 0.44), 28, 12, 10))
+	_phone_os_bezel.add_theme_stylebox_override("panel", _make_box(Color(0.180, 0.137, 0.114, 0.99), Color(0.620, 0.482, 0.337), 28, 12, 10))
 	var shell_v := VBoxContainer.new()
 	shell_v.add_theme_constant_override("separation", 6)
 	var speaker_bar := HBoxContainer.new()
@@ -5144,32 +5155,35 @@ func _build_phone_os_overlay() -> void:
 	speaker_bar.add_theme_constant_override("separation", 8)
 	var cam_dot := Panel.new()
 	cam_dot.custom_minimum_size = Vector2(8, 8)
-	cam_dot.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.36, 0.62), Color(0.42, 0.56, 0.80), 4, 0, 0))
+	cam_dot.add_theme_stylebox_override("panel", _make_box(Color(0.28, 0.22, 0.18), Color(0.54, 0.42, 0.30), 4, 0, 0))
 	var ear_slot := Panel.new()
 	ear_slot.custom_minimum_size = Vector2(46, 5)
-	ear_slot.add_theme_stylebox_override("panel", _make_box(Color(0.18, 0.20, 0.26), Color(0, 0, 0, 0), 3, 0, 0))
+	ear_slot.add_theme_stylebox_override("panel", _make_box(Color(0.32, 0.25, 0.20), Color(0, 0, 0, 0), 3, 0, 0))
 	speaker_bar.add_child(cam_dot)
 	speaker_bar.add_child(ear_slot)
 	shell_v.add_child(speaker_bar)
 
 	var screen_panel := PanelContainer.new()
 	screen_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	screen_panel.add_theme_stylebox_override("panel", _make_box(Color(0.08, 0.13, 0.22, 1.0), Color(0.95, 0.78, 0.26, 0.55), 18, 12, 10))
+	screen_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 1.0), Color(0.776, 0.612, 0.427, 0.85), 18, 12, 10))
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 8)
 
 	# Status bar
+	var status_pill := PanelContainer.new()
+	status_pill.add_theme_stylebox_override("panel", _make_box(Color(0.937, 0.890, 0.824), Color(0.86, 0.78, 0.68), 10, 10, 5))
 	var status_row := HBoxContainer.new()
 	_phone_os_clock = Label.new()
 	_phone_os_clock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_phone_os_clock.add_theme_font_size_override("font_size", 13)
-	_phone_os_clock.add_theme_color_override("font_color", Color(0.92, 0.94, 0.98))
+	_phone_os_clock.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	_phone_os_bal = Label.new()
 	_phone_os_bal.add_theme_font_size_override("font_size", 13)
-	_phone_os_bal.add_theme_color_override("font_color", Color(0.44, 0.96, 0.44))
+	_phone_os_bal.add_theme_color_override("font_color", Color(0.118, 0.420, 0.231))
 	status_row.add_child(_phone_os_clock)
 	status_row.add_child(_phone_os_bal)
-	pv.add_child(status_row)
+	status_pill.add_child(status_row)
+	pv.add_child(status_pill)
 
 	var sc := ScrollContainer.new()
 	sc.custom_minimum_size = Vector2(332, 340)
@@ -5186,17 +5200,17 @@ func _build_phone_os_overlay() -> void:
 	_phone_os_nav_back = Button.new()
 	_phone_os_nav_back.custom_minimum_size = Vector2(0, 44)
 	_phone_os_nav_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_btn(_phone_os_nav_back, Color(0.16, 0.20, 0.28), Color(0.95, 0.78, 0.26, 0.75))
+	_style_btn(_phone_os_nav_back, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
 	_phone_os_nav_back.pressed.connect(func(): _open_phone_os("home"))
 	_phone_os_nav_home = Button.new()
 	_phone_os_nav_home.custom_minimum_size = Vector2(0, 44)
 	_phone_os_nav_home.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_btn(_phone_os_nav_home, Color(0.16, 0.20, 0.28), Color(0.95, 0.78, 0.26, 0.75))
+	_style_btn(_phone_os_nav_home, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
 	_phone_os_nav_home.pressed.connect(func(): _open_phone_os("home"))
 	_phone_os_nav_close = Button.new()
 	_phone_os_nav_close.custom_minimum_size = Vector2(0, 44)
 	_phone_os_nav_close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_btn(_phone_os_nav_close, Color(0.64, 0.20, 0.20), Color(0.95, 0.78, 0.26, 0.90))
+	_style_btn(_phone_os_nav_close, Color(0.76, 0.28, 0.22), Color(0.64, 0.20, 0.15), Color(1.0, 1.0, 1.0))
 	_phone_os_nav_close.pressed.connect(func():
 		_phone_os_wrap.visible = false
 		_refresh_hud()
@@ -5303,7 +5317,7 @@ func _render_phone_app() -> void:
 			l.text = String(app["en_lbl"] if _loc() == "en" else app["id_lbl"])
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			l.add_theme_font_size_override("font_size", 12)
-			l.add_theme_color_override("font_color", Color(0.96, 0.95, 0.92))
+			l.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 			tile.add_child(b)
 			tile.add_child(l)
 			grid.add_child(tile)
@@ -5311,25 +5325,26 @@ func _render_phone_app() -> void:
 	elif _phone_os_app == "bank":
 		var st := WishlistStory.get_remittance_goal_status(_save, _loc())
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _make_box(Color(0.10, 0.28, 0.54), Color(0.95, 0.78, 0.26), 12, 12, 10))
+		card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
 		var cv := VBoxContainer.new()
 		cv.add_theme_constant_override("separation", 6)
 		var hdr := Label.new()
 		hdr.text = _t("Bank Desaku · Kirim ke Kampung", "Village Bank · Send Home")
-		hdr.add_theme_color_override("font_color", Color(0.98, 0.86, 0.36))
+		hdr.add_theme_font_size_override("font_size", 14)
+		hdr.add_theme_color_override("font_color", Color(0.118, 0.420, 0.231))
 		var stat := Label.new()
 		stat.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		stat.text = _t(
 			"Terkirim: %s / %s\nBatas Waktu: Hari %d (%d hari lagi)" % [I18n.format_balance(int(st["sent_rp"]), "id"), I18n.format_balance(int(st["target_rp"]), "id"), int(st["deadline_day"]), int(st["days_left"])],
 			"Sent: %s / %s\nDeadline: Day %d (%d days left)" % [I18n.format_balance(int(st["sent_rp"]), "en"), I18n.format_balance(int(st["target_rp"]), "en"), int(st["deadline_day"]), int(st["days_left"])]
 		)
-		stat.add_theme_color_override("font_color", Color(1, 1, 1))
+		stat.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 		var bank_bar := ProgressBar.new()
 		bank_bar.custom_minimum_size = Vector2(0, 10)
 		bank_bar.max_value = maxi(1, int(st["target_rp"]))
 		bank_bar.value = mini(int(st["sent_rp"]), int(st["target_rp"]))
 		bank_bar.show_percentage = false
-		_style_bar(bank_bar, Color(0.36, 0.90, 0.52), Color(0.06, 0.14, 0.28))
+		_style_bar(bank_bar, Color(0.176, 0.478, 0.325), Color(0.918, 0.878, 0.816))
 		cv.add_child(hdr)
 		cv.add_child(stat)
 		cv.add_child(bank_bar)
@@ -5338,7 +5353,7 @@ func _render_phone_app() -> void:
 		if bool(st["completed"]):
 			var ok_l := Label.new()
 			ok_l.text = _t("✓ Target kiriman kampung bulan ini lunas!", "✓ This month's village remittance goal is complete!")
-			ok_l.add_theme_color_override("font_color", Color(0.45, 0.96, 0.52))
+			ok_l.add_theme_color_override("font_color", Color(0.118, 0.420, 0.231))
 			_phone_os_body.add_child(ok_l)
 		else:
 			var rem_left := int(st["remaining_rp"])
@@ -5350,7 +5365,7 @@ func _render_phone_app() -> void:
 				var send_b := Button.new()
 				send_b.text = _t("Kirim %s ke Kampung" % I18n.format_balance(amt, "id"), "Send %s Home" % I18n.format_balance(amt, "en"))
 				send_b.disabled = int(_save.get("balance_rp", 0)) < amt
-				_style_btn(send_b, Color(0.22, 0.62, 0.38), Color(0.96, 0.78, 0.26))
+				_style_btn(send_b, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 				send_b.pressed.connect(func():
 					var sr := WishlistStory.send_remittance(_save, amt)
 					if bool(sr["ok"]):
@@ -5366,7 +5381,8 @@ func _render_phone_app() -> void:
 		var hdr := Label.new()
 		hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hdr.text = _t("Belanja Perlengkapan (Antar Kurir 16 dtk)", "Supply Shop (16s Courier Delivery)")
-		hdr.add_theme_color_override("font_color", Color(0.98, 0.84, 0.34))
+		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		_phone_os_body.add_child(hdr)
 		for raw_id in Progression.SUPPLY_SHOP_ITEMS.keys():
 			var it_id := String(raw_id)
@@ -5376,7 +5392,7 @@ func _render_phone_app() -> void:
 			var lbl := String(it["label_en"] if _loc() == "en" else it["label_id"])
 			row_b.text = "%s — %s\n%s" % [lbl, I18n.format_balance(int(it["cost_rp"]), _loc()), String(it["desc_en"] if _loc() == "en" else it["desc_id"])]
 			row_b.disabled = int(_save.get("balance_rp", 0)) < int(it["cost_rp"])
-			_style_btn(row_b, Color(0.16, 0.22, 0.30), Color(0.95, 0.78, 0.26, 0.8))
+			_style_btn(row_b, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
 			row_b.pressed.connect(func():
 				_phone_os_wrap.visible = false
 				_open_confirm_purchase_modal(
@@ -5395,17 +5411,18 @@ func _render_phone_app() -> void:
 			_phone_os_body.add_child(row_b)
 	elif _phone_os_app == "chat":
 		var chat_card := PanelContainer.new()
-		chat_card.add_theme_stylebox_override("panel", _make_box(Color(0.11, 0.24, 0.36), Color(0.95, 0.78, 0.26, 0.80), 12, 12, 8))
+		chat_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
 		var cv_chat := VBoxContainer.new()
 		cv_chat.add_theme_constant_override("separation", 4)
 		var ch_hdr := Label.new()
 		ch_hdr.text = _t("Pesan & Aktivitas HP", "Messages & Phone Activities")
-		ch_hdr.add_theme_color_override("font_color", Color(0.98, 0.86, 0.36))
+		ch_hdr.add_theme_font_size_override("font_size", 14)
+		ch_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		var ch_sub := Label.new()
 		ch_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ch_sub.text = _t("Jawab panggilan majikan atau pulihkan semangat di waktu luang.", "Answer employer calls or recharge your mood during free time.")
 		ch_sub.add_theme_font_size_override("font_size", 12)
-		ch_sub.add_theme_color_override("font_color", Color(0.90, 0.92, 0.96))
+		ch_sub.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 		cv_chat.add_child(ch_hdr)
 		cv_chat.add_child(ch_sub)
 		chat_card.add_child(cv_chat)
@@ -5413,7 +5430,7 @@ func _render_phone_app() -> void:
 		if _in_shift and bool(_call_state.get("active_call", false)):
 			var ans := Button.new()
 			ans.text = _t("Jawab Panggilan Majikan!", "Answer Employer Call!")
-			_style_btn(ans, Color(0.76, 0.24, 0.20), Color(0.98, 0.86, 0.65))
+			_style_btn(ans, Color(0.76, 0.24, 0.20), Color(0.64, 0.18, 0.15), Color(1.0, 1.0, 1.0))
 			ans.pressed.connect(func():
 				_phone_os_wrap.visible = false
 				_on_answer_call()
@@ -5421,7 +5438,7 @@ func _render_phone_app() -> void:
 			_phone_os_body.add_child(ans)
 		var g_b := Button.new()
 		g_b.text = _t("Main Game Santai (+8 Semangat)", "Play Mini-Game (+8 Mood)")
-		_style_btn(g_b, Color(0.24, 0.44, 0.66), Color(0.95, 0.78, 0.26))
+		_style_btn(g_b, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 		g_b.pressed.connect(func():
 			_phone_os_wrap.visible = false
 			if _in_shift:
@@ -5433,7 +5450,7 @@ func _render_phone_app() -> void:
 		)
 		var bf_b := Button.new()
 		bf_b.text = _t("Telp Keluarga / Pacar (+10 Semangat)", "Call Family / Partner (+10 Mood)")
-		_style_btn(bf_b, Color(0.56, 0.30, 0.46), Color(0.95, 0.78, 0.26))
+		_style_btn(bf_b, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
 		bf_b.pressed.connect(func():
 			_phone_os_wrap.visible = false
 			if _in_shift:
@@ -5449,18 +5466,19 @@ func _render_phone_app() -> void:
 		var debts: Array = _save.get("debt_book", [])
 		var unpaid := Progression.get_unpaid_kasbon_total(_save)
 		var d_card := PanelContainer.new()
-		d_card.add_theme_stylebox_override("panel", _make_box(Color(0.11, 0.16, 0.24), Color(0.95, 0.78, 0.26, 0.70), 12, 12, 10))
+		d_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
 		var dv := VBoxContainer.new()
 		dv.add_theme_constant_override("separation", 5)
 		var d_hdr := Label.new()
 		d_hdr.text = _t("Buku Catatan Kasbon (%s / Maks %s)" % [I18n.format_balance(unpaid, "id"), I18n.format_balance(Progression.MAX_KASBON_DEBT_RP, "id")], "Debt Ledger (%s / Cap %s)" % [I18n.format_balance(unpaid, "en"), I18n.format_balance(Progression.MAX_KASBON_DEBT_RP, "en")])
-		d_hdr.add_theme_color_override("font_color", Color(0.98, 0.84, 0.34))
+		d_hdr.add_theme_font_size_override("font_size", 13)
+		d_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		var d_bar := ProgressBar.new()
 		d_bar.custom_minimum_size = Vector2(0, 8)
 		d_bar.max_value = maxi(1, Progression.MAX_KASBON_DEBT_RP)
 		d_bar.value = unpaid
 		d_bar.show_percentage = false
-		_style_bar(d_bar, Color(0.94, 0.56, 0.26), Color(0.07, 0.09, 0.14))
+		_style_bar(d_bar, Color(0.851, 0.541, 0.169), Color(0.918, 0.878, 0.816))
 		dv.add_child(d_hdr)
 		dv.add_child(d_bar)
 		d_card.add_child(dv)
@@ -5469,7 +5487,7 @@ func _render_phone_app() -> void:
 			var em := Label.new()
 			em.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			em.text = _t("Belum ada catatan kasbon. Bisa pinjam darurat di Warung Bu Tini jika butuh ongkos.", "No kasbon records yet. You can take a small emergency loan if needed.")
-			em.add_theme_color_override("font_color", Color(0.86, 0.86, 0.84))
+			em.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 			_phone_os_body.add_child(em)
 		else:
 			for row in debts:
@@ -5480,7 +5498,7 @@ func _render_phone_app() -> void:
 				var amt := int(row.get("amount_rp", 0))
 				var rb := Button.new()
 				rb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				_style_btn(rb, Color(0.16, 0.22, 0.30), Color(0.95, 0.78, 0.26, 0.75))
+				_style_btn(rb, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
 				if paid:
 					rb.text = "✓ %s · %s (%s)" % [String(row["who"]), I18n.format_balance(amt, _loc()), _t("Lunas", "Paid")]
 					rb.disabled = true
@@ -5501,7 +5519,7 @@ func _render_phone_app() -> void:
 		borrow_b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		borrow_b.text = _t("Pinjam Darurat %s (Warung Bu Tini)" % I18n.format_balance(25000, "id"), "Emergency Loan %s (Warung)" % I18n.format_balance(25000, "en"))
 		borrow_b.disabled = unpaid + 25000 > Progression.MAX_KASBON_DEBT_RP
-		_style_btn(borrow_b, Color(0.46, 0.32, 0.18), Color(0.95, 0.78, 0.26))
+		_style_btn(borrow_b, Color(0.961, 0.910, 0.827), Color(0.84, 0.72, 0.56), Color(0.486, 0.310, 0.125))
 		borrow_b.pressed.connect(func():
 			var rk := Progression.record_kasbon(_save, "Warung Bu Tini", 25000)
 			if bool(rk["ok"]):
@@ -5514,15 +5532,16 @@ func _render_phone_app() -> void:
 		_phone_os_body.add_child(borrow_b)
 	elif _phone_os_app == "log":
 		var hdr := Label.new()
-		hdr.text = _t("CATATAN HARIAN & KEUANGAN", "DAILY ACTIVITY & FINANCE LOG")
-		hdr.add_theme_color_override("font_color", Color(0.98, 0.84, 0.34))
+		hdr.text = _t("Catatan Harian & Keuangan", "Daily Activity & Finance Log")
+		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		_phone_os_body.add_child(hdr)
 		var logs: Array = Settings.get_daily_log(_save)
 		if logs.is_empty():
 			var em_log := Label.new()
 			em_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			em_log.text = _t("Belum ada catatan transaksi hari ini. Selesaikan shift, bayar sewa, atau belanja untuk melihat riwayat.", "No log entries yet. Complete a shift, pay rent, or shop to record activity.")
-			em_log.add_theme_color_override("font_color", Color(0.86, 0.86, 0.84))
+			em_log.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 			_phone_os_body.add_child(em_log)
 		else:
 			for idx_l in range(logs.size() - 1, -1, -1):
@@ -5533,24 +5552,24 @@ func _render_phone_app() -> void:
 				var etitle := String(entry.get("title_en" if _loc() == "en" else "title_id", ""))
 				var edelta := int(entry.get("delta_rp", 0))
 				var card_l := PanelContainer.new()
-				card_l.add_theme_stylebox_override("panel", _make_box(Color(0.11, 0.16, 0.24), Color(0.95, 0.78, 0.26, 0.55), 10, 10, 8))
+				card_l.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 12, 10, 8))
 				var row_l := HBoxContainer.new()
 				row_l.add_theme_constant_override("separation", 8)
 				var lbl_l := Label.new()
 				lbl_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				lbl_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				lbl_l.text = "%s %d · %s" % [_t("Hari", "Day"), eday, etitle]
-				lbl_l.add_theme_color_override("font_color", Color(0.94, 0.94, 0.90))
+				lbl_l.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 				var amt_l := Label.new()
 				if edelta > 0:
 					amt_l.text = "+%s" % I18n.format_balance(edelta, _loc())
-					amt_l.add_theme_color_override("font_color", Color(0.45, 0.96, 0.54))
+					amt_l.add_theme_color_override("font_color", Color(0.118, 0.420, 0.231))
 				elif edelta < 0:
 					amt_l.text = "-%s" % I18n.format_balance(absi(edelta), _loc())
-					amt_l.add_theme_color_override("font_color", Color(0.98, 0.54, 0.52))
+					amt_l.add_theme_color_override("font_color", Color(0.690, 0.243, 0.165))
 				else:
 					amt_l.text = "•"
-					amt_l.add_theme_color_override("font_color", Color(0.76, 0.78, 0.84))
+					amt_l.add_theme_color_override("font_color", Color(0.541, 0.475, 0.408))
 				row_l.add_child(lbl_l)
 				row_l.add_child(amt_l)
 				card_l.add_child(row_l)
@@ -5609,8 +5628,8 @@ func _refresh_onboarding_texts() -> void:
 	_ob_btn_hijab.text = _t("Hijab (Bergo)", "Hijab (Bergo)")
 	if _ob_btn_back != null:
 		_ob_btn_back.text = _t("← Judul", "← Title")
-	_style_btn(_ob_btn_cepol, Color(0.22, 0.56, 0.40) if _ob_style == "cepol" else Color(0.14, 0.16, 0.20), Color(0.96, 0.78, 0.26))
-	_style_btn(_ob_btn_hijab, Color(0.22, 0.56, 0.40) if _ob_style == "hijab" else Color(0.14, 0.16, 0.20), Color(0.96, 0.78, 0.26))
+	_style_btn(_ob_btn_cepol, Color(0.176, 0.478, 0.325) if _ob_style == "cepol" else Color(1.0, 1.0, 1.0), Color(0.145, 0.396, 0.271) if _ob_style == "cepol" else Color(0.84, 0.74, 0.62), Color(1.0, 1.0, 1.0) if _ob_style == "cepol" else Color(0.176, 0.129, 0.094))
+	_style_btn(_ob_btn_hijab, Color(0.176, 0.478, 0.325) if _ob_style == "hijab" else Color(1.0, 1.0, 1.0), Color(0.145, 0.396, 0.271) if _ob_style == "hijab" else Color(0.84, 0.74, 0.62), Color(1.0, 1.0, 1.0) if _ob_style == "hijab" else Color(0.176, 0.129, 0.094))
 	_ob_btn_start.text = _t("Mulai Kerja! (Hari 1)", "Start Working! (Day 1)")
 	if _ob_season_lbl != null:
 		_ob_season_lbl.text = _t("Musim 1: Karier ART (Lv 1-20)  ·  Musim 2: Segera Hadir", "Season 1: Homekeeper (Lv 1-20)  ·  Season 2: Coming Soon")

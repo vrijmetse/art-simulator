@@ -1934,5 +1934,15 @@ func _initialize() -> void:
 	_assert_true("and (_btn_modal_close == null or _btn_modal_close.visible)" in mg_src, "NOTIFICATION_WM_GO_BACK_REQUEST guards non-dismissible modals")
 	_assert_true("func _find_first_enabled_button(" in mg_src, "_show_modal uses recursive focus fallback for nested modal buttons")
 
+	# 50. Round 10 Total Warm Cream & Teak Cozy HUD, Header, Footer, Title, Onboarding & Phone OS Unification
+	_assert_true("var _tr_row2: HBoxContainer" in mg_src or "_tr_row2 :=" in mg_src, "Header exposes responsive _tr_row2 for zero portrait collision")
+	_assert_true("top_r_row.add_child(_btn_photo)" in mg_src, "Landscape top bar integrates _btn_photo inline without orphaned second row")
+	_assert_true("tl_panel.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Top-left HUD panel uses Warm Cream & Teak palette")
+	_assert_true("dock_scrim.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Footer action dock uses Warm Cream & Teak palette")
+	_assert_true("hp_panel.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Bottom-left HP pill uses Warm Cream & Teak palette")
+	_assert_true("screen_panel.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Phone OS screen uses Warm Cream & Teak palette")
+	_assert_true("title_card.add_theme_stylebox_override(\"panel\", _make_box(Color(1.0, 0.973, 0.933" in mg_src, "Title screen card uses Warm Cream & Teak palette")
+	_assert_true(not ("elif show_joy:" in mg_src), "Bottom-left HP keeps consistent side-by-side placement beside joystick without <920 stacking branch")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
