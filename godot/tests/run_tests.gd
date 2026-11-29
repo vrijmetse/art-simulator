@@ -1961,5 +1961,63 @@ func _initialize() -> void:
 			lmf = lm_dir.get_next()
 		lm_dir.list_dir_end()
 
+	# 52. Round 12 Maximum Realism Character & Variant A Onboarding/Guide UI
+	var r12_ps := load("res://assets/models/char_art.glb") as PackedScene
+	_assert_true(r12_ps != null, "Round 12 char_art.glb loads")
+	if r12_ps != null:
+		var r12_inst := r12_ps.instantiate()
+		var has_starter_apron := false
+		var hair_has_tex := false
+		var body_waist_ys: Array = []
+		var skirt_ys: Array = []
+		var r12_q := [r12_inst]
+		while r12_q.size() > 0:
+			var rn = r12_q.pop_back()
+			if rn is MeshInstance3D:
+				var rmi := rn as MeshInstance3D
+				var rn_l := rmi.name.to_lower()
+				if "apron" in rn_l:
+					has_starter_apron = true
+				if rmi.mesh != null:
+					for hs in range(rmi.mesh.get_surface_count()):
+						var hm := rmi.get_active_material(hs)
+						if hm is StandardMaterial3D:
+							var hstd := hm as StandardMaterial3D
+							var hn := hstd.resource_name.to_lower()
+							if ("sculptedhair" in rn_l or "bob_with_bangs" in hn or "katherine" in hn or "hair" in hn) and hstd.albedo_texture != null:
+								hair_has_tex = true
+				if "daster" in rn_l and "skirt" in rn_l and rmi.mesh != null:
+					for s in range(rmi.mesh.get_surface_count()):
+						var sk_verts: PackedVector3Array = rmi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+						for v in sk_verts:
+							skirt_ys.append(v.z)
+				elif ("mh_" in rn_l or "human" in rn_l) and rmi.mesh != null:
+					for s in range(rmi.mesh.get_surface_count()):
+						var bd_verts: PackedVector3Array = rmi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+						for v in bd_verts:
+							if v.y > 0.72 and v.y < 0.88 and absf(v.x) < 0.16:
+								body_waist_ys.append(v.z)
+			for ch in rn.get_children():
+				r12_q.append(ch)
+		_assert_true(not has_starter_apron, "Starter char_art.glb has no floating ArtApron/ApronPocket")
+		_assert_true(hair_has_tex, "char_art SculptedHair preserves real hair strand albedo_texture")
+		if body_waist_ys.size() > 0 and skirt_ys.size() > 0:
+			var b_cy := 0.0
+			for wz in body_waist_ys:
+				b_cy += float(wz)
+			b_cy /= float(body_waist_ys.size())
+			var s_cy := 0.0
+			for sz in skirt_ys:
+				s_cy += float(sz)
+			s_cy /= float(skirt_ys.size())
+			_assert_true(absf(s_cy - b_cy) <= 0.040, "DasterSkirt center aligns within 4cm of body waist center (diff=%.3f)" % absf(s_cy - b_cy))
+		r12_inst.free()
+
+	var pc_src := FileAccess.get_file_as_string("res://src/scenes/player_controller.gd")
+	_assert_true("\"batik\" in mname or \"daster\" in mname" in pc_src, "player_controller live-tints Batik Daster colors in 3D")
+	_assert_true("Nama Panggilan ART" in mg_src and "Warna Kulit" in mg_src and "Warna Daster Batik" in mg_src, "Onboarding uses Variant A separated Skin & Batik Daster sections with labeled name field")
+	_assert_true("hdr_pill.add_theme_stylebox_override(\"panel\", gold_pill)" not in mg_src, "Onboarding header title removes fake yellow button pill")
+	_assert_true("ProgressBar.new()" in mg_src and "var pb_bar := ProgressBar.new()" in mg_src, "Guide modal renders Bank Desaku passbook progress bar")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

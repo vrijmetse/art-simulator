@@ -164,7 +164,7 @@ def _fix_mh_materials_and_textures(mesh_obj, skin_warmth=None, dark_hair: bool =
         m.blend_method = 'OPAQUE'
         mname = m.name.lower()
         is_body = any(k in mname for k in ("body", "skin", "caucasian", "african", "asian", "young_", "middleage_", "old_"))
-        is_hair = any(k in mname for k in ("hair", "katherine", "bob_with_bangs"))
+        is_hair = any(k in mname for k in ("hair", "katherine", "bob_with_bangs", "braid_bun"))
         bsdf = m.node_tree.nodes.get("Principled BSDF")
         if bsdf:
             if "Alpha" in bsdf.inputs:
@@ -175,23 +175,21 @@ def _fix_mh_materials_and_textures(mesh_obj, skin_warmth=None, dark_hair: bool =
                 bsdf.inputs["Emission Strength"].default_value = 0.0
             if "Roughness" in bsdf.inputs:
                 if any(k in mname for k in ("eye", "iris", "cornea")):
-                    bsdf.inputs["Roughness"].default_value = 0.10
+                    bsdf.inputs["Roughness"].default_value = 0.14
                     if "Specular IOR Level" in bsdf.inputs:
-                        bsdf.inputs["Specular IOR Level"].default_value = 0.65
+                        bsdf.inputs["Specular IOR Level"].default_value = 0.48
                 elif is_body:
-                    bsdf.inputs["Roughness"].default_value = 0.56
-                elif is_hair:
-                    bsdf.inputs["Roughness"].default_value = 0.42
+                    bsdf.inputs["Roughness"].default_value = 0.68
                     if "Specular IOR Level" in bsdf.inputs:
-                        bsdf.inputs["Specular IOR Level"].default_value = 0.36
+                        bsdf.inputs["Specular IOR Level"].default_value = 0.20
+                elif is_hair:
+                    bsdf.inputs["Roughness"].default_value = 0.48
+                    if "Specular IOR Level" in bsdf.inputs:
+                        bsdf.inputs["Specular IOR Level"].default_value = 0.34
                 else:
-                    bsdf.inputs["Roughness"].default_value = max(0.60, bsdf.inputs["Roughness"].default_value)
-            if dark_hair and is_hair:
-                for lk in list(bsdf.inputs["Base Color"].links):
-                    m.node_tree.links.remove(lk)
-                bsdf.inputs["Base Color"].default_value = (*srgb_hex_to_linear("#1D1614"), 1.0)
-                bsdf.inputs["Roughness"].default_value = 0.42
+                    bsdf.inputs["Roughness"].default_value = max(0.64, bsdf.inputs["Roughness"].default_value)
 
+        is_iris = any(k in mname for k in ("eye", "iris", "cornea"))
         max_dim = (1024 if is_player else 512) if is_body else (512 if is_player else 256)
         for node in m.node_tree.nodes:
             if node.type == 'TEX_IMAGE' and node.image is not None:
@@ -208,7 +206,35 @@ def _fix_mh_materials_and_textures(mesh_obj, skin_warmth=None, dark_hair: bool =
                     nh = max(64, int(round(h * scale_f)))
                     img.scale(nw, nh)
                     w, h = nw, nh
-                if is_body and w > 0 and h > 0:
+                if dark_hair and is_hair and w > 0 and h > 0:
+                    flat = np.empty(w * h * 4, dtype=np.float32)
+                    img.pixels.foreach_get(flat)
+                    px = flat.reshape(-1, 4)
+                    # Tint blonde/brown hair strand texture smoothly to warm Indonesian espresso-black
+                    if px[:, 3].mean() < 0.99 or m.blend_method == 'CLIP' or "base" in node.name.lower() or (bsdf and bsdf.inputs["Base Color"].is_linked and bsdf.inputs["Base Color"].links[0].from_node == node):
+                        px[:, :3] = np.clip(px[:, :3] * np.array([0.28, 0.22, 0.19], dtype=np.float32), 0.0, 1.0)
+                        new_h = bpy.data.images.new(f"{img.name}_indohair", width=w, height=h, alpha=True, float_buffer=False)
+                        new_h.colorspace_settings.name = img.colorspace_settings.name
+                        new_h.pixels.foreach_set(flat)
+                        new_h.pack()
+                        node.image = new_h
+                        seen_imgs.add(new_h.name)
+                elif is_iris and w > 0 and h > 0:
+                    flat = np.empty(w * h * 4, dtype=np.float32)
+                    img.pixels.foreach_get(flat)
+                    px = flat.reshape(-1, 4)
+                    # Warm bright blue/cyan MakeHuman iris toward natural dark brown Indonesian eyes
+                    iris_mask = (px[:, 2] > px[:, 0] * 1.04) & (px[:, 0] < 0.80)
+                    px[iris_mask, 0] = np.clip(px[iris_mask, 0] * 0.95 + 0.08, 0.0, 1.0)
+                    px[iris_mask, 1] = np.clip(px[iris_mask, 1] * 0.56 + 0.04, 0.0, 1.0)
+                    px[iris_mask, 2] = np.clip(px[iris_mask, 2] * 0.34 + 0.02, 0.0, 1.0)
+                    new_eye = bpy.data.images.new(f"{img.name}_brown", width=w, height=h, alpha=True, float_buffer=False)
+                    new_eye.colorspace_settings.name = img.colorspace_settings.name
+                    new_eye.pixels.foreach_set(flat)
+                    new_eye.pack()
+                    node.image = new_eye
+                    seen_imgs.add(new_eye.name)
+                elif is_body and w > 0 and h > 0:
                     flat = np.empty(w * h * 4, dtype=np.float32)
                     img.pixels.foreach_get(flat)
                     px = flat.reshape(-1, 4)
@@ -392,9 +418,52 @@ def _import_sculpted_hair(arm, body_mesh, hb: dict, zmax: float, src_glb: str, m
         v.co.y = hy_c + (v.co.y - hy_c) * fit_scale + dy
         v.co.z = hz_max + (v.co.z - hz_max) * fit_scale + dz
 
-    mat_hair = make_matte_mat("SculptedHair_Dark", srgb_hex_to_linear(hair_hex), roughness=0.42, specular=0.36)
-    src_mesh.data.materials.clear()
-    src_mesh.data.materials.append(mat_hair)
+    # Preserve MakeHuman feathered alpha hair strand albedo + normal maps tinted to warm Indonesian dark hair
+    orig_hair_mat = next((m for m in src_mesh.data.materials if m is not None), None)
+    kept_hair = False
+    if orig_hair_mat is not None and orig_hair_mat.use_nodes:
+        bsdf_h = orig_hair_mat.node_tree.nodes.get("Principled BSDF")
+        albedo_img = None
+        src_node = None
+        if bsdf_h and bsdf_h.inputs["Base Color"].is_linked:
+            src_node = bsdf_h.inputs["Base Color"].links[0].from_node
+            if src_node.type == 'TEX_IMAGE' and src_node.image is not None:
+                albedo_img = src_node.image
+        if albedo_img is not None and src_node is not None:
+            w_h, h_h = albedo_img.size[0], albedo_img.size[1]
+            if w_h > 512 or h_h > 512:
+                albedo_img.scale(512, 512)
+                w_h, h_h = 512, 512
+            flat_h = np.empty(w_h * h_h * 4, dtype=np.float32)
+            albedo_img.pixels.foreach_get(flat_h)
+            px_h = flat_h.reshape(-1, 4)
+            # Darken strand albedo smoothly toward warm espresso-black while keeping strand contrast & feathered alpha
+            target_rgb = np.array([0.28, 0.22, 0.19], dtype=np.float32)
+            px_h[:, :3] = np.clip(px_h[:, :3] * target_rgb, 0.0, 1.0)
+            tinted_h = bpy.data.images.new(f"{albedo_img.name}_indohair", width=w_h, height=h_h, alpha=True, float_buffer=False)
+            tinted_h.colorspace_settings.name = albedo_img.colorspace_settings.name
+            tinted_h.pixels.foreach_set(flat_h)
+            tinted_h.pack()
+            src_node.image = tinted_h
+            for n in orig_hair_mat.node_tree.nodes:
+                if n.type == 'TEX_IMAGE' and n.image is not None and n.image != tinted_h:
+                    if n.image.size[0] > 512 or n.image.size[1] > 512:
+                        n.image.scale(512, 512)
+                    n.image.pack()
+            orig_hair_mat.name = "SculptedHair_Dark"
+            orig_hair_mat.blend_method = 'CLIP'
+            orig_hair_mat.alpha_threshold = 0.35
+            if "Roughness" in bsdf_h.inputs:
+                bsdf_h.inputs["Roughness"].default_value = 0.50
+            if "Specular IOR Level" in bsdf_h.inputs:
+                bsdf_h.inputs["Specular IOR Level"].default_value = 0.34
+            src_mesh.data.materials.clear()
+            src_mesh.data.materials.append(orig_hair_mat)
+            kept_hair = True
+    if not kept_hair:
+        mat_hair = make_matte_mat("SculptedHair_Dark", srgb_hex_to_linear(hair_hex), roughness=0.48, specular=0.34)
+        src_mesh.data.materials.clear()
+        src_mesh.data.materials.append(mat_hair)
     vg = src_mesh.vertex_groups.new(name="head")
     vg.add(list(range(len(src_mesh.data.vertices))), 1.0, 'REPLACE')
     src_mesh.parent = arm
@@ -516,50 +585,88 @@ def _build_body_topo_garments(arm, body_mesh, zmax: float, pelvis_z: float, skir
     rx_bot, ry_bot = 0.240 * s_u, 0.200 * s_u
     rx_top_sk, ry_top_sk = rx_top, ry_top
     rx_bot_sk, ry_bot_sk = rx_bot, ry_bot
-    z_top = pelvis_z * 1.09
+    waist_cx, waist_cy = 0.0, 0.0
+    hip_cx, hip_cy = 0.0, 0.0
+    z_top = pelvis_z * 1.14
     z_bot = pelvis_z * (0.28 if (skirt_cfg and skirt_cfg.get("long", False)) else 0.44)
 
     if skirt_cfg is not None:
-        # Measure actual torso waist & hip widths before tucking (exclude arms out to sides)
+        # Measure actual torso waist & hip centers AND widths strictly inside torso (exclude arms/hands!)
         waist_pts = [v.co for v in body_mesh.data.vertices
-                     if abs(v.co.z - z_top) < 0.040 * s_u and abs(v.co.x) < 0.145 * s_u and abs(v.co.y) < 0.130 * s_u]
-        waist_rx = max((abs(p.x) for p in waist_pts), default=0.132 * s_u)
-        waist_ry = max((abs(p.y) for p in waist_pts), default=0.105 * s_u)
+                     if abs(v.co.z - z_top) < 0.040 * s_u and abs(v.co.x) < 0.130 * s_u]
+        waist_cx = 0.5 * (min(p.x for p in waist_pts) + max(p.x for p in waist_pts)) if waist_pts else 0.0
+        waist_cy = 0.5 * (min(p.y for p in waist_pts) + max(p.y for p in waist_pts)) if waist_pts else 0.0
+        waist_rx = max((abs(p.x - waist_cx) for p in waist_pts), default=0.118 * s_u)
+        waist_ry = max((abs(p.y - waist_cy) for p in waist_pts), default=0.095 * s_u)
         hip_pts = [v.co for v in body_mesh.data.vertices
-                   if abs(v.co.z - pelvis_z * 0.96) < 0.055 * s_u and abs(v.co.x) < 0.165 * s_u and abs(v.co.y) < 0.140 * s_u]
-        hip_rx = max((abs(p.x) for p in hip_pts), default=0.155 * s_u)
-        hip_ry = max((abs(p.y) for p in hip_pts), default=0.125 * s_u)
+                   if abs(v.co.z - pelvis_z * 0.94) < 0.055 * s_u and abs(v.co.x) < 0.155 * s_u]
+        hip_cx = 0.5 * (min(p.x for p in hip_pts) + max(p.x for p in hip_pts)) if hip_pts else waist_cx
+        hip_cy = 0.5 * (min(p.y for p in hip_pts) + max(p.y for p in hip_pts)) if hip_pts else waist_cy
+        hip_rx = max((abs(p.x - hip_cx) for p in hip_pts), default=0.148 * s_u)
+        hip_ry = max((abs(p.y - hip_cy) for p in hip_pts), default=0.120 * s_u)
 
-        # Tuck underlying tunic/shirt hem inside skirt waist so shirt never pokes through skirt
-        tuck_z_hi = z_top + 0.015 * s_u
-        tuck_z_lo = z_bot
-        tuck_x_lim = max(waist_rx, hip_rx) + 0.018 * s_u
-        for v in body_mesh.data.vertices:
-            if tuck_z_lo <= v.co.z <= tuck_z_hi and abs(v.co.x) < tuck_x_lim:
-                t_w = max(0.0, min(1.0, (tuck_z_hi - v.co.z) / 0.08))
-                shrink = 1.0 - 0.15 * t_w
-                v.co.x *= shrink
-                v.co.y *= shrink
+        # Delete covered Pants/Shorts polygons hidden inside the skirt so hips never poke through
+        pants_idx = {
+            i for i, m in enumerate(body_mesh.data.materials)
+            if m and m.name.lower() in ("pants", "shorts")
+        }
+        if pants_idx:
+            bpy.ops.object.select_all(action='DESELECT')
+            bpy.context.view_layer.objects.active = body_mesh
+            body_mesh.select_set(True)
+            bpy.ops.object.mode_set(mode='EDIT')
+            bpy.ops.mesh.select_all(action='DESELECT')
+            bpy.ops.object.mode_set(mode='OBJECT')
+            z_del_lo = z_bot + 0.02 * s_u
+            z_del_hi = z_top - 0.005 * s_u
+            for poly in body_mesh.data.polygons:
+                if poly.material_index in pants_idx:
+                    cz_p = sum(body_mesh.data.vertices[vi].co.z for vi in poly.vertices) / max(1, len(poly.vertices))
+                    if z_del_lo <= cz_p <= z_del_hi:
+                        poly.select = True
+            bpy.ops.object.mode_set(mode='EDIT')
+            bpy.ops.mesh.delete(type='FACE')
+            bpy.ops.object.mode_set(mode='OBJECT')
 
-        rx_top_sk = max(0.118 * s_u, waist_rx + 0.008 * s_u)
-        ry_top_sk = max(0.096 * s_u, waist_ry + 0.008 * s_u)
-        rx_bot_sk = max(rx_top_sk + 0.040 * s_u, hip_rx + 0.030 * s_u, 0.178 * s_u)
-        ry_bot_sk = max(ry_top_sk + 0.036 * s_u, hip_ry + 0.030 * s_u, 0.152 * s_u)
+        # Smooth chest jacket-zipper ridge cleanly into a soft cotton T-shirt/daster bodice
+        vg_chest = body_mesh.vertex_groups.new(name="_ChestSmooth")
+        chest_ids = [v.index for v in body_mesh.data.vertices
+                     if pelvis_z * 1.25 <= v.co.z <= pelvis_z * 1.56 and abs(v.co.x - waist_cx) < 0.085 * s_u and v.co.y < waist_cy - 0.02 * s_u]
+        if chest_ids:
+            vg_chest.add(chest_ids, 1.0, 'REPLACE')
+            sm_c = body_mesh.modifiers.new("SmoothChest", 'SMOOTH')
+            sm_c.factor = 0.55
+            sm_c.iterations = 4
+            sm_c.vertex_group = "_ChestSmooth"
+            bpy.ops.object.select_all(action='DESELECT')
+            bpy.context.view_layer.objects.active = body_mesh
+            body_mesh.select_set(True)
+            bpy.ops.object.modifier_apply(modifier=sm_c.name)
+            if "_ChestSmooth" in body_mesh.vertex_groups:
+                body_mesh.vertex_groups.remove(body_mesh.vertex_groups["_ChestSmooth"])
+
+        # Build skirt BEFORE tucking so top rings shrinkwrap snugly onto the real un-shrunk waist/hip contour!
+        rx_top_sk = max(0.124 * s_u, waist_rx + 0.010 * s_u)
+        ry_top_sk = max(0.102 * s_u, waist_ry + 0.010 * s_u)
+        rx_bot_sk = max(rx_top_sk + 0.048 * s_u, hip_rx + 0.036 * s_u, 0.184 * s_u)
+        ry_bot_sk = max(ry_top_sk + 0.044 * s_u, hip_ry + 0.036 * s_u, 0.162 * s_u)
         bm = bmesh.new()
-        segs = 20
-        rings = 8
+        segs = 28
+        rings = 10
         ring_verts = []
         for r in range(rings + 1):
             t = r / rings
             rz = z_top * (1.0 - t) + z_bot * t
-            # Slight tailored curve over hips before falling smoothly to hem
-            ease_t = math.pow(t, 0.82)
+            ease_t = math.pow(t, 0.80)
+            cx_r = waist_cx * (1.0 - ease_t) + hip_cx * ease_t
+            cy_r = waist_cy * (1.0 - ease_t) + hip_cy * ease_t
             rx = rx_top_sk * (1.0 - ease_t) + rx_bot_sk * ease_t
             ry = ry_top_sk * (1.0 - ease_t) + ry_bot_sk * ease_t
             rv = []
             for i in range(segs):
                 ang = (2.0 * math.pi * i) / segs
-                rv.append(bm.verts.new((math.cos(ang) * rx, math.sin(ang) * ry, rz)))
+                pleat = 1.0 + 0.022 * math.sin(8.0 * ang) * (t ** 1.4)
+                rv.append(bm.verts.new((cx_r + math.cos(ang) * rx * pleat, cy_r + math.sin(ang) * ry * pleat, rz)))
             ring_verts.append(rv)
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for r in range(rings):
@@ -584,7 +691,54 @@ def _build_body_topo_garments(arm, body_mesh, zmax: float, pelvis_z: float, skir
         sub_s.levels = 1
         sub_s.render_levels = 1
         bpy.ops.object.modifier_apply(modifier=sub_s.name)
+        # Shrinkwrap upper waistband (top 36% of skirt) onto a torso-only target (excluding arms!) for 3mm precision fit
+        torso_tmp_mesh = body_mesh.data.copy()
+        torso_tmp = bpy.data.objects.new("_TorsoShrinkTarget", torso_tmp_mesh)
+        bpy.context.collection.objects.link(torso_tmp)
+        bpy.ops.object.select_all(action='DESELECT')
+        bpy.context.view_layer.objects.active = torso_tmp
+        torso_tmp.select_set(True)
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='DESELECT')
+        bpy.ops.object.mode_set(mode='OBJECT')
+        for tv in torso_tmp.data.vertices:
+            if abs(tv.co.x - waist_cx) > max(hip_rx, waist_rx) + 0.025 * s_u or tv.co.z > z_top + 0.12 * s_u or tv.co.z < z_bot - 0.05 * s_u:
+                tv.select = True
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.delete(type='VERT')
+        bpy.ops.object.mode_set(mode='OBJECT')
+
+        bpy.ops.object.select_all(action='DESELECT')
+        bpy.context.view_layer.objects.active = skirt
+        skirt.select_set(True)
+        vg_wb = skirt.vertex_groups.new(name="_WaistHug")
+        for sv in skirt.data.vertices:
+            t_w = (z_top - sv.co.z) / max(0.01, z_top - z_bot)
+            if t_w < 0.28:
+                vg_wb.add([sv.index], max(0.0, 1.0 - t_w / 0.28), 'REPLACE')
+        sw_s = skirt.modifiers.new("ShrinkWaist", 'SHRINKWRAP')
+        sw_s.target = torso_tmp
+        sw_s.wrap_method = 'NEAREST_SURFACEPOINT'
+        sw_s.wrap_mode = 'OUTSIDE_SURFACE'
+        sw_s.offset = 0.009 * s_u
+        sw_s.vertex_group = "_WaistHug"
+        bpy.ops.object.modifier_apply(modifier=sw_s.name)
+        bpy.data.objects.remove(torso_tmp, do_unlink=True)
+        bpy.data.meshes.remove(torso_tmp_mesh)
+        if "_WaistHug" in skirt.vertex_groups:
+            skirt.vertex_groups.remove(skirt.vertex_groups["_WaistHug"])
         bpy.ops.object.shade_smooth()
+
+        # Now tuck underlying shirt/hip inside skirt AFTER shrinkwrap so zero skin/inner polys poke through
+        tuck_z_hi = z_top + 0.012 * s_u
+        tuck_z_lo = z_bot + 0.02 * s_u
+        tuck_x_lim = max(waist_rx, hip_rx) + 0.030 * s_u
+        for v in body_mesh.data.vertices:
+            if tuck_z_lo <= v.co.z <= tuck_z_hi and abs(v.co.x - waist_cx) < tuck_x_lim:
+                t_w = max(0.0, min(1.0, (tuck_z_hi - v.co.z) / 0.08))
+                shrink = 1.0 - 0.18 * t_w
+                v.co.x = waist_cx + (v.co.x - waist_cx) * shrink
+                v.co.y = waist_cy + (v.co.y - waist_cy) * shrink
 
         if batik_img is not None and skirt_cfg.get("use_batik", False):
             mat_skirt = make_pbr_material(skirt_cfg.get("name", "DasterSkirt_Batik"), batik_img, 0.86, None, 0.0, (2.4, 2.4))
@@ -600,6 +754,26 @@ def _build_body_topo_garments(arm, body_mesh, zmax: float, pelvis_z: float, skir
         dt_s.vert_mapping = 'POLYINTERP_NEAREST'
         bpy.ops.object.datalayout_transfer(modifier=dt_s.name)
         bpy.ops.object.modifier_apply(modifier=dt_s.name)
+        # Smooth skirt midline weights so left/right thigh splits never pinch down the center back/front
+        vg_pelvis = skirt.vertex_groups.get("pelvis") or skirt.vertex_groups.new(name="pelvis")
+        vg_tl = skirt.vertex_groups.get("thigh_l")
+        vg_tr = skirt.vertex_groups.get("thigh_r")
+        for idx_sv, sv in enumerate(skirt.data.vertices):
+            t_sk = max(0.0, min(1.0, (z_top - sv.co.z) / max(0.01, z_top - z_bot)))
+            mid_blend = max(0.0, 1.0 - abs(sv.co.x - waist_cx) / (0.09 * s_u))
+            p_w = max(0.28, 0.85 * (1.0 - t_sk) + 0.45 * mid_blend)
+            vg_pelvis.add([idx_sv], p_w, 'REPLACE')
+            if vg_tl and vg_tr and mid_blend > 0.05:
+                l_w = 0.0
+                r_w = 0.0
+                for g in sv.groups:
+                    if g.group == vg_tl.index:
+                        l_w = g.weight
+                    elif g.group == vg_tr.index:
+                        r_w = g.weight
+                avg_lr = 0.5 * (l_w + r_w) * (1.0 - p_w * 0.4)
+                vg_tl.add([idx_sv], l_w * (1.0 - mid_blend) + avg_lr * mid_blend, 'REPLACE')
+                vg_tr.add([idx_sv], r_w * (1.0 - mid_blend) + avg_lr * mid_blend, 'REPLACE')
         _prune_and_normalize_garment_weights(skirt)
 
         skirt.parent = arm
@@ -619,17 +793,19 @@ def _build_body_topo_garments(arm, body_mesh, zmax: float, pelvis_z: float, skir
             tr = r / rows
             rz = z_a_top * (1.0 - tr) + z_a_bot * tr
             ts = max(0.0, min(1.0, (z_top - rz) / max(0.01, z_top - z_bot)))
-            ease_ts = math.pow(ts, 0.82) if skirt_cfg is not None else ts
-            sk_rx = rx_a_top * (1.0 - ease_ts) + rx_a_bot * ease_ts + (0.018 + 0.012 * tr) * s_u
-            sk_ry = ry_a_top * (1.0 - ease_ts) + ry_a_bot * ease_ts + (0.020 + 0.014 * tr) * s_u
-            max_ang = math.radians(46.0 + 10.0 * tr)
+            ease_ts = math.pow(ts, 0.80) if skirt_cfg is not None else ts
+            cx_a = waist_cx * (1.0 - ease_ts) + hip_cx * ease_ts
+            cy_a = waist_cy * (1.0 - ease_ts) + hip_cy * ease_ts
+            sk_rx = rx_a_top * (1.0 - ease_ts) + rx_a_bot * ease_ts + (0.008 + 0.006 * tr) * s_u
+            sk_ry = ry_a_top * (1.0 - ease_ts) + ry_a_bot * ease_ts + (0.008 + 0.006 * tr) * s_u
+            max_ang = math.radians(44.0 + 8.0 * tr)
             rv = []
             for c in range(cols + 1):
                 tc = (c / cols) * 2.0 - 1.0
                 corner_t = max(0.0, abs(tc) - 0.55) / 0.45
-                rz_pt = rz + (0.032 * s_u * (corner_t ** 1.6) * (tr ** 2.0))
+                rz_pt = rz + (0.026 * s_u * (corner_t ** 1.6) * (tr ** 2.0))
                 ang = tc * max_ang * (1.0 - 0.10 * corner_t * (tr ** 2.0)) - math.pi * 0.5
-                rv.append(bm.verts.new((math.cos(ang) * sk_rx, math.sin(ang) * sk_ry, rz_pt)))
+                rv.append(bm.verts.new((cx_a + math.cos(ang) * sk_rx, cy_a + math.sin(ang) * sk_ry, rz_pt)))
             grid.append(rv)
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for r in range(rows):
@@ -685,13 +861,15 @@ def _build_body_topo_garments(arm, body_mesh, zmax: float, pelvis_z: float, skir
             tr = r / p_rows
             rz = z_p_top * (1.0 - tr) + z_p_bot * tr
             ts = max(0.0, min(1.0, (z_top - rz) / max(0.01, z_top - z_bot)))
-            sk_rx = rx_top * (1.0 - ts) + rx_bot * ts + 0.044 * s_u
-            sk_ry = ry_top * (1.0 - ts) + ry_bot * ts + 0.046 * s_u
+            cx_p = waist_cx * (1.0 - ts) + hip_cx * ts
+            cy_p = waist_cy * (1.0 - ts) + hip_cy * ts
+            sk_rx = rx_top * (1.0 - ts) + rx_bot * ts + 0.016 * s_u
+            sk_ry = ry_top * (1.0 - ts) + ry_bot * ts + 0.016 * s_u
             rv = []
             for c in range(p_cols + 1):
                 tc = (c / p_cols) * 2.0 - 1.0
-                ang = tc * math.radians(17.0) - math.pi * 0.5
-                rv.append(bm.verts.new((math.cos(ang) * sk_rx, math.sin(ang) * sk_ry, rz)))
+                ang = tc * math.radians(16.0) - math.pi * 0.5
+                rv.append(bm.verts.new((cx_p + math.cos(ang) * sk_rx, cy_p + math.sin(ang) * sk_ry, rz)))
             p_grid.append(rv)
         uv_layer = bm.loops.layers.uv.new("UVMap")
         for r in range(p_rows):
@@ -1120,34 +1298,34 @@ def render_showcase():
 
 
 if __name__ == "__main__":
-    # 4 Hero / Player Tiers (<= 14,500 split verts, sculpted hair / hijab, zero-clip apron + casual walk)
+    # 4 Hero / Player Tiers (<= 14,500 split verts, proportional adult female mh_3183, native feathered bob / hijab, zero starter apron)
     build_mh_character(
-        "mh_1000.glb", "char_art.glb", target_h=1.64,
-        shirt_rgb=(0.055, 0.24, 0.165), pants_rgb=(0.055, 0.24, 0.165),
-        batik_cfg={"name": "daster_art_starter_1024", "base": (0.055, 0.24, 0.165), "accent": (0.78, 0.66, 0.36)},
-        strip_mats=("fedora", "afro"), hair_style="sculpted_katherine", hair_hex="#1D1614",
-        apron=True, skirt_cfg={"name": "DasterSkirt_Batik", "obj_name": "DasterSkirt", "use_batik": True, "long": False},
-        is_player=True, decimate_ratio=0.42,
+        "mh_3183.glb", "char_art.glb", target_h=1.64,
+        shirt_rgb=(0.86, 0.86, 0.86), pants_rgb=(0.24, 0.36, 0.30),
+        batik_cfg={"name": "daster_art_starter_1024", "base": (0.86, 0.86, 0.86), "accent": (1.0, 0.92, 0.68)},
+        hair_style="none", hair_hex="#261B17", dark_hair=True,
+        apron=False, skirt_cfg={"name": "DasterSkirt_Batik", "obj_name": "DasterSkirt", "use_batik": True, "long": False, "smooth_chest": True},
+        is_player=True, decimate_ratio=0.78,
     )
     build_mh_character(
-        "mh_1000.glb", "char_art_hijab.glb", target_h=1.64,
-        shirt_rgb=(0.14, 0.32, 0.40), pants_rgb=(0.14, 0.32, 0.40),
-        batik_cfg={"name": "daster_art_hijab_1024", "base": (0.14, 0.32, 0.40), "accent": (0.86, 0.76, 0.50)},
-        strip_mats=("fedora", "afro"), hair_style="hijab_bergo", hijab_rgb=(0.14, 0.30, 0.22),
-        apron=True, skirt_cfg={"name": "DasterHijab_Batik", "obj_name": "DasterSkirt", "use_batik": True, "long": True},
-        is_player=True, decimate_ratio=0.42,
+        "mh_3183.glb", "char_art_hijab.glb", target_h=1.64,
+        shirt_rgb=(0.86, 0.86, 0.86), pants_rgb=(0.24, 0.36, 0.30),
+        batik_cfg={"name": "daster_art_hijab_1024", "base": (0.86, 0.86, 0.86), "accent": (1.0, 0.92, 0.68)},
+        strip_mats=("bob_with_bangs",), hair_style="hijab_bergo", hijab_rgb=(0.14, 0.30, 0.22),
+        apron=False, skirt_cfg={"name": "DasterHijab_Batik", "obj_name": "DasterSkirt", "use_batik": True, "long": True, "smooth_chest": True},
+        is_player=True, decimate_ratio=0.78,
     )
     build_mh_character(
-        "mh_1000.glb", "char_art_pro.glb", target_h=1.64,
+        "mh_3183.glb", "char_art_pro.glb", target_h=1.64,
         shirt_rgb=(0.08, 0.34, 0.34), pants_rgb=(0.10, 0.14, 0.20),
-        strip_mats=("fedora", "afro"), hair_style="sculpted_katherine", hair_hex="#1D1614",
-        apron=True, is_player=True, decimate_ratio=0.42,
+        hair_style="none", hair_hex="#261B17", dark_hair=True,
+        apron=True, is_player=True, decimate_ratio=0.78,
     )
     build_mh_character(
-        "mh_1000.glb", "char_art_elite.glb", target_h=1.64,
+        "mh_3183.glb", "char_art_elite.glb", target_h=1.64,
         shirt_rgb=(0.09, 0.16, 0.28), pants_rgb=(0.08, 0.10, 0.16),
-        strip_mats=("fedora", "afro"), hair_style="sculpted_katherine", hair_hex="#1D1614",
-        apron=True, is_player=True, decimate_ratio=0.42,
+        hair_style="none", hair_hex="#261B17", dark_hair=True,
+        apron=True, is_player=True, decimate_ratio=0.78,
     )
 
     # 3 Shift NPCs (unique MakeHuman bases, <= 10,500 split verts, casual walk)

@@ -129,9 +129,13 @@ func _apply_outfit_tint(node: Node, tint: Color) -> void:
 				if mat is StandardMaterial3D:
 					var std := mat as StandardMaterial3D
 					var mname := std.resource_name.to_lower()
-					if "shirt" in mname and not ("collar" in mname) and not ("apron" in mname) and not ("batik" in mname) and not ("daster" in mname) and std.albedo_texture == null:
+					var is_tintable_batik := ("batik" in mname or "daster" in mname) and ("char_art.glb" in _equipped_model_path or "char_art_hijab.glb" in _equipped_model_path)
+					if ("shirt" in mname and not ("collar" in mname) and not ("apron" in mname) and not ("batik" in mname) and not ("daster" in mname) and std.albedo_texture == null) or is_tintable_batik:
 						var dup := std.duplicate() as StandardMaterial3D
-						dup.albedo_color = tint
+						if is_tintable_batik:
+							dup.albedo_color = tint
+						else:
+							dup.albedo_color = tint
 						mi.set_surface_override_material(s, dup)
 	for child in node.get_children():
 		_apply_outfit_tint(child, tint)

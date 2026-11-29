@@ -108,9 +108,14 @@ static func apply_unified_material_pass(
 							pass
 						else:
 							sm.metallic = 0.0
-							if "skin" in m_low:
-								sm.roughness = maxf(sm.roughness, 0.76)
+							if "skin" in m_low or "body" in m_low:
+								sm.roughness = maxf(sm.roughness, 0.72)
 								sm.metallic_specular = 0.18
+							elif "hair" in m_low or "bob_with_bangs" in m_low or "katherine" in m_low or "braid_bun" in m_low:
+								sm.roughness = maxf(sm.roughness, 0.72)
+								sm.metallic_specular = minf(sm.metallic_specular, 0.20)
+								if sm.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+									sm.alpha_scissor_threshold = 0.35
 							elif not ("eye" in m_low or "iris" in m_low or "glass" in m_low or "buckle" in m_low):
 								sm.roughness = maxf(sm.roughness, 0.78)
 								sm.metallic_specular = minf(sm.metallic_specular, 0.16)
@@ -183,9 +188,14 @@ static func apply_character_polish(node: Node) -> void:
 					sm.rim = 0.05
 					sm.rim_tint = 0.35
 					var rname := sm.resource_name.to_lower()
-					if "skin" in rname:
-						sm.roughness = maxf(sm.roughness, 0.76)
+					if "skin" in rname or "body" in rname:
+						sm.roughness = maxf(sm.roughness, 0.72)
 						sm.metallic_specular = 0.18
+					elif "hair" in rname or "bob_with_bangs" in rname or "katherine" in rname or "braid_bun" in rname:
+						sm.roughness = maxf(sm.roughness, 0.72)
+						sm.metallic_specular = minf(sm.metallic_specular, 0.20)
+						if sm.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+							sm.alpha_scissor_threshold = 0.35
 					elif not ("eye" in rname or "iris" in rname or "glass" in rname or "buckle" in rname):
 						sm.roughness = maxf(sm.roughness, 0.78)
 						sm.metallic_specular = minf(sm.metallic_specular, 0.16)
