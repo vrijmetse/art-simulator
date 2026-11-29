@@ -1576,8 +1576,10 @@ func _process(delta: float) -> void:
 	if _onboarding_wrap != null and _onboarding_wrap.visible:
 		var ob_vp := get_viewport().get_visible_rect().size
 		var ob_is_port := ob_vp.x < ob_vp.y
-		var ob_cam_target := player.position + (Vector3(0.0, 1.38, 2.75) if ob_is_port else Vector3(0.65, 1.36, 2.78))
-		var ob_look_target := player.position + (Vector3(0.0, 0.56, 0.0) if ob_is_port else Vector3(0.62, 0.84, 0.0))
+		var ob_fov := 62.0 if ob_is_port else 48.0
+		cam.fov = lerpf(cam.fov, ob_fov, minf(1.0, delta * 8.0))
+		var ob_cam_target := player.position + (Vector3(-0.18, 1.34, 2.38) if ob_is_port else Vector3(1.18, 1.24, 1.88))
+		var ob_look_target := player.position + (Vector3(0.0, 0.62, 0.0) if ob_is_port else Vector3(0.32, 0.88, -0.35))
 		cam.position = cam.position.lerp(ob_cam_target, minf(1.0, delta * 6.0))
 		cam.look_at(ob_look_target, Vector3.UP)
 		return

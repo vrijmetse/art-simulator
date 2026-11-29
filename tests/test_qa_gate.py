@@ -7,6 +7,8 @@ from pathlib import Path
 
 from scripts.qa_assets_audit import audit_project, parse_glb_stats, parse_pck_paths
 from scripts.qa_gate import build_scorecard
+from scripts.qa_live_web import compute_4g_eta_s
+from scripts.qa_vision_audit import evaluate_vision_scores
 
 
 class QaGateRedTests(unittest.TestCase):
@@ -83,6 +85,16 @@ class QaGateRedTests(unittest.TestCase):
     def test_scorecard_aggregates_all_8_suites(self) -> None:
         sc = build_scorecard({"unit_tests": {"passed": True}, "suite_2_assets": {"passed": False}})
         self.assertFalse(sc["overall_passed"])
+
+    def test_vision_score_threshold_rejects_below_85(self) -> None:
+        bad = evaluate_vision_scores([{"scene": "walk", "score": 7.9, "notes": "hem clip"}], min_score=8.5)
+        self.assertFalse(bad["passed"])
+        ok = evaluate_vision_scores([{"scene": "home", "score": 8.8, "notes": "clean"}], min_score=8.5)
+        self.assertTrue(ok["passed"])
+
+    def test_4g_eta_estimate(self) -> None:
+        # 30 MB @ 12 Mbps (= 1.5 MB/s) => 20.0s
+        self.assertAlmostEqual(compute_4g_eta_s(30 * 1024 * 1024, mbps=12.0), 20.97, places=1)
 
 
 if __name__ == "__main__":

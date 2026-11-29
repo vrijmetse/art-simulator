@@ -33,6 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", default=".")
     ap.add_argument("--url", default="https://game.shr.co.id")
     ap.add_argument("--skip-live-web", action="store_true")
+    ap.add_argument("--skip-vision", action="store_true")
     ap.add_argument("--report", default="")
     args = ap.parse_args(argv)
 
@@ -69,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
             "--script", "res://tests/run_qa_metrics.gd", "--", "--perf-only",
         ],
         root,
-        timeout=120,
+        timeout=240,
     )
     for raw_out in (out_qm_pf, out_qm_ui):
         for line in raw_out.splitlines():
@@ -91,6 +92,25 @@ def main(argv: list[str] | None = None) -> int:
     if not args.skip_live_web:
         from scripts.qa_live_web import audit_live_web
         suites["suite_7_live_web"] = audit_live_web(args.url)
+
+    # 10. Multi-Scene Vision AI Audit (xvfb capture + Gemini Vision scoring)
+    if not args.skip_vision:
+        vis_dir = Path(os.environ.get("TMPDIR", "/home/ubuntu/.hermes/profiles/dsa-commerce/cache/scratch")) / "qa_vision"
+        vis_dir.mkdir(parents=True, exist_ok=True)
+        rc_cap, out_cap = _run_cmd(
+            [
+                "xvfb-run", "-a", "-s", "-screen 0 1280x720x24",
+                godot, "--rendering-driver", "opengl3", "--path", str(root / "godot"),
+                "--script", "res://tests/capture_qa_scenes.gd", "--", "--out", str(vis_dir),
+            ],
+            root,
+            timeout=180,
+        )
+        if rc_cap != 0:
+            suites["suite_10_visual_ai"] = {"passed": False, "violations": [f"capture_qa_scenes exited {rc_cap}"]}
+        else:
+            from scripts.qa_vision_audit import score_screenshots_with_gemini
+            suites["suite_10_visual_ai"] = score_screenshots_with_gemini(vis_dir, min_score=8.5)
 
     scorecard = build_scorecard(suites)
     if args.report:

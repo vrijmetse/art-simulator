@@ -129,6 +129,30 @@ class SimpleCDPClient:
             pass
 
 
+def compute_4g_eta_s(wire_bytes: int, mbps: float = 12.0) -> float:
+    if wire_bytes <= 0 or mbps <= 0.0:
+        return 0.0
+    bytes_per_s = (mbps * 1_000_000.0) / 8.0
+    return round(float(wire_bytes) / bytes_per_s, 2)
+
+
+def _stream_compressed_size(url: str, timeout: float = 60.0) -> tuple[int, int, str]:
+    req = urllib.request.Request(
+        url,
+        method="GET",
+        headers={"User-Agent": "ART-QA-Gate/1.0", "Accept-Encoding": "gzip, br"},
+    )
+    total = 0
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        enc = str(resp.headers.get("Content-Encoding", "identity"))
+        while True:
+            chunk = resp.read(65536)
+            if not chunk:
+                break
+            total += len(chunk)
+        return int(resp.status), total, enc
+
+
 def _http_probe(url: str, method: str = "GET") -> tuple[int, dict[str, str], bytes]:
     req = urllib.request.Request(
         url,
@@ -165,16 +189,17 @@ def audit_live_web(base_url: str, timeout_s: float = 45.0) -> dict[str, Any]:
         violations.append(f"GET / failed: {exc}")
 
     try:
-        st_pck, hdr_pck, _ = _http_probe(f"{base}/index.pck", method="HEAD")
-        pck_len = int(hdr_pck.get("content-length", "0") or 0)
+        st_pck, wire_bytes, wire_enc = _stream_compressed_size(f"{base}/index.pck", timeout=60.0)
         metrics["pck_status"] = st_pck
-        metrics["pck_bytes"] = pck_len
+        metrics["pck_wire_bytes"] = wire_bytes
+        metrics["pck_encoding"] = wire_enc
+        metrics["pck_4g_eta_s"] = compute_4g_eta_s(wire_bytes, mbps=12.0)
         if st_pck != 200:
-            violations.append(f"HEAD /index.pck returned {st_pck}")
-        if pck_len > 95 * 1024 * 1024:
-            violations.append(f"Live /index.pck exceeds 95 MB: {pck_len}")
+            violations.append(f"GET /index.pck returned {st_pck}")
+        if wire_bytes > 95 * 1024 * 1024:
+            violations.append(f"Live /index.pck wire payload exceeds 95 MB: {wire_bytes}")
     except Exception as exc:
-        violations.append(f"HEAD /index.pck failed: {exc}")
+        violations.append(f"GET /index.pck failed: {exc}")
 
     try:
         st_sw, _, body_sw = _http_probe(f"{base}/index.service.worker.js")
@@ -236,8 +261,10 @@ def audit_live_web(base_url: str, timeout_s: float = 45.0) -> dict[str, Any]:
             cdp = SimpleCDPClient(ws_url, timeout=15.0)
             cdp.call("Runtime.enable")
             cdp.call("Log.enable")
+            cdp.call("Network.enable")
             canvas_ready = False
             console_errors: list[str] = []
+            http_errors: list[str] = []
             deadline = time.monotonic() + timeout_s
             while time.monotonic() < deadline:
                 ev_res = cdp.call(
@@ -257,6 +284,10 @@ def audit_live_web(base_url: str, timeout_s: float = 45.0) -> dict[str, Any]:
                         entry = ev.get("params", {}).get("entry", {})
                         if entry.get("level") == "error":
                             console_errors.append(str(entry.get("text", ""))[:160])
+                    elif ev.get("method") == "Network.responseReceived":
+                        resp_o = ev.get("params", {}).get("response", {})
+                        if int(resp_o.get("status", 200)) >= 400 and "favicon" not in str(resp_o.get("url", "")):
+                            http_errors.append(f"{resp_o.get('status')} {resp_o.get('url')}")
                 val = ev_res.get("result", {}).get("value", {})
                 if isinstance(val, dict) and int(val.get("w", 0)) > 300 and int(val.get("h", 0)) > 150:
                     metrics["canvas_w"] = int(val["w"])
@@ -265,11 +296,33 @@ def audit_live_web(base_url: str, timeout_s: float = 45.0) -> dict[str, Any]:
                     canvas_ready = True
                     break
                 time.sleep(1.5)
+            # Mobile Portrait 390x844 Touch Emulation check
+            if canvas_ready:
+                cdp.call("Emulation.setDeviceMetricsOverride", {
+                    "width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True
+                })
+                cdp.call("Emulation.setTouchEmulationEnabled", {"enabled": True})
+                time.sleep(1.2)
+                mob_res = cdp.call(
+                    "Runtime.evaluate",
+                    {
+                        "expression": "(() => { const c = document.querySelector('canvas'); return {w: c ? c.clientWidth : 0, h: c ? c.clientHeight : 0}; })()",
+                        "returnByValue": True,
+                    },
+                )
+                mval = mob_res.get("result", {}).get("value", {})
+                metrics["mobile_canvas_css_w"] = int(mval.get("w", 0)) if isinstance(mval, dict) else 0
+                metrics["mobile_canvas_css_h"] = int(mval.get("h", 0)) if isinstance(mval, dict) else 0
+                if metrics["mobile_canvas_css_w"] != 390 or metrics["mobile_canvas_css_h"] < 700:
+                    violations.append(f"Mobile portrait canvas resize mismatch: {metrics['mobile_canvas_css_w']}x{metrics['mobile_canvas_css_h']}")
             metrics["console_errors"] = console_errors
+            metrics["http_errors"] = http_errors
             if not canvas_ready:
-                violations.append(f"WebGL canvas did not initialize >0px within {timeout_s}s")
+                violations.append(f"WebGL canvas did not initialize >300x150 within {timeout_s}s")
             if console_errors:
                 violations.append(f"Chromium console/runtime errors: {console_errors[:3]}")
+            if http_errors:
+                violations.append(f"HTTP >=400 asset errors: {http_errors[:3]}")
     except Exception as exc:
         violations.append(f"Chromium CDP check failed: {exc}")
     finally:

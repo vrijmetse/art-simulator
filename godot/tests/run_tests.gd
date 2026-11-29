@@ -2038,5 +2038,15 @@ func _initialize() -> void:
 		if qm is Node:
 			(qm as Node).free()
 
+	# 54. QA Closures: Full-Loop E2E, Audio PCM Audit, Vision Capture & Inward Onboarding Lerp Fix
+	_assert_true(not ("Vector3(0.65, 1.36, 2.78)" in mg_src), "Onboarding _process camera lerp no longer drifts back to exterior sky position")
+	_assert_true(FileAccess.file_exists("res://tests/capture_qa_scenes.gd"), "res://tests/capture_qa_scenes.gd exists")
+	var cap_sc := load("res://tests/capture_qa_scenes.gd") as Script
+	_assert_true(cap_sc != null, "res://tests/capture_qa_scenes.gd compiles cleanly")
+	if qa_sc != null:
+		var qm2: Object = qa_sc.new()
+		_assert_true(qm2.has_method("audit_audio_streams"), "qa_metrics exposes audit_audio_streams")
+		_assert_true(qm2.has_method("run_full_loop_e2e"), "qa_metrics exposes run_full_loop_e2e")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

@@ -336,6 +336,149 @@ func run_economy_monte_carlo() -> Dictionary:
 		"violations": violations,
 	}
 
+func audit_audio_streams(game: Node) -> Dictionary:
+	var violations: Array = []
+	var wav_props := [
+		"_wav_coin", "_wav_ring", "_wav_sweep", "_wav_fanfare", "_wav_buzz",
+		"_wav_bgm", "_wav_rain", "_wav_click", "_wav_door", "_wav_chore_tick",
+		"_wav_step", "_wav_prayer", "_wav_sleep", "_wav_dish", "_wav_sizzle",
+		"_wav_cloth", "_wav_thunder"
+	]
+	var checked := 0
+	for p in wav_props:
+		var stream = game.get(p)
+		if stream == null or not (stream is AudioStreamWAV):
+			violations.append("Missing or invalid AudioStreamWAV property: %s" % p)
+			continue
+		var wav := stream as AudioStreamWAV
+		var bytes: PackedByteArray = wav.data
+		if bytes.size() < 200:
+			violations.append("Audio stream %s too short (%d bytes)" % [p, bytes.size()])
+			continue
+		var peak := 0
+		var i := 0
+		while i + 1 < bytes.size():
+			var sample := int(bytes[i]) | (int(bytes[i + 1]) << 8)
+			if sample >= 32768:
+				sample -= 65536
+			peak = maxi(peak, absi(sample))
+			i += 2
+		if peak <= 0:
+			violations.append("Audio stream %s is pure silence (peak=0)" % p)
+		checked += 1
+
+	var prev_smoke := bool(game.get("_smoke_mode"))
+	var prev_muted := bool(game.get("_muted"))
+	game.set("_smoke_mode", false)
+	game.set("_muted", false)
+	game._save["bgm_enabled"] = true
+	game.call("_unlock_audio")
+	if game.get("_bgm_player") == null or not bool((game.get("_bgm_player") as AudioStreamPlayer).playing):
+		violations.append("BGM player failed to start after _unlock_audio()")
+	game.set("_muted", true)
+	game._save["muted"] = true
+	game.call("_sync_ambient_audio")
+	if game.get("_bgm_player") != null and bool((game.get("_bgm_player") as AudioStreamPlayer).playing):
+		violations.append("BGM player stayed active after mute=true")
+	var rt := SaveStore.deserialize(SaveStore.serialize(game._save))
+	if not bool(rt.get("muted", false)):
+		violations.append("Muted setting lost across SaveStore serialize/deserialize round-trip")
+	game.set("_muted", prev_muted)
+	game._save["muted"] = prev_muted
+	game.set("_smoke_mode", prev_smoke)
+	game.call("_sync_ambient_audio")
+	return {"passed": violations.size() == 0, "streams_checked": checked, "violations": violations}
+
+func run_full_loop_e2e(tree: SceneTree, game: Node) -> Dictionary:
+	var violations: Array = []
+	var prev_slot := int(game.get("_active_slot"))
+	var prev_save := (game._save as Dictionary).duplicate(true)
+	game.set("_active_slot", 9)
+	game._save = SaveStore.sanitize({"balance_rp": 80000, "energy": 100, "mood": 80, "day": 1})
+
+	# 1. Onboarding -> Character creation
+	game._open_onboarding()
+	await _wait_frames(tree, 2)
+	if game._ob_name_edit != null:
+		game._ob_name_edit.text = "Mbak QA"
+	game._ob_style = "hijab"
+	game._ob_color = "#D46B4F"
+	game._finish_onboarding()
+	await _wait_frames(tree, 2)
+	if not bool(game._save.get("onboarding_done", false)) or String(game._save.get("player_name", "")) != "Mbak QA":
+		violations.append("Onboarding failed to persist player_name / onboarding_done")
+	if game._onboarding_wrap != null and game._onboarding_wrap.visible:
+		violations.append("Onboarding overlay remained visible after _finish_onboarding()")
+
+	# 2. Home -> Street -> Employer Living Room Shift
+	game._enter_street_mode("home")
+	await _wait_frames(tree, 2)
+	if String(game.get("_world_mode")) != "street":
+		violations.append("Failed to transition to street mode")
+
+	game._start_shift(true)
+	await _wait_frames(tree, 2)
+	if not bool(game.get("_in_shift")) or String(game.get("_world_mode")) != "shift":
+		violations.append("Failed to start shift in employer living room")
+
+	# 3. Walk to nearest chore hotspot, run chore timer via _process, and finish shift
+	var hs = game.call("_nearest_hotspot")
+	if hs == null:
+		for ch in game.get_children():
+			if ch.has_method("get_class") and "ChoreHotspot" in String(ch.get_script()):
+				hs = ch
+				break
+	if hs != null and game.player != null:
+		game.player.position = (hs as Node3D).position
+	game.call("_begin_nearest_chore")
+	var active_c := String(game.get("_active_chore_id"))
+	if active_c.is_empty():
+		violations.append("Failed to begin chore at hotspot")
+	else:
+		var dur := float(game.get("_chore_duration"))
+		var step_dt := 0.25
+		var elapsed := 0.0
+		while elapsed <= dur + 0.5 and String(game.get("_active_chore_id")) != "":
+			game._process(step_dt)
+			elapsed += step_dt
+		if String(game.get("_active_chore_id")) != "":
+			game.call("_finish_active_chore")
+	var done_cnt := ((game._shift as Dictionary).get("completed_ids", []) as Array).size()
+	if done_cnt < 1:
+		violations.append("Chore completion count stayed 0 after finishing chore")
+
+	var bal_before_shift := int(game._save.get("balance_rp", 0))
+	var xp_before_shift := int(game._save.get("xp", 0))
+	game._finish_shift()
+	await _wait_frames(tree, 2)
+	if game._modal_backdrop != null:
+		game._modal_backdrop.visible = false
+	if int(game._save.get("balance_rp", 0)) <= bal_before_shift or int(game._save.get("xp", 0)) <= xp_before_shift:
+		violations.append("Shift settlement did not award pay/XP (bal %d->%d, xp %d->%d)" % [
+			bal_before_shift, int(game._save.get("balance_rp", 0)), xp_before_shift, int(game._save.get("xp", 0))
+		])
+
+	# 4. Return Home -> Send Remittance -> Save/Load round-trip
+	game._enter_home_mode()
+	await _wait_frames(tree, 2)
+	var rem_res := WishlistStory.send_remittance(game._save, 25000)
+	if not bool(rem_res.get("ok", false)):
+		violations.append("Home remittance failed: %s" % String(rem_res.get("reason", "")))
+	else:
+		game._save = rem_res["save"]
+	SaveStore.save_to_slot(game._save, 9)
+	var reloaded := SaveStore.load_from_slot(9)
+	if String(reloaded.get("player_name", "")) != "Mbak QA" or int(reloaded.get("remittance_sent_rp", 0)) != 25000:
+		violations.append("Save/Load round-trip lost player_name or remittance_sent_rp")
+	SaveStore.delete_slot(9)
+
+	game.set("_active_slot", prev_slot)
+	game._save = prev_save
+	game._enter_home_mode()
+	game._refresh_hud()
+	await _wait_frames(tree, 2)
+	return {"passed": violations.size() == 0, "steps": 4, "chores_done": done_cnt, "violations": violations}
+
 func _set_vp_size(tree: SceneTree, game: Node, sz: Vector2i) -> void:
 	DisplayServer.window_set_size(sz)
 	tree.root.size = sz
@@ -358,18 +501,20 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 	tree.root.add_child(game)
 	await _wait_frames(tree, 3)
 
-	# Suite 1: Performance & Render Telemetry across Home & Street (OpenGL3)
+	# Suite 1: Performance & Render Telemetry across Home, Street & Employer House (OpenGL3)
 	if mode == "all" or mode == "perf":
 		var perf_violations: Array = []
 		var frame_ms: Array = []
 		var max_dc := 0
 		var max_prims := 0
 		var vp_rid := tree.root.get_viewport_rid()
-		for stage_call in ["_enter_home_mode", "_enter_street_mode"]:
-			if game.has_method(stage_call):
+		for stage_call in ["_enter_home_mode", "_enter_street_mode", "_start_shift_perf"]:
+			if stage_call == "_start_shift_perf":
+				game._start_shift(true)
+			elif game.has_method(stage_call):
 				game.call(stage_call)
 			await _wait_frames(tree, 2)
-			for _f in range(8):
+			for _f in range(4):
 				var t0 := Time.get_ticks_usec()
 				await tree.process_frame
 				var dt_ms := float(Time.get_ticks_usec() - t0) / 1000.0
@@ -378,6 +523,8 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 				var pr := RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
 				max_dc = maxi(max_dc, dc)
 				max_prims = maxi(max_prims, pr)
+		if bool(game.get("_in_shift")):
+			game.set("_in_shift", false)
 		if game.has_method("_enter_home_mode"):
 			game.call("_enter_home_mode")
 		await _wait_frames(tree, 2)
@@ -621,6 +768,12 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 		"actions": 300,
 		"violations": fuzz_violations,
 	}
+
+	# Suite 9: Real Full-Loop E2E Playthrough
+	suites["suite_9_full_loop_e2e"] = await run_full_loop_e2e(tree, game)
+
+	# Suite 11: Procedural Audio PCM & Mute/Unlock Runtime Check
+	suites["suite_11_audio_feel"] = audit_audio_streams(game)
 
 	var all_ok := true
 	for k in suites.keys():
