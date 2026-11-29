@@ -161,9 +161,11 @@ static func apply_lighting(sun: DirectionalLight3D, bounce: DirectionalLight3D, 
 		env.adjustment_saturation = adj_sat
 		var horizon_col := sun_col.lerp(Color(0.86, 0.88, 0.92), 0.30)
 		env.fog_enabled = true
-		env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-		env.fog_density = 0.012 if world_mode == "street" else 0.018
-		env.fog_sky_affect = 0.22
+		env.fog_mode = Environment.FOG_MODE_DEPTH
+		env.fog_depth_begin = 13.0 if world_mode == "street" else 12.5
+		env.fog_depth_end = 30.0
+		env.fog_density = 0.85
+		env.fog_sky_affect = 0.12
 		env.fog_light_color = horizon_col
 		if env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
 			var sky_mat := env.sky.sky_material as ProceduralSkyMaterial

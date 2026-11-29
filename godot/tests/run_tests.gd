@@ -2069,7 +2069,7 @@ func _initialize() -> void:
 	sky_r13.sky_material = ProceduralSkyMaterial.new()
 	env_r13.sky = sky_r13
 	ArtAtmosphere.apply_lighting(null, null, env_r13, "pagi", "cerah", "home")
-	_assert_true(env_r13.fog_enabled and env_r13.fog_density > 0.0, "Atmosphere enables soft horizon fog blending")
+	_assert_true(env_r13.fog_enabled and env_r13.fog_mode == Environment.FOG_MODE_DEPTH and env_r13.fog_depth_begin >= 12.0, "Atmosphere uses distant depth fog (>=12m) so room & characters stay 100% crisp and vibrant")
 	var hs_r13 := ChoreHotspotScene.new()
 	hs_r13.setup("sweep", "Sapu", "Sweep", Vector3.ZERO)
 	var hs_ring13 := hs_r13.get_child(0) as MeshInstance3D
