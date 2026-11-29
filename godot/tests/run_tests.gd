@@ -2019,5 +2019,24 @@ func _initialize() -> void:
 	_assert_true("hdr_pill.add_theme_stylebox_override(\"panel\", gold_pill)" not in mg_src, "Onboarding header title removes fake yellow button pill")
 	_assert_true("ProgressBar.new()" in mg_src and "var pb_bar := ProgressBar.new()" in mg_src, "Guide modal renders Bank Desaku passbook progress bar")
 
+	# 53. Automated 8-Suite QA Gate Helpers & Negative Failure Detection
+	_assert_true(FileAccess.file_exists("res://tests/qa_metrics.gd"), "res://tests/qa_metrics.gd exists")
+	var qa_sc := load("res://tests/qa_metrics.gd") as Script
+	_assert_true(qa_sc != null, "res://tests/qa_metrics.gd compiles cleanly")
+	if qa_sc != null:
+		var qm: Object = qa_sc.new()
+		_assert_true(qm.has_method("compute_contrast_ratio"), "qa_metrics exposes compute_contrast_ratio")
+		_assert_true(qm.has_method("audit_lqa_texts"), "qa_metrics exposes audit_lqa_texts")
+		_assert_true(qm.has_method("audit_control_layout"), "qa_metrics exposes audit_control_layout")
+		_assert_true(qm.has_method("run_economy_monte_carlo"), "qa_metrics exposes run_economy_monte_carlo")
+		var bad_ratio: float = float(qm.call("compute_contrast_ratio", Color(0.9, 0.9, 0.9), Color(1.0, 1.0, 1.0)))
+		_assert_true(bad_ratio < 3.0, "Contrast checker catches low-contrast light-on-white pair (ratio=%.2f)" % bad_ratio)
+		var lqa_bad: Array = qm.call("audit_lqa_texts", [{"text": "Biaya: Rp 0", "ctx": "shop"}], "id")
+		_assert_true(lqa_bad.size() > 0, "LQA checker catches 'Biaya: Rp 0' regression instead of Gratis")
+		var lqa_ok: Array = qm.call("audit_lqa_texts", [{"text": "Terkirim Rp 0 dari Rp 150.000", "ctx": "progress"}], "id")
+		_assert_true(lqa_ok.size() == 0, "LQA checker allows legitimate progress 'Terkirim Rp 0'")
+		if qm is Node:
+			(qm as Node).free()
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

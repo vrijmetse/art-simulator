@@ -1,0 +1,630 @@
+extends RefCounted
+
+const MainScene := preload("res://scenes/main_game.tscn")
+const SaveStore := preload("res://src/core/save_store.gd")
+const Economy := preload("res://src/core/economy.gd")
+const Progression := preload("res://src/core/progression.gd")
+const WishlistStory := preload("res://src/core/wishlist_story.gd")
+const MajikanCall := preload("res://src/core/majikan_call.gd")
+const CareerTiers := preload("res://src/core/career_tiers.gd")
+const MajikanProfiles := preload("res://src/core/majikan_profiles.gd")
+
+const EN_WHITELIST := [
+	"art", "rp", "xp", "lv", "hp", "kos", "majikan", "daster", "batik",
+	"angkot", "ojek", "bank desaku", "warung", "kasbon", "mbak sari",
+	"ibu", "pak", "mbak", "bima", "kampung", "kuning", "sawo", "bergo",
+	"ramadhan", "kamar kos", "sari", "melati", "citra", "hendra", "budi",
+	"tini", "agus", "dewi", "rina", "rt", "id", "en"
+]
+
+static func _srgb_lin(c: float) -> float:
+	if c <= 0.03928:
+		return c / 12.92
+	return pow((c + 0.055) / 1.055, 2.4)
+
+static func _luminance(col: Color) -> float:
+	return 0.2126 * _srgb_lin(col.r) + 0.7152 * _srgb_lin(col.g) + 0.0722 * _srgb_lin(col.b)
+
+static func _blend_over(fg: Color, bg: Color) -> Color:
+	var a := clampf(fg.a, 0.0, 1.0)
+	return Color(
+		fg.r * a + bg.r * (1.0 - a),
+		fg.g * a + bg.g * (1.0 - a),
+		fg.b * a + bg.b * (1.0 - a),
+		1.0
+	)
+
+func compute_contrast_ratio(fg: Color, bg: Color) -> float:
+	var fg_opaque := _blend_over(fg, bg) if fg.a < 0.999 else fg
+	var l1 := _luminance(fg_opaque)
+	var l2 := _luminance(bg)
+	var hi := maxf(l1, l2)
+	var lo := minf(l1, l2)
+	return (hi + 0.05) / (lo + 0.05)
+
+func _resolve_bg_color(node: Control) -> Color:
+	var stack: Array[Color] = []
+	if node is Button:
+		var b := node as Button
+		var st_name := "disabled" if b.disabled else "normal"
+		var sb := b.get_theme_stylebox(st_name)
+		if sb is StyleBoxFlat:
+			var bgc := (sb as StyleBoxFlat).bg_color
+			if bgc.a >= 0.99:
+				return bgc
+			stack.append(bgc)
+	elif node is Label:
+		var lbl_sb := (node as Label).get_theme_stylebox("normal")
+		if lbl_sb is StyleBoxFlat:
+			var lbg := (lbl_sb as StyleBoxFlat).bg_color
+			if lbg.a >= 0.99:
+				return lbg
+			stack.append(lbg)
+	var cur: Node = node.get_parent()
+	var accum := Color(0.97, 0.95, 0.91, 1.0)
+	while cur != null and cur is Control:
+		if cur is PanelContainer or cur is Panel:
+			var sb_p := (cur as Control).get_theme_stylebox("panel")
+			if sb_p is StyleBoxFlat:
+				stack.append((sb_p as StyleBoxFlat).bg_color)
+		cur = cur.get_parent()
+	for i in range(stack.size() - 1, -1, -1):
+		accum = _blend_over(stack[i], accum)
+	return accum
+
+func audit_contrast_tree(root_ctrl: Node, screen_name: String) -> Dictionary:
+	var violations: Array = []
+	var worst_ratio := 21.0
+	var worst_desc := ""
+	var checked := 0
+	var q: Array[Node] = [root_ctrl]
+	while q.size() > 0:
+		var n: Node = q.pop_back()
+		if n is Control:
+			var c := n as Control
+			if not c.is_visible_in_tree():
+				continue
+			if c is Button:
+				var b := c as Button
+				var txt := b.text.strip_edges()
+				if not txt.is_empty():
+					var bg := _resolve_bg_color(b)
+					var fg := b.get_theme_color("font_disabled_color" if b.disabled else "font_color")
+					var min_r := 3.0
+					if bg.a < 0.99:
+						var r_dark := compute_contrast_ratio(fg, _blend_over(bg, Color(0.122, 0.227, 0.180)))
+						var r_light := compute_contrast_ratio(fg, _blend_over(bg, Color(0.910, 0.878, 0.835)))
+						var r := minf(r_dark, r_light)
+						checked += 1
+						if r < worst_ratio:
+							worst_ratio = r
+							worst_desc = "%s Button '%s'" % [screen_name, txt.left(24)]
+						if not b.disabled and r < min_r:
+							violations.append("%s contrast=%.2f (<%.1f) on Button '%s'" % [screen_name, r, min_r, txt.left(28)])
+					else:
+						var r := compute_contrast_ratio(fg, bg)
+						checked += 1
+						if r < worst_ratio:
+							worst_ratio = r
+							worst_desc = "%s Button '%s'" % [screen_name, txt.left(24)]
+						if not b.disabled and r < min_r:
+							violations.append("%s contrast=%.2f (<%.1f) on Button '%s'" % [screen_name, r, min_r, txt.left(28)])
+			elif c is Label:
+				var lbl := c as Label
+				var txt := lbl.text.strip_edges()
+				if not txt.is_empty() and lbl.size.x >= 8.0 and lbl.size.y >= 8.0:
+					var bg := _resolve_bg_color(lbl)
+					var fg := lbl.get_theme_color("font_color")
+					var fsize := lbl.get_theme_font_size("font_size")
+					var req := 3.0 if fsize >= 16 else 4.2
+					var r := compute_contrast_ratio(fg, _blend_over(bg, Color(0.95, 0.92, 0.88)) if bg.a < 0.99 else bg)
+					checked += 1
+					if r < worst_ratio:
+						worst_ratio = r
+						worst_desc = "%s Label '%s'" % [screen_name, txt.left(24)]
+					if r < req:
+						violations.append("%s contrast=%.2f (<%.1f) on Label '%s'" % [screen_name, r, req, txt.left(28)])
+		for ch in n.get_children():
+			q.append(ch)
+	return {"checked": checked, "worst_ratio": worst_ratio, "worst_desc": worst_desc, "violations": violations}
+
+func _clipped_rect_for_scroll(c: Control) -> Rect2:
+	var r := c.get_global_rect()
+	var cur := c.get_parent()
+	while cur != null and cur is Control:
+		if cur is ScrollContainer:
+			r = r.intersection((cur as ScrollContainer).get_global_rect())
+		cur = cur.get_parent()
+	return r
+
+func _has_scroll_ancestor_in_bounds(c: Control, vp: Vector2) -> bool:
+	var cur := c.get_parent()
+	while cur != null and cur is Control:
+		if cur is ScrollContainer:
+			var sc := cur as ScrollContainer
+			var sr := sc.get_global_rect()
+			return sr.position.x >= -2.0 and sr.position.y >= -2.0 and sr.end.x <= vp.x + 2.0 and sr.end.y <= vp.y + 2.0
+		cur = cur.get_parent()
+	return false
+
+func audit_control_layout(root_ctrl: Node, vp: Vector2, screen_name: String) -> Dictionary:
+	var eff_vp := vp
+	if root_ctrl != null and root_ctrl.get_viewport() != null:
+		var vr := root_ctrl.get_viewport().get_visible_rect().size
+		if vr.x > 10.0 and vr.y > 10.0:
+			eff_vp = vr
+	var violations: Array = []
+	var btn_count := 0
+	var visible_btns: Array[Button] = []
+	var q: Array[Node] = [root_ctrl]
+	while q.size() > 0:
+		var n: Node = q.pop_back()
+		if n is Control:
+			var c := n as Control
+			if not c.is_visible_in_tree():
+				continue
+			var r := c.get_global_rect()
+			var in_scroll := _has_scroll_ancestor_in_bounds(c, eff_vp)
+			if not in_scroll and c != root_ctrl and r.size.x > 0.5 and r.size.y > 0.5:
+				if r.position.x < -3.0 or r.position.y < -3.0 or r.end.x > eff_vp.x + 3.0 or r.end.y > eff_vp.y + 3.0:
+					violations.append("%s offscreen %s '%s' rect=%s vp=%s" % [screen_name, c.get_class(), c.name, str(r), str(eff_vp)])
+			if c is Button:
+				var b := c as Button
+				btn_count += 1
+				if b.size.y < 43.5 or b.size.x < 43.5:
+					violations.append("%s sub-44px Button '%s' size=%s" % [screen_name, b.text.strip_edges().left(24), str(b.size)])
+				visible_btns.append(b)
+		for ch in n.get_children():
+			q.append(ch)
+	for i in range(visible_btns.size()):
+		var b1 := visible_btns[i]
+		var r1 := _clipped_rect_for_scroll(b1).grow(-3.0)
+		if r1.size.x <= 1.0 or r1.size.y <= 1.0:
+			continue
+		for j in range(i + 1, visible_btns.size()):
+			var b2 := visible_btns[j]
+			if b1.is_ancestor_of(b2) or b2.is_ancestor_of(b1):
+				continue
+			var r2 := _clipped_rect_for_scroll(b2).grow(-3.0)
+			if r2.size.x <= 1.0 or r2.size.y <= 1.0:
+				continue
+			if r1.intersects(r2):
+				violations.append("%s overlapping buttons '%s' vs '%s'" % [screen_name, b1.text.strip_edges().left(18), b2.text.strip_edges().left(18)])
+	return {"buttons_checked": btn_count, "violations": violations}
+
+func audit_lqa_texts(entries: Array, locale: String) -> Array:
+	var violations: Array = []
+	var id_only_phrases := ["buat karakter", "catatan budaya", "mulai kerja", "kirim ke kampung", "biaya sekolah adik", "seragam kerja", "uang kos"]
+	var en_only_phrases := ["create art character", "indonesian cultural notes", "start working", "send money home", "got it, let's go"]
+	for item in entries:
+		var txt := String(item.get("text", "")).strip_edges()
+		if txt.is_empty():
+			continue
+		var low := txt.to_lower()
+		var ctx := String(item.get("ctx", ""))
+		for bad_tok in ["todo", "fixme", "undefined", "<null>"]:
+			if bad_tok in low:
+				violations.append("[%s] Raw placeholder '%s' in '%s'" % [locale, bad_tok, txt.left(40)])
+		if "rp 0" in low:
+			var is_price_ctx := ("harga" in low or "biaya" in low or "price" in low or "cost" in low or "fee" in low or ctx == "shop")
+			var is_progress := ("terkirim rp 0" in low or "sent rp 0" in low or "hutang" in low or "debt" in low or ctx == "progress")
+			if is_price_ctx and not is_progress:
+				violations.append("[%s] Shows 'Rp 0' in pricing context instead of Gratis/Free: '%s'" % [locale, txt.left(40)])
+		if locale == "id":
+			for ep in en_only_phrases:
+				if ep in low:
+					violations.append("[id] English phrase '%s' leaked into ID surface: '%s'" % [ep, txt.left(40)])
+		else:
+			for ip in id_only_phrases:
+				if ip in low:
+					violations.append("[en] Indonesian phrase '%s' leaked into EN surface: '%s'" % [ip, txt.left(40)])
+	return violations
+
+func _collect_visible_texts(root_ctrl: Node, ctx: String) -> Array:
+	var out: Array = []
+	var q: Array[Node] = [root_ctrl]
+	while q.size() > 0:
+		var n: Node = q.pop_back()
+		if n is Control and (n as Control).is_visible_in_tree():
+			if n is Label:
+				out.append({"text": (n as Label).text, "ctx": ctx})
+			elif n is Button:
+				out.append({"text": (n as Button).text, "ctx": ctx})
+			elif n is RichTextLabel:
+				out.append({"text": (n as RichTextLabel).text, "ctx": ctx})
+		for ch in n.get_children():
+			q.append(ch)
+	return out
+
+func run_economy_monte_carlo() -> Dictionary:
+	var violations: Array = []
+	var normal_days_to_goal: Array = []
+	var frugal_days_to_goal: Array = []
+
+	# 25 runs active_worker, 25 runs frugal_saver
+	for strat in ["active_worker", "frugal_saver"]:
+		for r in range(25):
+			var sv := SaveStore.sanitize({})
+			sv["onboarding_done"] = true
+			var goal_day := -1
+			for d in range(1, 11):
+				sv["day"] = d
+				for _s in range(2):
+					var prof := MajikanProfiles.get_profile("ibu_kos_melati")
+					var cs := MajikanCall.create_state(prof, int(sv.get("mood", 70)))
+					var shift := {
+						"assigned_ids": ["c1", "c2", "c3"],
+						"completed_ids": ["c1", "c2", "c3"],
+						"earned_rp": 18000,
+						"xp_earned": 24,
+						"settled": false,
+					}
+					var sres := Progression.settle_shift(sv, shift, cs)
+					sv = sres["save"]
+				if strat == "active_worker" and d == 3 and int(sv.get("balance_rp", 0)) >= 45000:
+					sv["balance_rp"] = int(sv["balance_rp"]) - 15000
+				var tier := CareerTiers.get_tier(String(sv.get("active_tier_id", "kamar_kos")))
+				if Progression.should_collect_weekly_rent(sv, tier):
+					var rres := Progression.pay_weekly_rent(sv, true, 120000)
+					if bool(rres.get("ok", false)):
+						sv = rres["save"]
+					else:
+						sv = Progression.pay_weekly_rent(sv, false, 120000)["save"]
+				var rem := WishlistStory.get_remittance_goal_status(sv, "id")
+				if not bool(rem["completed"]):
+					var avail := int(sv.get("balance_rp", 0))
+					var keep := 15000 if strat == "active_worker" else 5000
+					var send_amt := mini(int(rem["remaining_rp"]), maxi(0, avail - keep))
+					if send_amt > 0:
+						var s_rem := WishlistStory.send_remittance(sv, send_amt)
+						if bool(s_rem.get("ok", false)):
+							sv = s_rem["save"]
+				if bool(WishlistStory.get_remittance_goal_status(sv, "id")["completed"]) and goal_day < 0:
+					goal_day = d
+			if goal_day < 0:
+				violations.append("Strategy %s run %d failed to clear Day-10 remittance goal" % [strat, r])
+			else:
+				if strat == "active_worker":
+					normal_days_to_goal.append(goal_day)
+				else:
+					frugal_days_to_goal.append(goal_day)
+
+	# 25 runs kasbon_abuser (same-day borrow/repay cycling must give 0 repeat XP)
+	for r in range(25):
+		var sv := SaveStore.sanitize({})
+		sv["balance_rp"] = 50000
+		var b1 := Progression.record_kasbon(sv, "Warung", 20000)
+		sv = b1["save"]
+		var p1 := Progression.pay_kasbon(sv, String(b1["debt_id"]))
+		sv = p1["save"]
+		var xp_after_1 := int(sv.get("xp", 0))
+		var bal_after_1 := int(sv.get("balance_rp", 0))
+		for _cyc in range(5):
+			var bn := Progression.record_kasbon(sv, "Warung", 20000)
+			sv = bn["save"]
+			var pn := Progression.pay_kasbon(sv, String(bn["debt_id"]))
+			sv = pn["save"]
+		if int(sv.get("xp", 0)) != xp_after_1:
+			violations.append("Kasbon abuse run %d gained repeat XP: %d -> %d" % [r, xp_after_1, int(sv.get("xp", 0))])
+			break
+		if int(sv.get("balance_rp", 0)) != bal_after_1:
+			violations.append("Kasbon abuse run %d altered balance without work" % r)
+			break
+
+	# 25 runs rest_slacker (0 shifts worked over 10 days -> cannot complete remittance or profit)
+	for r in range(25):
+		var sv := SaveStore.sanitize({})
+		var start_bal := int(sv.get("balance_rp", 0))
+		for d in range(1, 11):
+			sv["day"] = d
+			var tier := CareerTiers.get_tier(String(sv.get("active_tier_id", "kamar_kos")))
+			if Progression.should_collect_weekly_rent(sv, tier):
+				var rres := Progression.pay_weekly_rent(sv, false, 120000)
+				sv = rres["save"]
+		if int(sv.get("balance_rp", 0)) > start_bal or int(sv.get("xp", 0)) > 0:
+			violations.append("Rest slacker run %d gained wealth/XP without working" % r)
+			break
+
+	normal_days_to_goal.sort()
+	var p50 := int(normal_days_to_goal[normal_days_to_goal.size() / 2]) if normal_days_to_goal.size() > 0 else 99
+	if p50 > 7:
+		violations.append("Active worker median days_to_goal=%d (>7)" % p50)
+	return {
+		"passed": violations.size() == 0,
+		"runs": 100,
+		"active_worker_p50_days": p50,
+		"violations": violations,
+	}
+
+func _set_vp_size(tree: SceneTree, game: Node, sz: Vector2i) -> void:
+	DisplayServer.window_set_size(sz)
+	tree.root.size = sz
+	if game.has_method("_on_viewport_size_changed"):
+		game.call("_on_viewport_size_changed")
+
+func _wait_frames(tree: SceneTree, n: int) -> void:
+	for _i in range(n):
+		await tree.process_frame
+
+func run_all(tree: SceneTree, mode: String = "all") -> void:
+	var suites: Dictionary = {}
+
+	# Suite 6: Pure Economy Monte Carlo (runs first, zero scene dep)
+	if mode == "all" or mode == "ui":
+		suites["suite_6_economy_sim"] = run_economy_monte_carlo()
+
+	var game := MainScene.instantiate()
+	game._skip_onboarding = true
+	tree.root.add_child(game)
+	await _wait_frames(tree, 3)
+
+	# Suite 1: Performance & Render Telemetry across Home & Street (OpenGL3)
+	if mode == "all" or mode == "perf":
+		var perf_violations: Array = []
+		var frame_ms: Array = []
+		var max_dc := 0
+		var max_prims := 0
+		var vp_rid := tree.root.get_viewport_rid()
+		for stage_call in ["_enter_home_mode", "_enter_street_mode"]:
+			if game.has_method(stage_call):
+				game.call(stage_call)
+			await _wait_frames(tree, 2)
+			for _f in range(8):
+				var t0 := Time.get_ticks_usec()
+				await tree.process_frame
+				var dt_ms := float(Time.get_ticks_usec() - t0) / 1000.0
+				frame_ms.append(dt_ms)
+				var dc := RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+				var pr := RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+				max_dc = maxi(max_dc, dc)
+				max_prims = maxi(max_prims, pr)
+		if game.has_method("_enter_home_mode"):
+			game.call("_enter_home_mode")
+		await _wait_frames(tree, 2)
+		frame_ms.sort()
+		var avg_ms := 0.0
+		for ms in frame_ms:
+			avg_ms += float(ms)
+		avg_ms /= maxf(1.0, float(frame_ms.size()))
+		var p95_ms := float(frame_ms[mini(frame_ms.size() - 1, int(floor(float(frame_ms.size()) * 0.95)))]) if frame_ms.size() > 0 else 0.0
+		var tex_mem_mb := float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)) / (1024.0 * 1024.0)
+		if max_dc > 650:
+			perf_violations.append("Draw calls exceeded budget 650: %d" % max_dc)
+		if max_prims > 350000:
+			perf_violations.append("Primitives exceeded budget 350k: %d" % max_prims)
+		if tex_mem_mb > 384.0:
+			perf_violations.append("Texture VRAM exceeded 384 MB: %.1f MB" % tex_mem_mb)
+		suites["suite_1_performance"] = {
+			"passed": perf_violations.size() == 0,
+			"avg_ms": snappedf(avg_ms, 0.1),
+			"p95_ms": snappedf(p95_ms, 0.1),
+			"max_draw_calls": max_dc,
+			"max_primitives": max_prims,
+			"texture_mem_mb": snappedf(tex_mem_mb, 0.1),
+			"violations": perf_violations,
+		}
+	if mode == "perf":
+		var ok_p := bool(suites["suite_1_performance"]["passed"])
+		print("QA_METRICS_JSON:" + JSON.stringify({"passed": ok_p, "suites": suites}))
+		tree.quit(0 if ok_p else 1)
+		return
+
+	# Ensure playable state (skip title/onboarding) for HUD & modal sweep
+	game._save["onboarding_done"] = true
+	if game._title_wrap != null:
+		game._title_wrap.visible = false
+	if game._onboarding_wrap != null:
+		game._onboarding_wrap.visible = false
+	if game._ob_portrait_light != null:
+		game._ob_portrait_light.visible = false
+	game._refresh_hud()
+	await _wait_frames(tree, 2)
+
+	# Suites 3, 4, 5: 4-Viewport Layout + WCAG Contrast + ID/EN LQA Sweep
+	var layout_violations: Array = []
+	var contrast_violations: Array = []
+	var lqa_violations: Array = []
+	var worst_contrast := 21.0
+	var worst_contrast_desc := ""
+	var total_btns := 0
+	var total_contrast_checks := 0
+
+	var viewports := [
+		{"name": "desktop_1280x720", "sz": Vector2i(1280, 720)},
+		{"name": "portrait_390x844", "sz": Vector2i(390, 844)},
+		{"name": "landscape_844x390", "sz": Vector2i(844, 390)},
+		{"name": "tablet_1024x768", "sz": Vector2i(1024, 768)},
+	]
+
+	for vp_cfg in viewports:
+		var vp_name: String = vp_cfg["name"]
+		var vp_sz: Vector2i = vp_cfg["sz"]
+		_set_vp_size(tree, game, vp_sz)
+		await _wait_frames(tree, 2)
+		var vp_f := Vector2(vp_sz)
+
+		# Close any open overlays for clean Home HUD sweep
+		if game._modal_backdrop != null:
+			game._modal_backdrop.visible = false
+		if game._phone_os_wrap != null:
+			game._phone_os_wrap.visible = false
+		if game._onboarding_wrap != null:
+			game._onboarding_wrap.visible = false
+		await _wait_frames(tree, 2)
+
+		var hud_c: Node = game.hud
+		var l_hud := audit_control_layout(hud_c, vp_f, "%s/home_hud" % vp_name)
+		total_btns += int(l_hud["buttons_checked"])
+		layout_violations.append_array(l_hud["violations"])
+		if vp_name == "desktop_1280x720" or vp_name == "portrait_390x844":
+			var c_hud := audit_contrast_tree(hud_c, "%s/home_hud" % vp_name)
+			total_contrast_checks += int(c_hud["checked"])
+			contrast_violations.append_array(c_hud["violations"])
+			if float(c_hud["worst_ratio"]) < worst_contrast:
+				worst_contrast = float(c_hud["worst_ratio"])
+				worst_contrast_desc = String(c_hud["worst_desc"])
+
+		# Onboarding sweep
+		game._open_onboarding()
+		await _wait_frames(tree, 2)
+		var l_ob := audit_control_layout(game._onboarding_wrap, vp_f, "%s/onboarding" % vp_name)
+		total_btns += int(l_ob["buttons_checked"])
+		layout_violations.append_array(l_ob["violations"])
+		if vp_name == "desktop_1280x720":
+			var c_ob := audit_contrast_tree(game._onboarding_wrap, "%s/onboarding" % vp_name)
+			total_contrast_checks += int(c_ob["checked"])
+			contrast_violations.append_array(c_ob["violations"])
+			if float(c_ob["worst_ratio"]) < worst_contrast:
+				worst_contrast = float(c_ob["worst_ratio"])
+				worst_contrast_desc = String(c_ob["worst_desc"])
+		game._onboarding_wrap.visible = false
+		if game._ob_portrait_light != null:
+			game._ob_portrait_light.visible = false
+
+		# Modals sweep across all viewports
+		for m_name in ["guide", "career", "wardrobe", "kos", "map", "settings", "slots", "log"]:
+			match m_name:
+				"guide": game._open_guide_modal(0)
+				"career": game._open_career_modal()
+				"wardrobe": game._open_wardrobe_modal()
+				"kos": game._open_kos_modal("facilities")
+				"map": game._open_map_modal()
+				"settings": game._open_settings_modal()
+				"slots": game._open_save_slots_modal()
+				"log": game._open_log_modal()
+			await _wait_frames(tree, 3)
+			var l_m := audit_control_layout(game._modal_card, vp_f, "%s/%s" % [vp_name, m_name])
+			total_btns += int(l_m["buttons_checked"])
+			layout_violations.append_array(l_m["violations"])
+			if vp_name == "desktop_1280x720":
+				var c_m := audit_contrast_tree(game._modal_card, "%s/%s" % [vp_name, m_name])
+				total_contrast_checks += int(c_m["checked"])
+				contrast_violations.append_array(c_m["violations"])
+				if float(c_m["worst_ratio"]) < worst_contrast:
+					worst_contrast = float(c_m["worst_ratio"])
+					worst_contrast_desc = String(c_m["worst_desc"])
+			if game._modal_backdrop != null:
+				game._modal_backdrop.visible = false
+
+		# Phone OS sweep across all viewports
+		for p_app in ["home", "bank", "shop", "chat", "debt", "log"]:
+			game._open_phone_os(p_app)
+			await _wait_frames(tree, 2)
+			var l_p := audit_control_layout(game._phone_os_wrap, vp_f, "%s/phone_%s" % [vp_name, p_app])
+			total_btns += int(l_p["buttons_checked"])
+			layout_violations.append_array(l_p["violations"])
+			if vp_name == "desktop_1280x720":
+				var c_p := audit_contrast_tree(game._phone_os_wrap, "%s/phone_%s" % [vp_name, p_app])
+				total_contrast_checks += int(c_p["checked"])
+				contrast_violations.append_array(c_p["violations"])
+				if float(c_p["worst_ratio"]) < worst_contrast:
+					worst_contrast = float(c_p["worst_ratio"])
+					worst_contrast_desc = String(c_p["worst_desc"])
+			if game._phone_os_wrap != null:
+				game._phone_os_wrap.visible = false
+
+	# LQA Dual-Locale (ID & EN) sweep at 1280x720
+	_set_vp_size(tree, game, Vector2i(1280, 720))
+	await _wait_frames(tree, 2)
+	for loc_code in ["id", "en"]:
+		game._save["locale"] = loc_code
+		game._refresh_hud()
+		await _wait_frames(tree, 1)
+		lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game.hud, "hud"), loc_code))
+		game._open_onboarding()
+		await _wait_frames(tree, 1)
+		lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._onboarding_wrap, "onboarding"), loc_code))
+		game._onboarding_wrap.visible = false
+		if game._ob_portrait_light != null:
+			game._ob_portrait_light.visible = false
+		for m_name in ["guide", "career", "wardrobe", "kos", "settings"]:
+			match m_name:
+				"guide": game._open_guide_modal(0)
+				"career": game._open_career_modal()
+				"wardrobe": game._open_wardrobe_modal()
+				"kos": game._open_kos_modal("facilities")
+				"settings": game._open_settings_modal()
+			await _wait_frames(tree, 2)
+			lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._modal_card, m_name), loc_code))
+			game._modal_backdrop.visible = false
+		for p_app in ["home", "bank", "shop", "chat", "debt", "log"]:
+			game._open_phone_os(p_app)
+			await _wait_frames(tree, 1)
+			lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._phone_os_wrap, "shop" if p_app == "shop" else p_app), loc_code))
+			game._phone_os_wrap.visible = false
+	game._save["locale"] = "id"
+	game._refresh_hud()
+
+	suites["suite_3_ui_layout"] = {
+		"passed": layout_violations.size() == 0,
+		"viewports": 4,
+		"buttons_checked": total_btns,
+		"violations": layout_violations,
+	}
+	suites["suite_4_contrast"] = {
+		"passed": contrast_violations.size() == 0,
+		"controls_checked": total_contrast_checks,
+		"worst_ratio": snappedf(worst_contrast, 0.01),
+		"worst_control": worst_contrast_desc,
+		"violations": contrast_violations,
+	}
+	suites["suite_5_lqa"] = {
+		"passed": lqa_violations.size() == 0,
+		"locales": ["id", "en"],
+		"violations": lqa_violations,
+	}
+
+	# Suite 8: 300-Action Seeded Monkey Fuzz Soak
+	var fuzz_violations: Array = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261129
+	for step in range(300):
+		var act := rng.randi_range(0, 11)
+		match act:
+			0: game._open_guide_modal(rng.randi_range(0, 1))
+			1: game._open_career_modal()
+			2: game._open_wardrobe_modal()
+			3: game._open_kos_modal("facilities" if rng.randi_range(0, 1) == 0 else "decor")
+			4: game._open_phone_os(["home", "bank", "shop", "chat", "debt", "log"][rng.randi_range(0, 5)])
+			5:
+				game._save["locale"] = "en" if String(game._save.get("locale", "id")) == "id" else "id"
+				game._refresh_hud()
+			6:
+				if game._modal_backdrop != null:
+					game._modal_backdrop.visible = false
+				if game._phone_os_wrap != null:
+					game._phone_os_wrap.visible = false
+			7: game._open_map_modal()
+			8: game._open_settings_modal()
+			9: game._open_log_modal()
+			10: game._open_cultural_notes_modal()
+			11: game._open_storybook_modal()
+		if step % 15 == 0:
+			await tree.process_frame
+		if int(game._save.get("balance_rp", 0)) < 0:
+			fuzz_violations.append("Negative balance at fuzz step %d" % step)
+			break
+		var e_val := int(game._save.get("energy", 100))
+		var m_val := int(game._save.get("mood", 70))
+		if e_val < 0 or e_val > 200 or m_val < 0 or m_val > 100:
+			fuzz_violations.append("Out-of-bounds energy/mood (%d/%d) at fuzz step %d" % [e_val, m_val, step])
+			break
+	if game._modal_backdrop != null:
+		game._modal_backdrop.visible = false
+	if game._phone_os_wrap != null:
+		game._phone_os_wrap.visible = false
+	await _wait_frames(tree, 2)
+	if (game._modal_backdrop != null and game._modal_backdrop.visible) or (game._phone_os_wrap != null and game._phone_os_wrap.visible):
+		fuzz_violations.append("Overlays stuck visible after fuzz cleanup")
+	suites["suite_8_monkey_fuzz"] = {
+		"passed": fuzz_violations.size() == 0,
+		"actions": 300,
+		"violations": fuzz_violations,
+	}
+
+	var all_ok := true
+	for k in suites.keys():
+		if not bool(suites[k].get("passed", false)):
+			all_ok = false
+	print("QA_METRICS_JSON:" + JSON.stringify({"passed": all_ok, "suites": suites}))
+	tree.quit(0 if all_ok else 1)

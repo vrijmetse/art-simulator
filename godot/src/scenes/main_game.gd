@@ -3173,7 +3173,7 @@ func _open_wardrobe_modal() -> void:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl.text = "%s%s (%d XP)%s" % ["" if unlocked else _t("[Terkunci] ", "[Locked] "), name_txt, int(o["min_xp"]), " ✓" if oid == cur_oid else ""]
 		lbl.add_theme_font_size_override("font_size", 13)
-		lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if oid == cur_oid else (Color(0.176, 0.129, 0.094) if unlocked else Color(0.541, 0.475, 0.408)))
+		lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if oid == cur_oid else (Color(0.176, 0.129, 0.094) if unlocked else Color(0.420, 0.355, 0.295)))
 		o_v.add_child(lbl)
 		var hbox := HBoxContainer.new()
 		hbox.add_theme_constant_override("separation", 6)
@@ -3898,7 +3898,7 @@ func _shadow_label(lbl: Label, sz: int, col: Color, outline_sz: int = 5) -> void
 	else:
 		lbl.add_theme_constant_override("outline_size", 0)
 
-func _make_dock_icon_btn(key: String, icon_name: String, badge_col: Color = Color(0.86, 0.18, 0.16)) -> Dictionary:
+func _make_dock_icon_btn(key: String, icon_name: String, badge_col: Color = Color(0.76, 0.14, 0.12)) -> Dictionary:
 	var wrap := VBoxContainer.new()
 	wrap.alignment = BoxContainer.ALIGNMENT_CENTER
 	wrap.add_theme_constant_override("separation", 2)
@@ -4283,7 +4283,7 @@ func _build_hud() -> void:
 	_btn_ward = d_ward["btn"]
 	_btn_ward.pressed.connect(_open_wardrobe_modal)
 
-	var d_up := _make_dock_icon_btn("upgrade", "icon_upgrade", Color(0.18, 0.64, 0.36))
+	var d_up := _make_dock_icon_btn("upgrade", "icon_upgrade", Color(0.118, 0.388, 0.235))
 	_btn_kos = d_up["btn"]
 	_btn_kos.pressed.connect(_open_kos_modal)
 
