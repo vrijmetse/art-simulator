@@ -373,8 +373,20 @@ static func check_remittance_deadline(save: Dictionary) -> Dictionary:
 		return {"penalty_applied": true, "save": nxt}
 	return {"penalty_applied": false, "save": save}
 
+static func strip_honorific(raw_name: String) -> String:
+	var s := raw_name.strip_edges()
+	if s.is_empty():
+		return ""
+	var low := s.to_lower()
+	for pref in ["mbak ", "mas ", "kak ", "ibu ", "bu ", "pak "]:
+		if low.begins_with(pref):
+			var rest := s.substr(pref.length()).strip_edges()
+			return rest if not rest.is_empty() else s
+	return s
+
 static func get_intro_cutscene_beats(player_name: String, locale: String = "id") -> Array:
 	var nm := "Mbak Sari" if player_name.strip_edges().is_empty() else player_name.strip_edges()
+	var short_nm := strip_honorific(nm)
 	if locale == "en":
 		return [
 			{
@@ -401,7 +413,7 @@ static func get_intro_cutscene_beats(player_name: String, locale: String = "id")
 			"phone": true,
 			"speaker_id": "ibu_kampung",
 			"speaker": "Ibu di Kampung (Telepon)",
-			"text": "Nak %s, adikmu baru lulus masuk sekolah! Ibu butuh bantuan Rp 150.000 sebelum Hari ke-10 buat daftar ulang dan seragam." % nm,
+			"text": "Nak %s, adikmu baru lulus masuk sekolah! Ibu butuh bantuan Rp 150.000 sebelum Hari ke-10 buat daftar ulang dan seragam." % short_nm,
 		},
 		{
 			"phone": false,

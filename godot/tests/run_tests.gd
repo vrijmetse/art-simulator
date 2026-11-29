@@ -1065,7 +1065,7 @@ func _initialize() -> void:
 	var hs_test := preload("res://src/scenes/chore_hotspot.gd").new()
 	hs_test.setup("sweep", "Sapu", "Sweep", Vector3.ZERO)
 	var hs_ring := hs_test.get_child(0) as MeshInstance3D
-	_assert_true(hs_ring != null and hs_ring.mesh is CylinderMesh, "chore_hotspot uses flat subtle CylinderMesh pad instead of neon TorusMesh")
+	_assert_true(hs_ring != null and hs_ring.mesh is TorusMesh and hs_test.position.y >= 0.045, "chore_hotspot uses elevated emerald TorusMesh ring above floor/rugs")
 	hs_test.free()
 
 	# 31. Full-Game GI Lightmaps (all 10 stages) + App Icon + iOS CI
@@ -2047,6 +2047,38 @@ func _initialize() -> void:
 		var qm2: Object = qa_sc.new()
 		_assert_true(qm2.has_method("audit_audio_streams"), "qa_metrics exposes audit_audio_streams")
 		_assert_true(qm2.has_method("run_full_loop_e2e"), "qa_metrics exposes run_full_loop_e2e")
+
+	# 55. Round 13 Quality Overhaul: Emerald Chore Ring, Honorific Strip, Closer Diorama + Fog, Rating & Variant A Modals
+	var ws_methods := []
+	for md in (ArtWishlistStory as Script).get_script_method_list():
+		ws_methods.append(String(md["name"]))
+	_assert_true("strip_honorific" in ws_methods, "WishlistStory defines strip_honorific()")
+	_assert_eq(ArtWishlistStory.strip_honorific("Mbak Sari"), "Sari", "strip_honorific strips 'Mbak '")
+	_assert_eq(ArtWishlistStory.strip_honorific("Mas Budi"), "Budi", "strip_honorific strips 'Mas '")
+	_assert_eq(ArtWishlistStory.strip_honorific("Mbak"), "Mbak", "strip_honorific preserves single-word 'Mbak'")
+	_assert_eq(ArtWishlistStory.strip_honorific(""), "", "strip_honorific handles empty string")
+	var op_r13 := ArtWishlistStory.get_intro_cutscene_beats("Mbak Sari", "id")
+	_assert_true("Nak Sari" in String(op_r13[0]["text"]) and not ("Nak Mbak" in String(op_r13[0]["text"])), "Opening story uses 'Nak Sari' instead of 'Nak Mbak Sari'")
+	var atm_methods := []
+	for md in (ArtAtmosphere as Script).get_script_method_list():
+		atm_methods.append(String(md["name"]))
+	_assert_true("get_camera_offset" in atm_methods, "ArtAtmosphere defines get_camera_offset()")
+	_assert_true(ArtAtmosphere.get_camera_offset("home").length() < 4.9, "Home diorama camera offset is tightened (< 4.9)")
+	var env_r13 := Environment.new()
+	var sky_r13 := Sky.new()
+	sky_r13.sky_material = ProceduralSkyMaterial.new()
+	env_r13.sky = sky_r13
+	ArtAtmosphere.apply_lighting(null, null, env_r13, "pagi", "cerah", "home")
+	_assert_true(env_r13.fog_enabled and env_r13.fog_density > 0.0, "Atmosphere enables soft horizon fog blending")
+	var hs_r13 := ChoreHotspotScene.new()
+	hs_r13.setup("sweep", "Sapu", "Sweep", Vector3.ZERO)
+	var hs_ring13 := hs_r13.get_child(0) as MeshInstance3D
+	var hs_mat13 := hs_ring13.material_override as StandardMaterial3D if hs_ring13 != null else null
+	_assert_true(hs_mat13 != null and hs_mat13.albedo_color.g > hs_mat13.albedo_color.r and hs_mat13.albedo_color.g > hs_mat13.albedo_color.b, "Chore hotspot ring uses green albedo matching 'lingkaran hijau'")
+	hs_r13.free()
+	_assert_true(not ("[Terkunci]" in mg_src) and not ("[Locked]" in mg_src), "main_game.gd removes raw [Terkunci]/[Locked] bracket prefixes")
+	_assert_true(not ("Color(0.541, 0.475, 0.408)" in mg_src), "main_game.gd replaces low-contrast 0.541/0.475/0.408 button text color")
+	_assert_true("_lbl_shift_event" in mg_src, "Shift checklist folds shift event into _lbl_shift_event")
 
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

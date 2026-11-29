@@ -79,6 +79,9 @@ static func format_tasks_hint(locale: String = "id", show_key_hint: bool = true)
 		return "How: walk to green ring & press [E]" if locale == "en" else "Cara: dekati lingkaran hijau & tekan [E]"
 	return "How: walk to green ring & tap action" if locale == "en" else "Cara: dekati lingkaran hijau lalu ketuk aksi"
 
+static func get_camera_offset(world_mode: String) -> Vector3:
+	return Vector3(2.65, 2.65, 3.45) if world_mode == "street" else Vector3(2.62, 2.58, 2.94)
+
 static func get_weather(day: int, weather_fx: bool) -> String:
 	if not weather_fx:
 		return "cerah"
@@ -156,10 +159,16 @@ static func apply_lighting(sun: DirectionalLight3D, bounce: DirectionalLight3D, 
 		env.adjustment_brightness = 1.0
 		env.adjustment_contrast = adj_con
 		env.adjustment_saturation = adj_sat
+		var horizon_col := sun_col.lerp(Color(0.86, 0.88, 0.92), 0.30)
+		env.fog_enabled = true
+		env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+		env.fog_density = 0.012 if world_mode == "street" else 0.018
+		env.fog_sky_affect = 0.22
+		env.fog_light_color = horizon_col
 		if env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
 			var sky_mat := env.sky.sky_material as ProceduralSkyMaterial
 			sky_mat.sky_top_color = sky_top
-			sky_mat.sky_horizon_color = sun_col.lerp(Color(0.86, 0.88, 0.92), 0.30)
+			sky_mat.sky_horizon_color = horizon_col
 			var g_horizon := Color(0.56, 0.72, 0.86)
 			var g_bottom := Color(0.30, 0.44, 0.26)
 			if phase == "sore":

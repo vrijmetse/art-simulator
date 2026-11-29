@@ -135,6 +135,7 @@ var _lbl_mood: Label
 var _bar_mood: ProgressBar
 var _lbl_trust: Label
 var _lbl_tasks_hdr: Label
+var _lbl_shift_event: Label
 var _tasks_list: VBoxContainer
 var _tasks_card: PanelContainer
 var _btn_map: Button
@@ -998,9 +999,10 @@ func _start_shift(force_low_energy: bool = false) -> void:
 	_refresh_atmosphere()
 	var emp_lbl := String(prof.get("name", prof.get("label_id", "")))
 	var ev_title := String(_shift_event.get("title", ""))
-	if String(_shift_event.get("id", "normal")) != "normal" and ev_title != "":
-		_show_toast(_t("Shift %s: %s" % [emp_lbl, ev_title], "%s Shift: %s" % [emp_lbl, ev_title]))
-	else:
+	if _toast_panel != null:
+		_toast_panel.visible = false
+		_toast_timer = 0.0
+	if String(_shift_event.get("id", "normal")) == "normal" or ev_title == "":
 		_show_toast(_t("Shift di %s dimulai! Kerjakan tugas & jawab panggilan." % emp_lbl, "Shift at %s started! Finish chores & answer calls." % emp_lbl))
 	_refresh_hud()
 
@@ -1587,7 +1589,7 @@ func _process(delta: float) -> void:
 	if _cam_punch > 0.0:
 		_cam_punch = maxf(0.0, _cam_punch - delta * 1.45)
 
-	var cam_offset := Vector3(2.90, 2.95, 3.85) if _world_mode == "street" else Vector3(3.15, 3.10, 3.50)
+	var cam_offset := ArtAtmosphere.get_camera_offset(_world_mode)
 	cam_offset *= (1.0 - _cam_punch * 0.14)
 	var cam_target := player.position + cam_offset
 	cam.position = cam.position.lerp(cam_target, minf(1.0, delta * 5.0))
@@ -2075,10 +2077,12 @@ func _refresh_hud() -> void:
 	var star_score := int(_call_state.get("trust", 60)) if _in_shift else clampi(40 + lv * 8, 40, 100)
 	var filled_stars := clampi(int(round(float(star_score) / 20.0)), 1, 5)
 	if _stars_row != null:
-		for si in range(_stars_row.get_child_count()):
-			var st_ic := _stars_row.get_child(si) as TextureRect
+		var s_idx := 0
+		for st_child in _stars_row.get_children():
+			var st_ic := st_child as TextureRect
 			if st_ic != null:
-				st_ic.texture = Portraits.get_ui_icon("star_filled" if si < filled_stars else "star_empty")
+				st_ic.texture = Portraits.get_ui_icon("star_filled" if s_idx < filled_stars else "star_empty")
+				s_idx += 1
 
 	if _in_shift:
 		var e_val := int(_shift.get("energy", 0))
@@ -2105,6 +2109,12 @@ func _refresh_hud() -> void:
 		_lbl_tasks_hdr.text = "%d/%d %s · %d%%%s" % [done_n, tot_n, _t("BERSIH", "CLEAN"), clean_pct, arrow]
 		if _btn_tasks_toggle != null:
 			_btn_tasks_toggle.text = _lbl_tasks_hdr.text
+		if _lbl_shift_event != null:
+			var ev_id_now := String(_shift_event.get("id", "normal"))
+			var ev_t_now := String(_shift_event.get("title", ""))
+			var show_ev := (ev_id_now != "normal" and ev_t_now != "")
+			_lbl_shift_event.text = "★ %s" % ev_t_now if show_ev else ""
+			_lbl_shift_event.visible = show_ev
 		for c in _tasks_list.get_children():
 			c.queue_free()
 		for item in ChoreEngine.get_checklist_items(_shift, _loc()):
@@ -2149,6 +2159,8 @@ func _refresh_hud() -> void:
 			_bar_mood.max_value = 100
 			_bar_mood.value = h_mood
 		_lbl_trust.text = "%s · %s" % [p_name, tier_label]
+		if _lbl_shift_event != null:
+			_lbl_shift_event.visible = false
 		_tasks_card.visible = false
 		if _dock_icons.has("shift"):
 			(_dock_icons["shift"] as TextureRect).texture = Portraits.get_ui_icon("icon_broom")
@@ -2332,7 +2344,7 @@ func _auto_style_modal_buttons(node: Node) -> void:
 			if not b.has_theme_stylebox_override("normal") and not b.has_meta("skip_auto_style"):
 				var bg_c := Color(0.925, 0.894, 0.847) if b.disabled else Color(1.0, 1.0, 1.0)
 				var bd_c := Color(0.82, 0.76, 0.68) if b.disabled else Color(0.84, 0.74, 0.62)
-				var fg_c := Color(0.541, 0.475, 0.408) if b.disabled else Color(0.176, 0.129, 0.094)
+				var fg_c := Color(0.361, 0.263, 0.188) if b.disabled else Color(0.176, 0.129, 0.094)
 				_style_btn(b, bg_c, bd_c, fg_c)
 		elif ch.get_child_count() > 0:
 			_auto_style_modal_buttons(ch)
@@ -2498,7 +2510,7 @@ func _open_career_modal() -> void:
 			_style_btn(btn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 		else:
 			btn.text = _t("Terkunci", "Locked")
-			_style_btn(btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.541, 0.475, 0.408))
+			_style_btn(btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
 		btn.pressed.connect(func():
 			var res := Progression.select_job_tier(_save, tid)
 			if res["ok"]:
@@ -2759,9 +2771,9 @@ func _open_storybook_modal() -> void:
 			var ch_dict: Dictionary = entry["chapter"]
 			btn.pressed.connect(func(): _open_chapter_modal(ch_dict))
 		else:
-			btn.text = "%s %s (%s %d XP)" % [_t("[Terkunci]", "[Locked]"), String(entry["title"]), _t("Buka di", "Unlocks at"), int(entry["min_xp"])]
+			btn.text = "%s · %s %d XP" % [String(entry["title"]), _t("Buka di", "Unlocks at"), int(entry["min_xp"])]
 			btn.disabled = true
-			_style_btn(btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.541, 0.475, 0.408))
+			_style_btn(btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
 		_modal_list.add_child(btn)
 	var unlocked_cl: Array = _save.get("unlocked_clues", [])
 	_add_modal_section(_t("JEJAK RUMAH & CERITA WARGA (%d/%d)" % [unlocked_cl.size(), HouseholdClues.CLUES.size()], "HOUSEHOLD CLUES & STORIES (%d/%d)" % [unlocked_cl.size(), HouseholdClues.CLUES.size()]))
@@ -2992,7 +3004,7 @@ func _open_wishlist_modal(tab: String = "dreams") -> void:
 				_style_btn(cta, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 			else:
 				cta.text = I18n.format_price(cost_w, _loc())
-				_style_btn(cta, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.541, 0.475, 0.408))
+				_style_btn(cta, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
 			cta.pressed.connect(func():
 				var res := WishlistStory.buy_wishlist_item(_save, wid)
 				if res["ok"]:
@@ -3058,7 +3070,7 @@ func _open_wishlist_modal(tab: String = "dreams") -> void:
 				_style_btn(ibtn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 			else:
 				ibtn.text = I18n.format_price(icost, _loc())
-				_style_btn(ibtn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.541, 0.475, 0.408))
+				_style_btn(ibtn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
 			ibtn.pressed.connect(func():
 				var ires := WishlistStory.buy_investment(_save, iid)
 				if bool(ires["ok"]):
@@ -3102,7 +3114,7 @@ func _open_wishlist_modal(tab: String = "dreams") -> void:
 				_style_btn(rbtn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 			else:
 				rbtn.text = I18n.format_price(rcost, _loc())
-				_style_btn(rbtn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.541, 0.475, 0.408))
+				_style_btn(rbtn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
 			rbtn.pressed.connect(func():
 				var hres := AgencyOps.hire_rookie(_save, rid)
 				if bool(hres["ok"]):
@@ -3170,13 +3182,21 @@ func _open_wardrobe_modal() -> void:
 		o_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
 		var o_v := VBoxContainer.new()
 		o_v.add_theme_constant_override("separation", 6)
+		var o_hdr := HBoxContainer.new()
+		o_hdr.add_theme_constant_override("separation", 8)
 		var lbl := Label.new()
 		var name_txt := String(o["label_en"] if _loc() == "en" else o["label_id"])
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.text = "%s%s (%d XP)%s" % ["" if unlocked else _t("[Terkunci] ", "[Locked] "), name_txt, int(o["min_xp"]), " ✓" if oid == cur_oid else ""]
+		lbl.text = name_txt
 		lbl.add_theme_font_size_override("font_size", 13)
 		lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if oid == cur_oid else (Color(0.176, 0.129, 0.094) if unlocked else Color(0.420, 0.355, 0.295)))
-		o_v.add_child(lbl)
+		o_hdr.add_child(lbl)
+		var pill_txt := _t("✓ Dipakai", "✓ Equipped") if oid == cur_oid else (_t("Terbuka", "Unlocked") if unlocked else _t("Terkunci · %d XP" % int(o["min_xp"]), "Locked · %d XP" % int(o["min_xp"])))
+		var pill_bg := Color(0.910, 0.961, 0.925) if oid == cur_oid else (Color(0.961, 0.910, 0.827) if unlocked else Color(0.945, 0.918, 0.878))
+		var pill_fg := Color(0.129, 0.431, 0.263) if oid == cur_oid else (Color(0.541, 0.322, 0.118) if unlocked else Color(0.361, 0.263, 0.188))
+		_add_cozy_pill(o_hdr, pill_txt, pill_bg, pill_fg)
+		o_v.add_child(o_hdr)
 		var hbox := HBoxContainer.new()
 		hbox.add_theme_constant_override("separation", 6)
 		for hex in o["customizable_colors"]:
@@ -3185,7 +3205,9 @@ func _open_wardrobe_modal() -> void:
 			var is_light := col_val.get_luminance() > 0.52
 			var b := Button.new()
 			b.set_meta("skip_auto_style", true)
+			b.custom_minimum_size = Vector2(0, 44)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.add_theme_font_size_override("font_size", 11)
 			var is_cur_swatch := (oid == cur_oid and ch.to_upper() == cur_col.to_upper())
 			b.text = ("✓ " if is_cur_swatch else "") + Progression.get_color_label(ch, _loc())
 			b.disabled = not unlocked
@@ -3254,7 +3276,7 @@ func _open_kos_modal(tab: String = "facilities") -> void:
 				_style_btn(cta, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 			else:
 				cta.text = I18n.format_price(cost_u, _loc())
-				_style_btn(cta, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.541, 0.475, 0.408))
+				_style_btn(cta, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
 			cta.pressed.connect(func():
 				_open_confirm_purchase_modal(
 					clean_title,
@@ -3341,7 +3363,7 @@ func _open_kos_modal(tab: String = "facilities") -> void:
 				if can_buy_d:
 					_style_btn(dbtn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 				else:
-					_style_btn(dbtn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.541, 0.475, 0.408))
+					_style_btn(dbtn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
 				dbtn.pressed.connect(func():
 					var bres := KosDecor.buy_decor(_save, did)
 					if bool(bres["ok"]):
@@ -3594,14 +3616,14 @@ func _open_map_modal() -> void:
 		var lbl := String(node["label_en"] if _loc() == "en" else node["label_id"])
 		var b := Button.new()
 		b.set_meta("skip_auto_style", true)
-		b.text = "%s%s (%d XP)%s" % ["● " if is_act else ("• " if unl else _t("[Terkunci] ", "[Locked] ")), lbl, int(node["min_xp"]), _t(" [Lokasi Aktif]", " [Active]") if is_act else ""]
+		b.text = "%s%s (%d XP)%s" % ["● " if is_act else ("• " if unl else ""), lbl, int(node["min_xp"]), _t(" · ✓ Aktif", " · ✓ Active") if is_act else ("" if unl else _t(" · Terkunci", " · Locked"))]
 		b.disabled = (not unl) or _in_shift
 		if is_act:
 			_style_btn(b, Color(0.910, 0.961, 0.925), Color(0.65, 0.84, 0.72), Color(0.129, 0.431, 0.263))
 		elif unl:
 			_style_btn(b, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
 		else:
-			_style_btn(b, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.541, 0.475, 0.408))
+			_style_btn(b, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
 		b.pressed.connect(func():
 			var res := Progression.select_job_tier(_save, tid)
 			if res["ok"]:
@@ -3873,7 +3895,7 @@ func _style_btn(btn: Button, bg: Color, border: Color, txt: Color = Color(0.98, 
 	var light_surface := bg.get_luminance() > 0.45 or txt.get_luminance() < 0.35
 	var dis_bg := Color(0.925, 0.894, 0.847, 0.98) if light_surface else Color(0.14, 0.12, 0.11, 0.92)
 	var dis_bdr := Color(0.82, 0.76, 0.68, 0.92) if light_surface else Color(0.42, 0.36, 0.30, 0.80)
-	var dis_txt := Color(0.541, 0.475, 0.408) if light_surface else Color(0.84, 0.82, 0.78)
+	var dis_txt := Color(0.361, 0.263, 0.188) if light_surface else Color(0.84, 0.82, 0.78)
 	btn.add_theme_stylebox_override("disabled", _make_box(dis_bg, dis_bdr, 11, 12, 7))
 	btn.add_theme_color_override("font_color", txt)
 	btn.add_theme_color_override("font_hover_color", txt)
@@ -3986,10 +4008,14 @@ func _build_hud() -> void:
 	clock_row.add_child(day_col)
 
 	_stars_row = HBoxContainer.new()
-	_stars_row.add_theme_constant_override("separation", 4)
+	_stars_row.add_theme_constant_override("separation", 3)
+	var lbl_rating := Label.new()
+	lbl_rating.text = "Rating"
+	_shadow_label(lbl_rating, 10, Color(0.361, 0.263, 0.188), 0)
+	_stars_row.add_child(lbl_rating)
 	for _si in range(5):
 		var st := TextureRect.new()
-		st.custom_minimum_size = Vector2(16, 16)
+		st.custom_minimum_size = Vector2(15, 15)
 		st.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		st.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		st.texture = Portraits.get_ui_icon("star_empty")
@@ -4111,10 +4137,17 @@ func _build_hud() -> void:
 		_tasks_collapsed = not _tasks_collapsed
 		_refresh_hud()
 	)
+	_lbl_shift_event = Label.new()
+	_lbl_shift_event.visible = false
+	_lbl_shift_event.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lbl_shift_event.custom_minimum_size = Vector2(180, 0)
+	_lbl_shift_event.add_theme_font_size_override("font_size", 11)
+	_lbl_shift_event.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	_tasks_list = VBoxContainer.new()
 	_tasks_list.add_theme_constant_override("separation", 2)
 	tk_v.add_child(_btn_tasks_toggle)
 	tk_v.add_child(_lbl_tasks_hdr)
+	tk_v.add_child(_lbl_shift_event)
 	tk_v.add_child(_tasks_list)
 	_tasks_card.add_child(tk_v)
 	_tr_vbox.add_child(_tasks_card)
@@ -5363,11 +5396,13 @@ func _render_phone_app() -> void:
 		canvas_sz = Vector2(1280.0, 720.0)
 	var layout_mode := Progression.get_phone_layout_mode(vp)
 	var is_land := layout_mode == "landscape"
+	var port_w := minf(420.0, canvas_sz.x - 36.0)
+	var port_h := clampf(canvas_sz.y - 72.0, 480.0, 640.0)
 	if _phone_os_bezel != null:
-		_phone_os_bezel.custom_minimum_size = Vector2(minf(860.0, canvas_sz.x - 100.0), minf(560.0, canvas_sz.y - 72.0)) if is_land else Vector2(minf(920.0, canvas_sz.x - 100.0), clampf(canvas_sz.y - 200.0, 500.0, 1180.0))
+		_phone_os_bezel.custom_minimum_size = Vector2(minf(860.0, canvas_sz.x - 100.0), minf(560.0, canvas_sz.y - 72.0)) if is_land else Vector2(port_w, port_h)
 	var sc := _phone_os_body.get_parent() as ScrollContainer
 	if sc != null:
-		sc.custom_minimum_size = Vector2(minf(812.0, canvas_sz.x - 148.0), minf(415.0, canvas_sz.y - 215.0)) if is_land else Vector2(minf(872.0, canvas_sz.x - 148.0), clampf(canvas_sz.y - 360.0, 350.0, 960.0))
+		sc.custom_minimum_size = Vector2(minf(812.0, canvas_sz.x - 148.0), minf(415.0, canvas_sz.y - 215.0)) if is_land else Vector2(port_w - 48.0, port_h - 148.0)
 	_phone_os_clock.text = "%s · 4G" % LifeRhythm.format_clock(int(_save.get("game_minutes", 360)))
 	_phone_os_bal.text = I18n.format_balance(int(_save.get("balance_rp", 0)), _loc())
 	_phone_os_nav_back.text = _t("Kembali", "Back")
@@ -5395,11 +5430,15 @@ func _render_phone_app() -> void:
 		]
 		for app in apps:
 			var aid := String(app["id"])
+			var tile_card := PanelContainer.new()
+			tile_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tile_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 16, 8, 8))
 			var tile := VBoxContainer.new()
 			tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tile.alignment = BoxContainer.ALIGNMENT_CENTER
+			tile.add_theme_constant_override("separation", 4)
 			var b := Button.new()
-			b.custom_minimum_size = Vector2(92, 92)
+			b.custom_minimum_size = Vector2(76, 68)
 			b.flat = true
 			var ic := TextureRect.new()
 			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -5430,11 +5469,12 @@ func _render_phone_app() -> void:
 			var l := Label.new()
 			l.text = String(app["en_lbl"] if _loc() == "en" else app["id_lbl"])
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			l.add_theme_font_size_override("font_size", 12)
+			l.add_theme_font_size_override("font_size", 11)
 			l.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 			tile.add_child(b)
 			tile.add_child(l)
-			grid.add_child(tile)
+			tile_card.add_child(tile)
+			grid.add_child(tile_card)
 		_phone_os_body.add_child(grid)
 	elif _phone_os_app == "bank":
 		var st := WishlistStory.get_remittance_goal_status(_save, _loc())
@@ -5685,7 +5725,7 @@ func _render_phone_app() -> void:
 					amt_l.add_theme_color_override("font_color", Color(0.690, 0.243, 0.165))
 				else:
 					amt_l.text = "•"
-					amt_l.add_theme_color_override("font_color", Color(0.541, 0.475, 0.408))
+					amt_l.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
 				row_l.add_child(lbl_l)
 				row_l.add_child(amt_l)
 				card_l.add_child(row_l)

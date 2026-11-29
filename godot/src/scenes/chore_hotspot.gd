@@ -7,7 +7,9 @@ var label_en := ""
 var completed := false
 
 var _ring_mesh: MeshInstance3D = null
+var _inner_disc: MeshInstance3D = null
 var _mat: StandardMaterial3D = null
+var _disc_mat: StandardMaterial3D = null
 var _mess_nodes: Array[Node3D] = []
 var _mess_popped := 0
 var _pulse := 0.0
@@ -16,26 +18,42 @@ func setup(p_chore_id: String, p_label_id: String, p_label_en: String, pos: Vect
 	chore_id = p_chore_id
 	label_id = p_label_id
 	label_en = p_label_en
-	position = Vector3(pos.x, 0.03, pos.z)
+	position = Vector3(pos.x, 0.048, pos.z)
 
 	_ring_mesh = MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.28
-	disc.bottom_radius = 0.30
-	disc.height = 0.004
-	disc.radial_segments = 24
-	_ring_mesh.mesh = disc
+	var ring := TorusMesh.new()
+	ring.outer_radius = 0.36
+	ring.inner_radius = 0.28
+	ring.rings = 24
+	ring.ring_segments = 12
+	_ring_mesh.mesh = ring
+	_ring_mesh.scale = Vector3(1.0, 0.35, 1.0)
 	_ring_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	_mat = StandardMaterial3D.new()
-	_mat.albedo_color = Color(0.95, 0.84, 0.48, 0.22)
+	_mat.albedo_color = Color(0.16, 0.78, 0.44, 0.74)
 	_mat.emission_enabled = true
-	_mat.emission = Color(0.95, 0.84, 0.48)
-	_mat.emission_energy_multiplier = 0.20
+	_mat.emission = Color(0.16, 0.78, 0.44)
+	_mat.emission_energy_multiplier = 0.38
 	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ring_mesh.material_override = _mat
 	add_child(_ring_mesh)
+
+	_inner_disc = MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.28
+	disc.bottom_radius = 0.28
+	disc.height = 0.002
+	disc.radial_segments = 24
+	_inner_disc.mesh = disc
+	_inner_disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_disc_mat = StandardMaterial3D.new()
+	_disc_mat.albedo_color = Color(0.16, 0.78, 0.44, 0.14)
+	_disc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_disc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_inner_disc.material_override = _disc_mat
+	add_child(_inner_disc)
 	_spawn_mess_chunks()
 
 func _spawn_mess_chunks() -> void:
@@ -112,13 +130,17 @@ func set_highlighted(near: bool) -> void:
 	if completed or _mat == null:
 		return
 	if near:
-		_mat.albedo_color = Color(0.98, 0.82, 0.32, 0.46)
-		_mat.emission = Color(0.98, 0.82, 0.32)
-		_mat.emission_energy_multiplier = 0.42
+		_mat.albedo_color = Color(0.24, 0.92, 0.52, 0.95)
+		_mat.emission = Color(0.24, 0.92, 0.52)
+		_mat.emission_energy_multiplier = 0.75
+		if _disc_mat != null:
+			_disc_mat.albedo_color = Color(0.24, 0.92, 0.52, 0.24)
 	else:
-		_mat.albedo_color = Color(0.95, 0.84, 0.48, 0.20)
-		_mat.emission = Color(0.95, 0.84, 0.48)
-		_mat.emission_energy_multiplier = 0.18
+		_mat.albedo_color = Color(0.16, 0.78, 0.44, 0.74)
+		_mat.emission = Color(0.16, 0.78, 0.44)
+		_mat.emission_energy_multiplier = 0.38
+		if _disc_mat != null:
+			_disc_mat.albedo_color = Color(0.16, 0.78, 0.44, 0.14)
 
 func mark_completed() -> void:
 	completed = true
@@ -130,9 +152,11 @@ func mark_completed() -> void:
 		return
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(_ring_mesh, "scale", Vector3(1.85, 1.0, 1.85), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_ring_mesh, "scale", Vector3(1.85, 0.35, 1.85), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	if _mat != null:
 		tw.tween_property(_mat, "albedo_color:a", 0.0, 0.18)
+	if _disc_mat != null:
+		tw.tween_property(_disc_mat, "albedo_color:a", 0.0, 0.18)
 	tw.chain().tween_callback(func():
 		if is_instance_valid(self):
 			visible = false
@@ -143,4 +167,6 @@ func _process(delta: float) -> void:
 		return
 	_pulse += delta * 3.2
 	var s := 1.0 + sin(_pulse) * 0.08
-	_ring_mesh.scale = Vector3(s, 1.0, s)
+	_ring_mesh.scale = Vector3(s, 0.35, s)
+	if _inner_disc != null:
+		_inner_disc.scale = Vector3(s, 1.0, s)
