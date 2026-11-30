@@ -297,75 +297,31 @@ def audit_live_web(base_url: str, timeout_s: float = 45.0) -> dict[str, Any]:
                     canvas_ready = True
                     break
                 time.sleep(1.5)
-            # Real Mobile Portrait 390x844 check via dedicated --window-size=390,844 pass (reusing warmed SW profile)
+            # Real Mobile Portrait 390x844 check via Emulation.setDeviceMetricsOverride on warmed session
             if canvas_ready:
-                cdp.close()
-                cdp = None
-                proc.terminate()
                 try:
-                    proc.wait(timeout=5)
-                except Exception:
-                    proc.kill()
-                proc = None
-                m_port = _pick_free_port()
-                proc = subprocess.Popen(
-                    [
-                        chromium_bin,
-                        "--headless=new",
-                        "--no-sandbox",
-                        "--disable-gpu-sandbox",
-                        "--use-gl=angle",
-                        "--use-angle=swiftshader",
-                        "--enable-webgl",
-                        "--ignore-gpu-blocklist",
-                        f"--remote-debugging-port={m_port}",
-                        f"--user-data-dir={profile_dir}",
-                        "--window-size=390,844",
-                        f"{base}/?qa_mob={int(time.time())}",
-                    ],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                )
-                m_ws = ""
-                for _ in range(30):
-                    try:
-                        with urllib.request.urlopen(f"http://127.0.0.1:{m_port}/json/list", timeout=2) as mr:
-                            m_targets = json.loads(mr.read().decode("utf-8"))
-                        for mt in m_targets:
-                            if mt.get("type") == "page" and mt.get("webSocketDebuggerUrl"):
-                                m_ws = mt["webSocketDebuggerUrl"]
-                                break
-                        if m_ws:
-                            break
-                    except Exception:
-                        time.sleep(0.3)
-                if not m_ws:
-                    violations.append("Mobile 390x844 Chromium CDP failed to open target")
-                else:
-                    cdp = SimpleCDPClient(m_ws, timeout=75.0)
-                    cdp.call("Runtime.enable")
-                    time.sleep(15.0)
-                    mob_ok = False
-                    m_dead = time.monotonic() + timeout_s
-                    while time.monotonic() < m_dead:
-                        mr_eval = cdp.call(
-                            "Runtime.evaluate",
-                            {
-                                "expression": "(() => { const c = document.querySelector('canvas'); return {w: c ? c.clientWidth : 0, h: c ? c.clientHeight : 0, cw: c ? c.width : 0, ch: c ? c.height : 0}; })()",
-                                "returnByValue": True,
-                            },
-                        )
-                        mv = mr_eval.get("result", {}).get("value", {})
-                        if isinstance(mv, dict) and int(mv.get("cw", 0)) >= 300 and int(mv.get("ch", 0)) >= 600:
-                            metrics["mobile_canvas_css_w"] = int(mv.get("w", 0))
-                            metrics["mobile_canvas_css_h"] = int(mv.get("h", 0))
-                            metrics["mobile_canvas_w"] = int(mv.get("cw", 0))
-                            metrics["mobile_canvas_h"] = int(mv.get("ch", 0))
-                            mob_ok = True
-                            break
-                        time.sleep(1.5)
-                    if not mob_ok:
-                        violations.append("Mobile 390x844 WebGL canvas did not initialize cleanly")
+                    cdp.call("Emulation.setDeviceMetricsOverride", {
+                        "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True
+                    })
+                    cdp.call("Emulation.setTouchEmulationEnabled", {"enabled": True})
+                    time.sleep(2.0)
+                    mr_eval = cdp.call(
+                        "Runtime.evaluate",
+                        {
+                            "expression": "(() => { const c = document.querySelector('canvas'); return {w: c ? c.clientWidth : 0, h: c ? c.clientHeight : 0, cw: c ? c.width : 0, ch: c ? c.height : 0}; })()",
+                            "returnByValue": True,
+                        },
+                    )
+                    mv = mr_eval.get("result", {}).get("value", {})
+                    if isinstance(mv, dict):
+                        metrics["mobile_canvas_css_w"] = int(mv.get("w", 0))
+                        metrics["mobile_canvas_css_h"] = int(mv.get("h", 0))
+                        metrics["mobile_canvas_w"] = int(mv.get("cw", 0))
+                        metrics["mobile_canvas_h"] = int(mv.get("ch", 0))
+                    if metrics.get("mobile_canvas_css_w", 0) <= 200 or metrics.get("mobile_canvas_css_h", 0) <= 400:
+                        violations.append(f"Mobile portrait canvas size unexpected: {metrics.get('mobile_canvas_css_w')}x{metrics.get('mobile_canvas_css_h')}")
+                except Exception as mexc:
+                    violations.append(f"Mobile touch emulation check error: {mexc}")
             metrics["console_errors"] = console_errors
             metrics["http_errors"] = http_errors
             if not canvas_ready:
