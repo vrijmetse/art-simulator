@@ -2080,5 +2080,30 @@ func _initialize() -> void:
 	_assert_true(not ("Color(0.541, 0.475, 0.408)" in mg_src), "main_game.gd replaces low-contrast 0.541/0.475/0.408 button text color")
 	_assert_true("_lbl_shift_event" in mg_src, "Shift checklist folds shift event into _lbl_shift_event")
 
+	# 56. Round 14: Tactile Chore Mini-Loops (3 Archetypes + Safe Progression)
+	var ce_methods := []
+	for md in (ChoreEngine as Script).get_script_method_list():
+		ce_methods.append(String(md["name"]))
+	_assert_true("get_mini_loop_type" in ce_methods, "ChoreEngine defines get_mini_loop_type()")
+	_assert_true("evaluate_mini_loop_hit" in ce_methods, "ChoreEngine defines evaluate_mini_loop_hit()")
+	var ce_r14: Object = (ChoreEngine as Script).new()
+	if "get_mini_loop_type" in ce_methods:
+		_assert_eq(ce_r14.call("get_mini_loop_type", "sweep_floor"), "rhythm", "sweep_floor maps to rhythm archetype")
+		_assert_eq(ce_r14.call("get_mini_loop_type", "wash_dishes"), "scrub", "wash_dishes maps to scrub archetype")
+		_assert_eq(ce_r14.call("get_mini_loop_type", "cook_rice"), "scrub", "cook_rice maps to scrub archetype")
+		_assert_eq(ce_r14.call("get_mini_loop_type", "iron_laundry"), "align", "iron_laundry maps to align archetype")
+		_assert_eq(ce_r14.call("get_mini_loop_type", "make_bed"), "align", "make_bed maps to align archetype")
+		_assert_eq(ce_r14.call("get_mini_loop_type", "water_plants"), "align", "water_plants maps to align archetype")
+	if "evaluate_mini_loop_hit" in ce_methods:
+		var r_hit_perf: Dictionary = ce_r14.call("evaluate_mini_loop_hit", "sweep_floor", {}, 0.50)
+		_assert_true(bool(r_hit_perf.get("perfect", false)), "Rhythm hit at 0.50 center is perfect")
+		_assert_true(int(r_hit_perf.get("bonus_rp", 0)) <= 1500, "Rhythm hit bonus is economy capped (<=1500)")
+		var r_hit_miss: Dictionary = ce_r14.call("evaluate_mini_loop_hit", "sweep_floor", {}, 0.05)
+		_assert_true(not bool(r_hit_miss.get("perfect", true)), "Rhythm hit at 0.05 edge is not perfect")
+	if ce_r14 is Node:
+		(ce_r14 as Node).free()
+
+	_assert_true("not ui_cover and not modal_cover" in mg_src.split("if _active_chore_id != \"\":")[2].split("_chore_progress += delta")[0], "main_game pauses chore progress during active modals or calls")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

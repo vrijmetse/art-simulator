@@ -81,6 +81,62 @@ const CHORE_TOOLS := {
 	"water_plants": "watering_can",
 }
 
+const CHORE_MINI_LOOPS := {
+	"sweep_floor": "rhythm",
+	"wash_dishes": "scrub",
+	"cook_rice": "scrub",
+	"iron_laundry": "align",
+	"make_bed": "align",
+	"water_plants": "align",
+}
+
+static func get_mini_loop_type(chore_id: String) -> String:
+	return String(CHORE_MINI_LOOPS.get(chore_id, "rhythm"))
+
+static func evaluate_mini_loop_hit(chore_id: String, state: Dictionary, input_val: float) -> Dictionary:
+	var loop_type := get_mini_loop_type(chore_id)
+	var perfect := false
+	var bonus_rp := 0
+	var boost_sec := 0.85
+	var label_id := ""
+	var label_en := ""
+	var foley := ""
+
+	match loop_type:
+		"rhythm":
+			perfect = input_val >= 0.38 and input_val <= 0.62
+			boost_sec = 1.35 if perfect else 0.70
+			bonus_rp = 800 if perfect else 0
+			label_id = "Pas! +Sapu Bersih" if perfect else "Sapu"
+			label_en = "Sweet! +Clean Sweep" if perfect else "Sweep"
+			foley = "sweep"
+		"scrub":
+			perfect = input_val >= 0.30 and input_val <= 0.75
+			boost_sec = 1.25 if perfect else 0.75
+			bonus_rp = 750 if perfect else 0
+			label_id = "Busa Kinclong!" if chore_id == "wash_dishes" else "Api Pas!"
+			label_en = "Sparkling Clean!" if chore_id == "wash_dishes" else "Perfect Heat!"
+			foley = "dish" if chore_id == "wash_dishes" else "sizzle"
+		"align":
+			perfect = input_val >= 0.35 and input_val <= 0.80
+			boost_sec = 1.20 if perfect else 0.70
+			bonus_rp = 700 if perfect else 0
+			label_id = "Rapi Sekali!" if chore_id == "iron_laundry" else ("Kasur Empuk!" if chore_id == "make_bed" else "Segar!")
+			label_en = "Crisp & Neat!" if chore_id == "iron_laundry" else ("Neat & Fluffy!" if chore_id == "make_bed" else "Fresh!")
+			foley = "cloth"
+		_:
+			boost_sec = 0.85
+
+	return {
+		"loop_type": loop_type,
+		"perfect": perfect,
+		"boost_seconds": boost_sec,
+		"bonus_rp": mini(bonus_rp, 1500),
+		"label_id": label_id,
+		"label_en": label_en,
+		"foley": foley,
+	}
+
 const TAP_BOOST_SECONDS := 0.65
 const MAX_TAP_BOOSTS_PER_CHORE := 3
 const TAP_BOOST_BONUS_RP := 1500

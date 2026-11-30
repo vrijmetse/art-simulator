@@ -1290,8 +1290,9 @@ func _try_tap_boost() -> void:
 	_chore_boosts_used += 1
 	_chore_boost_cd = 0.35
 	var ratio := _chore_progress / maxf(0.1, _chore_duration)
-	var ev := ChoreEngine.evaluate_tap_boost(_active_chore_id, ratio)
-	var boost_s := Progression.get_boost_seconds_for_save(_save) * float(ev.get("mult", 1.0))
+	var osc_hit := sin(_chore_progress * 5.2) * 0.5 + 0.5
+	var ev := ChoreEngine.evaluate_mini_loop_hit(_active_chore_id, {}, osc_hit)
+	var boost_s := Progression.get_boost_seconds_for_save(_save) * (1.6 if bool(ev.get("perfect", false)) else 1.0)
 	_chore_progress += boost_s
 	var sweet_bonus := int(ev.get("bonus_rp", 0))
 	if sweet_bonus > 0 and not _shift.is_empty():
@@ -1304,7 +1305,8 @@ func _try_tap_boost() -> void:
 		_play_chore_foley(_active_chore_id)
 	_cam_punch = maxf(_cam_punch, 0.28 if bool(ev.get("perfect", false)) else 0.22)
 	if player != null:
-		var pop_txt := _t("Pas Banget! +%s" % I18n.format_balance(sweet_bonus, "id"), "Perfect! +%s" % I18n.format_balance(sweet_bonus, "en")) if bool(ev.get("perfect", false)) else _t("+Cepat!", "+Boost!")
+		var hit_lbl := String(ev.get("label_en" if _loc() == "en" else "label_id", ""))
+		var pop_txt := ("%s +%s" % [hit_lbl, I18n.format_balance(sweet_bonus, _loc())]) if (bool(ev.get("perfect", false)) and sweet_bonus > 0) else (hit_lbl if hit_lbl != "" else _t("+Cepat!", "+Boost!"))
 		var pop_col := Color(0.45, 0.98, 0.56) if bool(ev.get("perfect", false)) else Color(0.99, 0.86, 0.28)
 		_spawn_float_popup(player.position + Vector3(0.0, 1.85, 0.0), pop_txt, pop_col)
 		var tool_prop := player.find_child("ChoreToolProp", true, false) as Node3D
@@ -1753,7 +1755,8 @@ func _process(delta: float) -> void:
 
 	# Active chore progress
 	if _active_chore_id != "":
-		_chore_progress += delta
+		if not ui_cover and not modal_cover:
+			_chore_progress += delta
 		_chore_bar_wrap.visible = true
 		_bar_chore.max_value = _chore_duration
 		_bar_chore.value = _chore_progress
@@ -1762,14 +1765,16 @@ func _process(delta: float) -> void:
 		for hs_m in hotspots_root.get_children():
 			if hs_m is ChoreHotspotScene and hs_m.chore_id == _active_chore_id:
 				hs_m.set_progress(ratio_bar)
-		var is_sweet_now := bool(ChoreEngine.evaluate_tap_boost(_active_chore_id, ratio_bar).get("perfect", false))
+		var osc_now := sin(_chore_progress * 5.2) * 0.5 + 0.5
+		var hit_eval := ChoreEngine.evaluate_mini_loop_hit(_active_chore_id, {}, osc_now)
+		var is_sweet_now := bool(hit_eval.get("perfect", false))
 		var max_b_hint := Progression.get_max_boosts_for_save(_save)
 		var tap_hint := ""
 		if _chore_boosts_used < max_b_hint:
 			if is_sweet_now:
 				tap_hint = _t("  ★ PAS! Ketuk!", "  ★ SWEET SPOT!")
 			else:
-				tap_hint = _t("  [Tekan E = Cepat!]", "  [Press E = Boost!]") if show_key else _t("  [Ketuk \"Cepat!\" = Boost!]", "  [Tap \"Fast!\" = Boost!]")
+				tap_hint = _t("  [Tekan E = Cepat!]", "  [Press E = Boost!]") if show_key else _t("  [Ketuk = Cepat!]", "  [Tap = Boost!]")
 		else:
 			tap_hint = "  ⚡"
 		_lbl_chore_prog.text = "%s%s" % [String(cfg["label_en"] if _loc() == "en" else cfg["label_id"]), tap_hint]
@@ -4244,7 +4249,12 @@ func _build_hud() -> void:
 	bc_prog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_chore_bar_wrap = PanelContainer.new()
 	_chore_bar_wrap.visible = false
+	_chore_bar_wrap.mouse_filter = Control.MOUSE_FILTER_STOP
 	_chore_bar_wrap.add_theme_stylebox_override("panel", obsidian_gold)
+	_chore_bar_wrap.gui_input.connect(func(ev: InputEvent):
+		if (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) or (ev is InputEventScreenTouch and ev.pressed):
+			_try_tap_boost()
+	)
 	var ch_v := VBoxContainer.new()
 	_lbl_chore_prog = Label.new()
 	_lbl_chore_prog.add_theme_color_override("font_color", dark_ink)
