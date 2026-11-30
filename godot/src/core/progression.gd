@@ -100,8 +100,11 @@ static func get_xp_unlocks(prev_xp: int, new_xp: int, locale: String = "id") -> 
 static func get_room_upgrade_title(_tier: Dictionary = {}, locale: String = "id") -> String:
 	return "Upgrade Room" if locale == "en" else "Upgrade Kamar"
 
+static func trust_to_star_count(trust: int) -> int:
+	return clampi(int(round(float(trust) / 20.0)), 0, 5)
+
 static func trust_to_stars(trust: int) -> String:
-	var filled := clampi(int(round(float(trust) / 20.0)), 0, 5)
+	var filled := trust_to_star_count(trust)
 	return "★".repeat(filled) + "☆".repeat(5 - filled)
 
 static func format_shift_clock(day: int, elapsed_s: float, locale: String = "id") -> String:
@@ -171,6 +174,9 @@ static func create_player_save() -> Dictionary:
 		"daily_missions": {},
 		"unlocked_badges": [],
 		"shift_boost_count": 0,
+		"perfect_shifts_count": 0,
+		"five_star_streak": 0,
+		"unlocked_challenges": [],
 		"calls_answered_count": 0,
 		"energy": 100,
 		"worked_since_sleep": false,
@@ -314,16 +320,47 @@ static func equip_outfit(save: Dictionary, outfit_id: String, color_hex: String)
 	nxt["outfit_color_hex"] = color_hex
 	return {"ok": true, "reason": "", "save": nxt}
 
-static func select_job_tier(save: Dictionary, tier_id: String) -> Dictionary:
+static func select_job_tier(save: Dictionary, tier_id: String, enforce_challenges: bool = false) -> Dictionary:
 	var xp := int(save.get("xp", 0))
-	if not CareerTiers.can_access_tier(tier_id, xp):
-		return {"ok": false, "reason": "tier_locked", "save": save}
+	if enforce_challenges:
+		if not CareerTiers.can_promote_to_tier(tier_id, save):
+			return {"ok": false, "reason": "challenge_or_tier_locked", "save": save}
+	else:
+		if not CareerTiers.can_access_tier(tier_id, xp):
+			return {"ok": false, "reason": "tier_locked", "save": save}
 	var profiles := MajikanProfiles.get_profiles_for_tier(tier_id)
 	var prof_id := String(profiles[0]["id"]) if not profiles.is_empty() else "ibu_kos_melati"
 	var nxt := save.duplicate(true)
 	nxt["active_tier_id"] = tier_id
 	nxt["active_profile_id"] = prof_id
 	return {"ok": true, "reason": "", "save": nxt}
+
+static func evaluate_shift_quality_challenges(save_dict: Dictionary, shift_result: Dictionary) -> Dictionary:
+	var updated := save_dict.duplicate(true)
+	var aborted := bool(shift_result.get("aborted", false))
+	var fired := bool(shift_result.get("fired", false))
+	var penalties := int(shift_result.get("penalties_rp", 0))
+	var mood := int(shift_result.get("final_mood", 65))
+
+	if not aborted and not fired:
+		if penalties == 0:
+			updated["perfect_shifts_count"] = int(updated.get("perfect_shifts_count", 0)) + 1
+		var stars := trust_to_star_count(mood)
+		if stars >= 5:
+			updated["five_star_streak"] = int(updated.get("five_star_streak", 0)) + 1
+		else:
+			updated["five_star_streak"] = 0
+	elif fired:
+		updated["five_star_streak"] = 0
+
+	var unlocked_chs: Array = updated.get("unlocked_challenges", []).duplicate()
+	for t in CareerTiers.TIERS:
+		var ch_id := String(t.get("challenge_id", "none"))
+		if ch_id != "none" and not (ch_id in unlocked_chs):
+			if CareerTiers.is_challenge_met(t["id"], updated):
+				unlocked_chs.append(ch_id)
+	updated["unlocked_challenges"] = unlocked_chs
+	return updated
 
 static func settle_shift(save: Dictionary, shift: Dictionary, call_state: Dictionary) -> Dictionary:
 	if bool(shift.get("settled", false)):

@@ -2105,5 +2105,55 @@ func _initialize() -> void:
 
 	_assert_true("not ui_cover and not modal_cover" in mg_src.split("if _active_chore_id != \"\":")[2].split("_chore_progress += delta")[0], "main_game pauses chore progress during active modals or calls")
 
+	# 57. Round 15: Quality-Challenge Career Promotions (Gap G7)
+	var ct_methods := []
+	for md in (CareerTiers as Script).get_script_method_list():
+		ct_methods.append(String(md["name"]))
+	_assert_true("get_tier_challenge" in ct_methods, "CareerTiers defines get_tier_challenge()")
+	_assert_true("is_challenge_met" in ct_methods, "CareerTiers defines is_challenge_met()")
+	_assert_true("can_promote_to_tier" in ct_methods, "CareerTiers defines can_promote_to_tier()")
+
+	var ct_r15: Object = (CareerTiers as Script).new()
+	if "get_tier_challenge" in ct_methods:
+		var ch_kos: Dictionary = ct_r15.call("get_tier_challenge", "kamar_kos")
+		_assert_eq(String(ch_kos.get("challenge_id", "")), "none", "kamar_kos has no challenge requirement")
+		var ch_kg: Dictionary = ct_r15.call("get_tier_challenge", "kampung")
+		_assert_eq(String(ch_kg.get("challenge_id", "")), "shift_sempurna", "kampung requires shift_sempurna")
+	if "is_challenge_met" in ct_methods and "can_promote_to_tier" in ct_methods:
+		var save_base := {"xp": 100, "perfect_shifts_count": 0, "five_star_streak": 0, "balance_rp": 50000}
+		_assert_true(not bool(ct_r15.call("is_challenge_met", "kampung", save_base)), "kampung challenge not met with 0 perfect shifts")
+		_assert_true(not bool(ct_r15.call("can_promote_to_tier", "kampung", save_base)), "can_promote_to_tier blocked when challenge not met")
+		_assert_true(CareerTiers.can_access_tier("kampung", 100), "can_access_tier remains true for backward compatibility")
+		save_base["perfect_shifts_count"] = 1
+		_assert_true(bool(ct_r15.call("is_challenge_met", "kampung", save_base)), "kampung challenge met with 1 perfect shift")
+		_assert_true(bool(ct_r15.call("can_promote_to_tier", "kampung", save_base)), "can_promote_to_tier granted with 1 perfect shift and 100 XP")
+	if ct_r15 is Node:
+		(ct_r15 as Node).free()
+
+	# SaveStore schema retention test
+	var mock_raw := {
+		"xp": 250,
+		"perfect_shifts_count": 3,
+		"five_star_streak": 2,
+		"unlocked_challenges": ["shift_sempurna"],
+	}
+	var clean_sv: Dictionary = SaveStore.sanitize(mock_raw)
+	_assert_eq(int(clean_sv.get("perfect_shifts_count", -1)), 3, "SaveStore retains perfect_shifts_count")
+	_assert_eq(int(clean_sv.get("five_star_streak", -1)), 2, "SaveStore retains five_star_streak")
+	_assert_true("shift_sempurna" in clean_sv.get("unlocked_challenges", []), "SaveStore retains unlocked_challenges")
+
+	# Progression.evaluate_shift_quality_challenges state transitions
+	var ev_sv1 := Progression.evaluate_shift_quality_challenges({"xp": 200, "perfect_shifts_count": 0, "five_star_streak": 0}, {"aborted": false, "fired": false, "penalties_rp": 0, "final_mood": 95})
+	_assert_eq(int(ev_sv1.get("perfect_shifts_count", 0)), 1, "0-penalty shift increments perfect_shifts_count")
+	_assert_eq(int(ev_sv1.get("five_star_streak", 0)), 1, "5-star shift (mood 95) increments five_star_streak")
+	_assert_true("shift_sempurna" in ev_sv1.get("unlocked_challenges", []), "shift_sempurna unlocked in save")
+
+	var ev_sv2 := Progression.evaluate_shift_quality_challenges(ev_sv1, {"aborted": false, "fired": false, "penalties_rp": 0, "final_mood": 90})
+	_assert_eq(int(ev_sv2.get("five_star_streak", 0)), 2, "consecutive 5-star shift increments streak to 2")
+	_assert_true(CareerTiers.can_promote_to_tier("perumahan_36", ev_sv2), "perumahan_36 unlocked after 2 consecutive 5-star shifts")
+
+	var ev_sv3 := Progression.evaluate_shift_quality_challenges(ev_sv2, {"aborted": false, "fired": true, "penalties_rp": 5000, "final_mood": 20})
+	_assert_eq(int(ev_sv3.get("five_star_streak", 0)), 0, "fired shift resets five_star_streak to 0")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

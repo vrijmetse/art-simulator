@@ -15,6 +15,9 @@ const TIERS := [
 		"live_in_room_provided": false,
 		"pay_multiplier": 0.85,
 		"street_scene": "res://assets/models/kos_room.glb",
+		"challenge_id": "none",
+		"challenge_label_id": "Dasar Pemula (Tanpa Syarat)",
+		"challenge_label_en": "Starter Tier (No Requirement)",
 	},
 	{
 		"id": "kampung",
@@ -29,6 +32,9 @@ const TIERS := [
 		"live_in_room_provided": false,
 		"pay_multiplier": 1.0,
 		"street_scene": "res://assets/models/kampung_gang.glb",
+		"challenge_id": "shift_sempurna",
+		"challenge_label_id": "1 Shift Sempurna (0 komplain / kelalaian)",
+		"challenge_label_en": "1 Perfect Shift (0 complaints/penalties)",
 	},
 	{
 		"id": "perumahan_36",
@@ -43,6 +49,9 @@ const TIERS := [
 		"live_in_room_provided": false,
 		"pay_multiplier": 1.45,
 		"street_scene": "res://assets/models/kampung_street.glb",
+		"challenge_id": "streak_bintang_5",
+		"challenge_label_id": "2 Shift Berturut-turut Rating 5 Bintang",
+		"challenge_label_en": "2 Consecutive 5-Star Shifts",
 	},
 	{
 		"id": "perumahan_45",
@@ -57,6 +66,9 @@ const TIERS := [
 		"live_in_room_provided": true,
 		"pay_multiplier": 2.0,
 		"street_scene": "res://assets/models/kampung_street.glb",
+		"challenge_id": "ahli_taktil",
+		"challenge_label_id": "8x Ketukan Pas Banget pada Mini-Loop",
+		"challenge_label_en": "8 Sweet Spot Hits on Mini-Loops",
 	},
 	{
 		"id": "cluster_elite",
@@ -71,6 +83,9 @@ const TIERS := [
 		"live_in_room_provided": true,
 		"pay_multiplier": 3.0,
 		"street_scene": "res://assets/models/cluster_elite_street.glb",
+		"challenge_id": "reputasi_emas",
+		"challenge_label_id": "5 Shift Sempurna & Tabungan Rp 3.000.000",
+		"challenge_label_en": "5 Perfect Shifts & Rp 3,000,000 Savings",
 	},
 ]
 
@@ -88,6 +103,41 @@ static func can_access_tier(tier_id: String, xp: int) -> bool:
 	if t.is_empty():
 		return false
 	return xp >= int(t["min_xp"])
+
+static func get_tier_challenge(tier_id: String) -> Dictionary:
+	var t := get_tier(tier_id)
+	if t.is_empty():
+		return {}
+	return {
+		"tier_id": tier_id,
+		"challenge_id": String(t.get("challenge_id", "none")),
+		"label_id": String(t.get("challenge_label_id", "")),
+		"label_en": String(t.get("challenge_label_en", "")),
+	}
+
+static func is_challenge_met(tier_id: String, save_dict: Dictionary) -> bool:
+	var ch := get_tier_challenge(tier_id)
+	var cid := String(ch.get("challenge_id", "none"))
+	match cid:
+		"none":
+			return true
+		"shift_sempurna":
+			return int(save_dict.get("perfect_shifts_count", 0)) >= 1
+		"streak_bintang_5":
+			return int(save_dict.get("five_star_streak", 0)) >= 2
+		"ahli_taktil":
+			return int(save_dict.get("shift_boost_count", 0)) >= 8
+		"reputasi_emas":
+			return int(save_dict.get("perfect_shifts_count", 0)) >= 5 and int(save_dict.get("balance_rp", 0)) >= 3000000
+		_:
+			return true
+
+static func can_promote_to_tier(tier_id: String, save_dict: Dictionary) -> bool:
+	var t := get_tier(tier_id)
+	if t.is_empty():
+		return false
+	var xp_ok := int(save_dict.get("xp", 0)) >= int(t.get("min_xp", 0))
+	return xp_ok and is_challenge_met(tier_id, save_dict)
 
 static func get_active_tier(xp: int) -> Dictionary:
 	var current: Dictionary = TIERS[0]

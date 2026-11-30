@@ -1460,6 +1460,17 @@ func _finish_shift() -> void:
 		_enter_street_mode("shift")
 		_show_toast(_t("Belum ada tugas selesai — shift dibatalkan (tanpa bayaran).", "No chores completed — shift cancelled (no pay)."))
 		return
+	var shift_summary := {
+		"aborted": bool(res.get("aborted", false)),
+		"fired": bool(res.get("fired", false)),
+		"final_mood": int(_call_state.get("mood", 60)),
+		"penalties_rp": int(_call_state.get("penalties_rp", 0)),
+	}
+	var prev_chs: Array = (_save.get("unlocked_challenges", []) as Array).duplicate()
+	_save = Progression.evaluate_shift_quality_challenges(_save, shift_summary)
+	for n_ch in (_save.get("unlocked_challenges", []) as Array):
+		if not (n_ch in prev_chs):
+			_show_toast(_t("Tantangan Karir Terbuka: %s!" % n_ch, "Career Challenge Met: %s!" % n_ch), "player", "happy")
 	var ev_bonus_rp := 0
 	if not bool(res.get("fired", false)):
 		_save = Retention.record_mission_progress(_save, "shifts", 1, _today_date_str())
@@ -2497,11 +2508,19 @@ func _open_career_modal() -> void:
 	var grid := _build_cozy_grid()
 	for t in CareerTiers.get_all_tiers():
 		var tid := String(t["id"])
-		var unlocked := CareerTiers.can_access_tier(tid, xp_cur_career)
+		var ch_info := CareerTiers.get_tier_challenge(tid)
+		var ch_id := String(ch_info.get("challenge_id", "none"))
+		var ch_met := CareerTiers.is_challenge_met(tid, _save)
+		var ch_lbl := String(ch_info.get("label_en" if _loc() == "en" else "label_id", ""))
+		var ch_tag := ""
+		if ch_id != "none":
+			ch_tag = (" · [✓ %s]" if ch_met else " · [★ %s]") % ch_lbl
+		var xp_ok := xp_cur_career >= int(t["min_xp"])
+		var unlocked := CareerTiers.can_promote_to_tier(tid, _save)
 		var is_act := tid == cur_id
 		var room_tag := _t(" + Kamar ART", " + Live-In Room") if bool(t["live_in_room_provided"]) else ""
 		var h_name := String(t.get("house_type_en", t["house_type"]) if _loc() == "en" else t["house_type"])
-		var badge_txt := "%d XP · %.1fx%s" % [int(t["min_xp"]), float(t["pay_multiplier"]), room_tag]
+		var badge_txt := "%d XP · %.1fx%s%s" % [int(t["min_xp"]), float(t["pay_multiplier"]), room_tag, ch_tag]
 		var btn := Button.new()
 		btn.set_meta("skip_auto_style", true)
 		btn.set_meta("skip_autowrap", true)
@@ -2513,11 +2532,14 @@ func _open_career_modal() -> void:
 		elif unlocked:
 			btn.text = _t("Pilih", "Select")
 			_style_btn(btn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
+		elif xp_ok and not ch_met:
+			btn.text = _t("Tantangan", "Challenge")
+			_style_btn(btn, Color(0.96, 0.93, 0.85), Color(0.85, 0.75, 0.55), Color(0.55, 0.42, 0.18))
 		else:
 			btn.text = _t("Terkunci", "Locked")
 			_style_btn(btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
 		btn.pressed.connect(func():
-			var res := Progression.select_job_tier(_save, tid)
+			var res := Progression.select_job_tier(_save, tid, true)
 			if res["ok"]:
 				_save = res["save"]
 				SaveStore.save_to_slot(_save, _active_slot)

@@ -221,6 +221,16 @@ static func sanitize(raw: Variant) -> Dictionary:
 				valid_badges.append(s_bid)
 	clean["unlocked_badges"] = valid_badges
 	clean["shift_boost_count"] = _safe_int(d.get("shift_boost_count", 0), 0, 0)
+	clean["perfect_shifts_count"] = _safe_int(d.get("perfect_shifts_count", 0), 0, 0)
+	clean["five_star_streak"] = _safe_int(d.get("five_star_streak", 0), 0, 0)
+	var clean_chs: Array = []
+	var raw_chs: Variant = d.get("unlocked_challenges", [])
+	if typeof(raw_chs) == TYPE_ARRAY:
+		for ch in raw_chs:
+			var sch := String(ch)
+			if not (sch in clean_chs):
+				clean_chs.append(sch)
+	clean["unlocked_challenges"] = clean_chs
 	clean["calls_answered_count"] = _safe_int(d.get("calls_answered_count", 0), 0, 0)
 
 	var max_e := Progression.get_max_energy(clean)
