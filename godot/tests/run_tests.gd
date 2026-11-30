@@ -2155,5 +2155,30 @@ func _initialize() -> void:
 	var ev_sv3 := Progression.evaluate_shift_quality_challenges(ev_sv2, {"aborted": false, "fired": true, "penalties_rp": 5000, "final_mood": 20})
 	_assert_eq(int(ev_sv3.get("five_star_streak", 0)), 0, "fired shift resets five_star_streak to 0")
 
+	# 58. Round 16: Event Counterplay Upgrades & Dilemmas (Gap G3)
+	_assert_true(Progression.KOS_UPGRADES.has("gembok_ganda"), "Progression defines gembok_ganda")
+	_assert_true(Progression.KOS_UPGRADES.has("tandon_air"), "Progression defines tandon_air")
+	_assert_true(Progression.KOS_UPGRADES.has("genset_mini"), "Progression defines genset_mini")
+
+	var HD := load("res://src/core/household_dilemmas.gd")
+	var hd_dilemmas: Dictionary = HD.get("DILEMMAS") if HD != null else {}
+	_assert_true(hd_dilemmas.has("dilemma_kos_intruder"), "HouseholdDilemmas defines dilemma_kos_intruder")
+	_assert_true(hd_dilemmas.has("dilemma_air_mati"), "HouseholdDilemmas defines dilemma_air_mati")
+	_assert_true(hd_dilemmas.has("dilemma_mati_listrik"), "HouseholdDilemmas defines dilemma_mati_listrik")
+
+	var sv_cp_locked := {"unlocked_kos_upgrades": [], "resolved_dilemmas": ["dilemma_kampung_gosong"]}
+	var picked_kg: Dictionary = HD.call("pick_for_tier", "kampung", sv_cp_locked) if HD != null else {}
+	_assert_eq(String(picked_kg.get("id", "")), "dilemma_air_mati", "pick_for_tier prioritizes unresolved dilemma_air_mati")
+
+	# Test choice 2 (counterplay) guard without upgrade
+	var res_locked: Dictionary = HD.call("resolve_choice", sv_cp_locked, {"trust": 50, "mood": 60}, {}, "dilemma_air_mati", 2) if HD != null else {}
+	_assert_true(not bool(res_locked.get("ok", true)), "resolve_choice rejects counterplay choice without required upgrade")
+
+	# Test choice 2 with upgrade
+	var sv_cp_unlocked := {"unlocked_kos_upgrades": ["tandon_air"], "resolved_dilemmas": [], "balance_rp": 10000, "xp": 0}
+	var res_unlocked: Dictionary = HD.call("resolve_choice", sv_cp_unlocked, {"trust": 50, "mood": 60}, {}, "dilemma_air_mati", 2) if HD != null else {}
+	_assert_true(bool(res_unlocked.get("ok", false)), "resolve_choice allows counterplay choice with required upgrade")
+	_assert_true(int(res_unlocked.get("delta_rp", 0)) >= 25000, "counterplay choice awards >= 25000 Rp bonus on first time")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

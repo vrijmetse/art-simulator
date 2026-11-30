@@ -56,6 +56,36 @@ const KOS_UPGRADES := {
 		"label_id": "AC Kamar (+25 Energi)",
 		"label_en": "Room AC (+25 Energy)",
 	},
+	"gembok_ganda": {
+		"id": "gembok_ganda",
+		"cost_rp": 85000,
+		"energy_bonus": 0,
+		"mood_bonus": 5,
+		"tip_bonus_pct": 0.0,
+		"counter_event_id": "dilemma_kos_intruder",
+		"label_id": "Gembok & Kunci Ganda Kokoh",
+		"label_en": "Heavy Padlock & Double Lock",
+	},
+	"tandon_air": {
+		"id": "tandon_air",
+		"cost_rp": 185000,
+		"energy_bonus": 10,
+		"mood_bonus": 5,
+		"tip_bonus_pct": 0.0,
+		"counter_event_id": "dilemma_air_mati",
+		"label_id": "Tandon Air Cadangan (Toren)",
+		"label_en": "Backup Water Storage Tank",
+	},
+	"genset_mini": {
+		"id": "genset_mini",
+		"cost_rp": 295000,
+		"energy_bonus": 15,
+		"mood_bonus": 8,
+		"tip_bonus_pct": 0.05,
+		"counter_event_id": "dilemma_mati_listrik",
+		"label_id": "Genset & Aki Mini Darurat",
+		"label_en": "Mini Generator & Backup Battery",
+	},
 }
 
 static func level_from_xp(xp: int) -> int:

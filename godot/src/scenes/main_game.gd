@@ -1828,7 +1828,7 @@ func _process(delta: float) -> void:
 		var blocked_dil := ui_cover or modal_cover or bool(_call_state.get("active_call", false)) or bool(_jemuran_state.get("active", false)) or not _active_chore_id.is_empty()
 		if not _smoke_mode and _capture_path == "" and HouseholdDilemmas.should_trigger(tier_id_j, _shift_elapsed_s, _dilemma_triggered_shift, done_j, blocked_dil):
 			_dilemma_triggered_shift = true
-			_open_dilemma_modal(HouseholdDilemmas.pick_for_tier(tier_id_j))
+			_open_dilemma_modal(HouseholdDilemmas.pick_for_tier(tier_id_j, _save))
 
 	# Majikan call & distraction loop (active strictly during shifts, never on Title/Home/Modals!)
 	if _in_shift and not ui_cover and bool(_call_state.get("active_call", false)):
@@ -2879,10 +2879,24 @@ func _open_dilemma_modal(dilemma: Dictionary) -> void:
 		var ch: Dictionary = choices[ci]
 		var cbtn := Button.new()
 		cbtn.set_meta("skip_auto_style", true)
-		cbtn.text = String(ch["label_en" if _loc() == "en" else "label_id"])
-		if ci == 0:
+		var req_up := String(ch.get("required_upgrade", ""))
+		var has_up := req_up.is_empty() or (req_up in (_save.get("unlocked_kos_upgrades", []) as Array))
+		var base_txt := String(ch["label_en" if _loc() == "en" else "label_id"])
+		if not req_up.is_empty():
+			if has_up:
+				cbtn.text = "★ " + base_txt
+				_style_btn(cbtn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+			else:
+				var up_cfg: Dictionary = Progression.KOS_UPGRADES.get(req_up, {})
+				var up_name := String(up_cfg.get("label_en" if _loc() == "en" else "label_id", req_up)).split("(", false, 1)[0].strip_edges()
+				cbtn.text = _t("[Terkunci: Butuh %s] %s" % [up_name, base_txt], "[Locked: Needs %s] %s" % [up_name, base_txt])
+				cbtn.disabled = true
+				_style_btn(cbtn, Color(0.93, 0.90, 0.86), Color(0.82, 0.76, 0.70), Color(0.55, 0.45, 0.35))
+		elif ci == 0:
+			cbtn.text = base_txt
 			_style_btn(cbtn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 		else:
+			cbtn.text = base_txt
 			_style_btn(cbtn, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
 		cbtn.pressed.connect(func():
 			var res := HouseholdDilemmas.resolve_choice(_save, _call_state, _shift, did, ci)
