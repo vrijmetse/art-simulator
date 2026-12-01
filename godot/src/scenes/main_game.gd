@@ -27,6 +27,7 @@ const HouseholdDilemmas := preload("res://src/core/household_dilemmas.gd")
 const CulturalNotes := preload("res://src/core/cultural_notes.gd")
 const KosDecor := preload("res://src/core/kos_decor.gd")
 const AgencyOps := preload("res://src/core/agency_ops.gd")
+const RTChatFeed := preload("res://src/core/rt_chat_feed.gd")
 const PlayerControllerScene := preload("res://src/scenes/player_controller.gd")
 const ChoreHotspotScene := preload("res://src/scenes/chore_hotspot.gd")
 
@@ -204,6 +205,7 @@ var _phone_os_bal: Label
 var _phone_os_clock: Label
 var _phone_os_body: VBoxContainer
 var _phone_os_app := "home"
+var _phone_chat_tab := "group"
 var _phone_os_nav_back: Button
 var _phone_os_nav_home: Button
 var _phone_os_nav_close: Button
@@ -5611,58 +5613,172 @@ func _render_phone_app() -> void:
 			)
 			_phone_os_body.add_child(row_b)
 	elif _phone_os_app == "chat":
-		var chat_card := PanelContainer.new()
-		chat_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
-		var cv_chat := VBoxContainer.new()
-		cv_chat.add_theme_constant_override("separation", 4)
-		var ch_hdr := Label.new()
-		ch_hdr.text = _t("Pesan & Aktivitas HP", "Messages & Phone Activities")
-		ch_hdr.add_theme_font_size_override("font_size", 14)
-		ch_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
-		var ch_sub := Label.new()
-		ch_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		ch_sub.text = _t("Jawab panggilan majikan atau pulihkan semangat di waktu luang.", "Answer employer calls or recharge your mood during free time.")
-		ch_sub.add_theme_font_size_override("font_size", 12)
-		ch_sub.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
-		cv_chat.add_child(ch_hdr)
-		cv_chat.add_child(ch_sub)
-		chat_card.add_child(cv_chat)
-		_phone_os_body.add_child(chat_card)
-		if _in_shift and bool(_call_state.get("active_call", false)):
-			var ans := Button.new()
-			ans.text = _t("Jawab Panggilan Majikan!", "Answer Employer Call!")
-			_style_btn(ans, Color(0.76, 0.24, 0.20), Color(0.64, 0.18, 0.15), Color(1.0, 1.0, 1.0))
-			ans.pressed.connect(func():
+		var tab_row := HBoxContainer.new()
+		tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab_row.add_theme_constant_override("separation", 6)
+		var btn_tab_g := Button.new()
+		btn_tab_g.set_meta("skip_auto_style", true)
+		btn_tab_g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn_tab_g.text = _t("Grup RT 04", "RT 04 Group")
+		var btn_tab_d := Button.new()
+		btn_tab_d.set_meta("skip_auto_style", true)
+		btn_tab_d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn_tab_d.text = _t("Kontak Pribadi", "Direct Contacts")
+
+		if _phone_chat_tab == "group":
+			_style_btn(btn_tab_g, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+			_style_btn(btn_tab_d, Color(0.94, 0.91, 0.86), Color(0.82, 0.76, 0.68), Color(0.36, 0.26, 0.18))
+		else:
+			_style_btn(btn_tab_g, Color(0.94, 0.91, 0.86), Color(0.82, 0.76, 0.68), Color(0.36, 0.26, 0.18))
+			_style_btn(btn_tab_d, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+
+		btn_tab_g.pressed.connect(func():
+			_phone_chat_tab = "group"
+			_open_phone_os("chat")
+		)
+		btn_tab_d.pressed.connect(func():
+			_phone_chat_tab = "direct"
+			_open_phone_os("chat")
+		)
+		tab_row.add_child(btn_tab_g)
+		tab_row.add_child(btn_tab_d)
+		_phone_os_body.add_child(tab_row)
+
+		if _phone_chat_tab == "group":
+			var cur_d := int(_save.get("day", 1))
+			var feed: Array = RTChatFeed.get_daily_feed(cur_d, String(_save.get("active_tier_id", "kamar_kos")), _loc())
+			var grp_header := PanelContainer.new()
+			grp_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			grp_header.add_theme_stylebox_override("panel", _make_box(Color(0.910, 0.961, 0.925), Color(0.65, 0.84, 0.72), 10, 8, 6))
+			var gh_lbl := Label.new()
+			gh_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			gh_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			gh_lbl.text = _t("Grup Warga RT 04 · 6 Anggota", "RT 04 Group · 6 Members")
+			gh_lbl.add_theme_font_size_override("font_size", 12)
+			gh_lbl.add_theme_color_override("font_color", Color(0.118, 0.420, 0.231))
+			grp_header.add_child(gh_lbl)
+			_phone_os_body.add_child(grp_header)
+
+			for msg in feed:
+				var bubble := PanelContainer.new()
+				bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				bubble.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.88, 0.84, 0.78), 10, 8, 6))
+				var bv := VBoxContainer.new()
+				bv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				bv.add_theme_constant_override("separation", 2)
+
+				var h_row := HBoxContainer.new()
+				h_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				var s_lbl := Label.new()
+				s_lbl.text = "%s [%s]" % [String(msg.get("sender_name", "")), String(msg.get("badge", ""))]
+				s_lbl.add_theme_font_size_override("font_size", 11)
+				s_lbl.add_theme_color_override("font_color", Color(0.18, 0.42, 0.28))
+				var t_lbl := Label.new()
+				t_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				t_lbl.text = String(msg.get("time", ""))
+				t_lbl.add_theme_font_size_override("font_size", 10)
+				t_lbl.add_theme_color_override("font_color", Color(0.40, 0.35, 0.30))
+				h_row.add_child(s_lbl)
+				h_row.add_child(t_lbl)
+				bv.add_child(h_row)
+
+				var txt_lbl := Label.new()
+				txt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				txt_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				txt_lbl.text = String(msg.get("text", ""))
+				txt_lbl.add_theme_font_size_override("font_size", 12)
+				txt_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+				bv.add_child(txt_lbl)
+
+				bubble.add_child(bv)
+				_phone_os_body.add_child(bubble)
+
+			var reacted_day := int(_save.get("rt_chat_reacted_day", 0))
+			if reacted_day >= cur_d:
+				var ack := Label.new()
+				ack.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				ack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				ack.text = _t("✓ Kamu sudah membalas kabar warga hari ini.", "✓ You've already replied to the group today.")
+				ack.add_theme_font_size_override("font_size", 11)
+				ack.add_theme_color_override("font_color", Color(0.18, 0.42, 0.28))
+				_phone_os_body.add_child(ack)
+			else:
+				var replies: Array = RTChatFeed.get_quick_replies(cur_d, _loc())
+				var q_box := VBoxContainer.new()
+				q_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				q_box.add_theme_constant_override("separation", 4)
+				for r_txt in replies:
+					var r_str := String(r_txt)
+					var qb := Button.new()
+					qb.set_meta("skip_auto_style", true)
+					qb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					qb.text = r_str
+					_style_btn(qb, Color(0.96, 0.94, 0.88), Color(0.85, 0.78, 0.68), Color(0.18, 0.13, 0.09))
+					qb.pressed.connect(func():
+						_save["mood"] = clampi(int(_save.get("mood", 65)) + 6, 0, 100)
+						_save["rt_chat_reacted_day"] = cur_d
+						SaveStore.save_to_slot(_save, _active_slot)
+						_play_sfx(_wav_coin)
+						_show_toast(_t("Balasan terkirim ke Grup RT (+6 Semangat)!", "Reply sent to RT Group (+6 Mood)!"), "player", "happy")
+						_refresh_hud()
+						_open_phone_os("chat")
+					)
+					q_box.add_child(qb)
+				_phone_os_body.add_child(q_box)
+		else:
+			var chat_card := PanelContainer.new()
+			chat_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+			var cv_chat := VBoxContainer.new()
+			cv_chat.add_theme_constant_override("separation", 4)
+			var ch_hdr := Label.new()
+			ch_hdr.text = _t("Pesan & Aktivitas HP", "Messages & Phone Activities")
+			ch_hdr.add_theme_font_size_override("font_size", 14)
+			ch_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+			var ch_sub := Label.new()
+			ch_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ch_sub.text = _t("Jawab panggilan majikan atau pulihkan semangat di waktu luang.", "Answer employer calls or recharge your mood during free time.")
+			ch_sub.add_theme_font_size_override("font_size", 12)
+			ch_sub.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+			cv_chat.add_child(ch_hdr)
+			cv_chat.add_child(ch_sub)
+			chat_card.add_child(cv_chat)
+			_phone_os_body.add_child(chat_card)
+			if _in_shift and bool(_call_state.get("active_call", false)):
+				var ans := Button.new()
+				ans.text = _t("Jawab Panggilan Majikan!", "Answer Employer Call!")
+				_style_btn(ans, Color(0.76, 0.24, 0.20), Color(0.64, 0.18, 0.15), Color(1.0, 1.0, 1.0))
+				ans.pressed.connect(func():
+					_phone_os_wrap.visible = false
+					_on_answer_call()
+				)
+				_phone_os_body.add_child(ans)
+			var g_b := Button.new()
+			g_b.text = _t("Main Game Santai (+8 Semangat)", "Play Mini-Game (+8 Mood)")
+			_style_btn(g_b, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
+			g_b.pressed.connect(func():
 				_phone_os_wrap.visible = false
-				_on_answer_call()
+				if _in_shift:
+					_on_distract("playing_game")
+				else:
+					_save["mood"] = clampi(int(_save.get("mood", 65)) + 8, 0, 100)
+					SaveStore.save_to_slot(_save, _active_slot)
+					_refresh_hud()
 			)
-			_phone_os_body.add_child(ans)
-		var g_b := Button.new()
-		g_b.text = _t("Main Game Santai (+8 Semangat)", "Play Mini-Game (+8 Mood)")
-		_style_btn(g_b, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
-		g_b.pressed.connect(func():
-			_phone_os_wrap.visible = false
-			if _in_shift:
-				_on_distract("playing_game")
-			else:
-				_save["mood"] = clampi(int(_save.get("mood", 65)) + 8, 0, 100)
-				SaveStore.save_to_slot(_save, _active_slot)
-				_refresh_hud()
-		)
-		var bf_b := Button.new()
-		bf_b.text = _t("Telp Keluarga / Pacar (+10 Semangat)", "Call Family / Partner (+10 Mood)")
-		_style_btn(bf_b, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
-		bf_b.pressed.connect(func():
-			_phone_os_wrap.visible = false
-			if _in_shift:
-				_on_distract("calling_boyfriend")
-			else:
-				_save["mood"] = clampi(int(_save.get("mood", 65)) + 10, 0, 100)
-				SaveStore.save_to_slot(_save, _active_slot)
-				_refresh_hud()
-		)
-		_phone_os_body.add_child(g_b)
-		_phone_os_body.add_child(bf_b)
+			var bf_b := Button.new()
+			bf_b.text = _t("Telp Keluarga / Pacar (+10 Semangat)", "Call Family / Partner (+10 Mood)")
+			_style_btn(bf_b, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+			bf_b.pressed.connect(func():
+				_phone_os_wrap.visible = false
+				if _in_shift:
+					_on_distract("calling_boyfriend")
+				else:
+					_save["mood"] = clampi(int(_save.get("mood", 65)) + 10, 0, 100)
+					SaveStore.save_to_slot(_save, _active_slot)
+					_refresh_hud()
+			)
+			_phone_os_body.add_child(g_b)
+			_phone_os_body.add_child(bf_b)
 	elif _phone_os_app == "debt":
 		var debts: Array = _save.get("debt_book", [])
 		var unpaid := Progression.get_unpaid_kasbon_total(_save)

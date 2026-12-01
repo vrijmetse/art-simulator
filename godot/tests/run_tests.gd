@@ -2180,5 +2180,31 @@ func _initialize() -> void:
 	_assert_true(bool(res_unlocked.get("ok", false)), "resolve_choice allows counterplay choice with required upgrade")
 	_assert_true(int(res_unlocked.get("delta_rp", 0)) >= 25000, "counterplay choice awards >= 25000 Rp bonus on first time")
 
+	# 59. Round 17: RT Group Chat Feed (Gap G5)
+	_assert_true(ResourceLoader.exists("res://src/core/rt_chat_feed.gd"), "rt_chat_feed.gd module exists")
+	var RTC := load("res://src/core/rt_chat_feed.gd")
+	var rtc_methods := []
+	if RTC != null:
+		for md in (RTC as Script).get_script_method_list():
+			rtc_methods.append(String(md["name"]))
+	_assert_true("get_daily_feed" in rtc_methods, "RTChatFeed defines get_daily_feed()")
+	_assert_true("get_quick_replies" in rtc_methods, "RTChatFeed defines get_quick_replies()")
+
+	var rtc_inst: Object = (RTC as Script).new() if RTC != null else null
+	if rtc_inst != null and "get_daily_feed" in rtc_methods:
+		var feed_d1: Array = rtc_inst.call("get_daily_feed", 1, "kamar_kos", "id")
+		_assert_true(feed_d1.size() >= 3, "Day 1 RT chat feed contains at least 3 messages")
+		var m0: Dictionary = feed_d1[0]
+		_assert_true(m0.has("sender_name") and m0.has("text") and m0.has("time"), "Chat message contains sender_name, text, and time")
+		var replies: Array = rtc_inst.call("get_quick_replies", 1, "id")
+		_assert_true(replies.size() >= 2, "RTChatFeed provides at least 2 quick replies")
+		if rtc_inst is Node:
+			(rtc_inst as Node).free()
+
+	# SaveStore schema retention test for rt_chat_reacted_day
+	var mock_chat_raw := {"rt_chat_reacted_day": 5}
+	var clean_chat_sv: Dictionary = SaveStore.sanitize(mock_chat_raw)
+	_assert_eq(int(clean_chat_sv.get("rt_chat_reacted_day", -1)), 5, "SaveStore retains rt_chat_reacted_day")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

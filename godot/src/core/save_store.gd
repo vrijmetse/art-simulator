@@ -231,6 +231,7 @@ static func sanitize(raw: Variant) -> Dictionary:
 			if not (sch in clean_chs):
 				clean_chs.append(sch)
 	clean["unlocked_challenges"] = clean_chs
+	clean["rt_chat_reacted_day"] = _safe_int(d.get("rt_chat_reacted_day", 0), 0, 0)
 	clean["calls_answered_count"] = _safe_int(d.get("calls_answered_count", 0), 0, 0)
 
 	var max_e := Progression.get_max_energy(clean)

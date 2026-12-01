@@ -207,6 +207,7 @@ static func create_player_save() -> Dictionary:
 		"perfect_shifts_count": 0,
 		"five_star_streak": 0,
 		"unlocked_challenges": [],
+		"rt_chat_reacted_day": 0,
 		"calls_answered_count": 0,
 		"energy": 100,
 		"worked_since_sleep": false,
