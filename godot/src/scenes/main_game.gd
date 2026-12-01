@@ -29,6 +29,7 @@ const KosDecor := preload("res://src/core/kos_decor.gd")
 const AgencyOps := preload("res://src/core/agency_ops.gd")
 const RTChatFeed := preload("res://src/core/rt_chat_feed.gd")
 const NeighborQuests := preload("res://src/core/neighbor_quests.gd")
+const MajikanReviews := preload("res://src/core/majikan_reviews.gd")
 const PlayerControllerScene := preload("res://src/scenes/player_controller.gd")
 const ChoreHotspotScene := preload("res://src/scenes/chore_hotspot.gd")
 
@@ -1511,6 +1512,14 @@ func _finish_shift() -> void:
 		"title_en": "Fired on shift" if bool(res.get("fired", false)) else "Shift completed",
 		"delta_rp": int(res.get("payout_rp", 0)),
 	})
+	if not bool(res.get("aborted", false)):
+		var prof_id := String(_save.get("active_profile_id", "ibu_kos_melati"))
+		var s_rev := MajikanReviews.generate_shift_review(prof_id, int(_call_state.get("mood", 60)), final_clean_pct, int(_save.get("day", 1)), _loc())
+		var r_list: Array = (_save.get("employer_reviews", []) as Array).duplicate()
+		r_list.push_front(s_rev)
+		while r_list.size() > 10:
+			r_list.pop_back()
+		_save["employer_reviews"] = r_list
 	if int(_save.get("tutorial_step", 0)) < 4:
 		_save = WishlistStory.advance_tutorial(_save, 4)
 	SaveStore.save_to_slot(_save, _active_slot)
@@ -5569,7 +5578,7 @@ func _render_phone_app() -> void:
 
 	if _phone_os_app == "home":
 		var grid := GridContainer.new()
-		grid.columns = 5 if is_land else 2
+		grid.columns = 5 if is_land else 3
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_theme_constant_override("h_separation", 12)
 		grid.add_theme_constant_override("v_separation", 14)
@@ -5577,6 +5586,9 @@ func _render_phone_app() -> void:
 			{"id": "bank", "ic": "app_bank", "id_lbl": "Bank Desaku", "en_lbl": "Village Bank"},
 			{"id": "shop", "ic": "app_shop", "id_lbl": "Belanja", "en_lbl": "Supply Shop"},
 			{"id": "chat", "ic": "app_chat", "id_lbl": "Pesan & Telp", "en_lbl": "Messages"},
+			{"id": "calendar", "ic": "app_guide", "id_lbl": "Kalender", "en_lbl": "Calendar"},
+			{"id": "reviews", "ic": "app_story", "id_lbl": "Ulasan", "en_lbl": "Reviews"},
+			{"id": "leaderboard", "ic": "icon_career", "id_lbl": "Peringkat", "en_lbl": "Leaderboard"},
 			{"id": "debt", "ic": "app_debt", "id_lbl": "Buku Kasbon", "en_lbl": "Debt Book"},
 			{"id": "log", "ic": "icon_career", "id_lbl": "Catatan Harian", "en_lbl": "Daily Log"},
 			{"id": "dreams", "ic": "app_dreams", "id_lbl": "Impian ART", "en_lbl": "Dreams"},
@@ -6001,6 +6013,185 @@ func _render_phone_app() -> void:
 				row_l.add_child(amt_l)
 				card_l.add_child(row_l)
 				_phone_os_body.add_child(card_l)
+
+	elif _phone_os_app == "calendar":
+		var hdr := Label.new()
+		hdr.text = _t("Jadwal Kerja & Warga 7 Hari", "7-Day Work & Village Schedule")
+		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		_phone_os_body.add_child(hdr)
+
+		var cur_day := int(_save.get("day", 1))
+		var tier_id := String(_save.get("active_tier_id", "kamar_kos"))
+		var days: Array = MajikanReviews.get_shift_calendar(cur_day, tier_id, _loc())
+		for d in days:
+			var card_d := PanelContainer.new()
+			var is_today: bool = bool(d.get("is_today", false))
+			var border_col := Color(0.129, 0.431, 0.263) if is_today else Color(0.898, 0.831, 0.745)
+			var bg_col := Color(0.94, 0.98, 0.95) if is_today else Color(1.0, 1.0, 1.0)
+			card_d.add_theme_stylebox_override("panel", _make_box(bg_col, border_col, 12, 10, 8))
+
+			var row_d := HBoxContainer.new()
+			row_d.add_theme_constant_override("separation", 10)
+
+			var lbl_day := Label.new()
+			lbl_day.text = "%s (%s %d)" % [String(d.get("day_name")), _t("Hari", "Day"), int(d.get("day_num"))]
+			if is_today:
+				lbl_day.text += " " + _t("[Hari Ini]", "[Today]")
+			lbl_day.add_theme_font_size_override("font_size", 12)
+			lbl_day.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if is_today else Color(0.176, 0.129, 0.094))
+			lbl_day.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+			var lbl_note := Label.new()
+			lbl_note.text = String(d.get("note"))
+			lbl_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lbl_note.add_theme_font_size_override("font_size", 11)
+			if bool(d.get("is_payday", false)):
+				lbl_note.add_theme_color_override("font_color", Color(0.72, 0.48, 0.12))
+			else:
+				lbl_note.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+
+			row_d.add_child(lbl_day)
+			row_d.add_child(lbl_note)
+			card_d.add_child(row_d)
+			_phone_os_body.add_child(card_d)
+
+	elif _phone_os_app == "reviews":
+		var hdr := Label.new()
+		hdr.text = _t("Ulasan Majikan & Rapor Kerja", "Employer Reviews & Report Card")
+		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		_phone_os_body.add_child(hdr)
+
+		var cur_day := int(_save.get("day", 1))
+		var revs: Array = _save.get("employer_reviews", [])
+		var report: Dictionary = MajikanReviews.compute_weekly_report(revs, cur_day, _loc())
+
+		# Weekly report summary card
+		var rep_card := PanelContainer.new()
+		rep_card.add_theme_stylebox_override("panel", _make_box(Color(0.96, 0.98, 0.96), Color(0.20, 0.50, 0.30), 14, 12, 10))
+		var rep_v := VBoxContainer.new()
+		rep_v.add_theme_constant_override("separation", 6)
+
+		var rep_hdr := Label.new()
+		rep_hdr.text = "%s · %s" % [_t("Rapor Mingguan", "Weekly Report"), String(report.get("grade", "N/A"))]
+		rep_hdr.add_theme_font_size_override("font_size", 13)
+		rep_hdr.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+		rep_v.add_child(rep_hdr)
+
+		var rep_stat := Label.new()
+		var avg_s: float = float(report.get("avg_stars", 0.0))
+		var s_count: int = int(report.get("shift_count", 0))
+		rep_stat.text = _t("Rata-rata: %.1f / 5.0 Bintang (%d Shift Selesai)" % [avg_s, s_count], "Average: %.1f / 5.0 Stars (%d Shifts Done)" % [avg_s, s_count])
+		rep_stat.add_theme_font_size_override("font_size", 11)
+		rep_stat.add_theme_color_override("font_color", Color(0.24, 0.17, 0.11))
+		rep_v.add_child(rep_stat)
+
+		var rep_desc := Label.new()
+		rep_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rep_desc.text = String(report.get("summary_en" if _loc() == "en" else "summary_id", ""))
+		rep_desc.add_theme_font_size_override("font_size", 11)
+		rep_desc.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+		rep_v.add_child(rep_desc)
+
+		rep_card.add_child(rep_v)
+		_phone_os_body.add_child(rep_card)
+
+		# Reviews list
+		var sub_hdr := Label.new()
+		sub_hdr.text = _t("Riwayat Ulasan Shift Terakhir", "Recent Shift Reviews")
+		sub_hdr.add_theme_font_size_override("font_size", 12)
+		sub_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		_phone_os_body.add_child(sub_hdr)
+
+		if revs.is_empty():
+			var em_lbl := Label.new()
+			em_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			em_lbl.text = _t("Belum ada ulasan majikan. Selesaikan shift pertamamu untuk mendapatkan ulasan dan bintang kepuasan!", "No reviews yet. Complete your first shift to earn client feedback and star ratings!")
+			em_lbl.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+			_phone_os_body.add_child(em_lbl)
+		else:
+			for r in revs:
+				if typeof(r) != TYPE_DICTIONARY:
+					continue
+				var card_r := PanelContainer.new()
+				card_r.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 12, 10, 8))
+				var row_r := HBoxContainer.new()
+				row_r.add_theme_constant_override("separation", 8)
+
+				var prt_r := TextureRect.new()
+				prt_r.custom_minimum_size = Vector2(40, 40)
+				prt_r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				prt_r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				prt_r.texture = Portraits.get_portrait(String(r.get("avatar", "ibu_melati")), "neutral")
+				row_r.add_child(prt_r)
+
+				var v_r := VBoxContainer.new()
+				v_r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				v_r.add_theme_constant_override("separation", 2)
+
+				var author_l := Label.new()
+				var stars_n := int(r.get("stars", 5))
+				var star_str := "[%d/5 Bintang]" % stars_n if _loc() != "en" else "[%d/5 Stars]" % stars_n
+				author_l.text = "%s · %s (%s %d)" % [String(r.get("author", "Majikan")), star_str, _t("Hari", "Day"), int(r.get("day", 1))]
+				author_l.add_theme_font_size_override("font_size", 11)
+				author_l.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+				v_r.add_child(author_l)
+
+				var comm_l := Label.new()
+				comm_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				comm_l.text = "\"%s\"" % String(r.get("comment", ""))
+				comm_l.add_theme_font_size_override("font_size", 11)
+				comm_l.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+				v_r.add_child(comm_l)
+
+				row_r.add_child(v_r)
+				card_r.add_child(row_r)
+				_phone_os_body.add_child(card_r)
+
+	elif _phone_os_app == "leaderboard":
+		var hdr := Label.new()
+		hdr.text = _t("Papan Peringkat ART RT 04", "RT 04 Housekeeper Leaderboard")
+		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		_phone_os_body.add_child(hdr)
+
+		var board: Array = MajikanReviews.get_local_leaderboard(_save, _loc())
+		for entry in board:
+			var card_b := PanelContainer.new()
+			var is_p: bool = bool(entry.get("is_player", false))
+			var b_border := Color(0.129, 0.431, 0.263) if is_p else Color(0.898, 0.831, 0.745)
+			var b_bg := Color(0.94, 0.98, 0.95) if is_p else Color(1.0, 1.0, 1.0)
+			card_b.add_theme_stylebox_override("panel", _make_box(b_bg, b_border, 12, 10, 8))
+
+			var row_b := HBoxContainer.new()
+			row_b.add_theme_constant_override("separation", 10)
+
+			var rank_lbl := Label.new()
+			rank_lbl.text = "#%d" % int(entry.get("rank", 1))
+			rank_lbl.add_theme_font_size_override("font_size", 14)
+			rank_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if is_p else Color(0.541, 0.322, 0.118))
+			row_b.add_child(rank_lbl)
+
+			var v_b := VBoxContainer.new()
+			v_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			v_b.add_theme_constant_override("separation", 2)
+
+			var name_l := Label.new()
+			name_l.text = "%s · [%s]" % [String(entry.get("name")), String(entry.get("badge"))]
+			name_l.add_theme_font_size_override("font_size", 12)
+			name_l.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+			v_b.add_child(name_l)
+
+			var stats_l := Label.new()
+			stats_l.text = _t("%d XP · %d Shift · %d Bintang" % [int(entry.get("xp")), int(entry.get("shifts")), int(entry.get("stars"))], "%d XP · %d Shifts · %d Stars" % [int(entry.get("xp")), int(entry.get("shifts")), int(entry.get("stars"))])
+			stats_l.add_theme_font_size_override("font_size", 11)
+			stats_l.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+			v_b.add_child(stats_l)
+
+			row_b.add_child(v_b)
+			card_b.add_child(row_b)
+			_phone_os_body.add_child(card_b)
 
 func _open_onboarding() -> void:
 	if _title_wrap != null:

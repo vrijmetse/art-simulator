@@ -2260,5 +2260,72 @@ func _initialize() -> void:
 	_assert_true("quest_rt_data" in clean_nq_sv.get("completed_neighbor_quests", []), "SaveStore retains completed_neighbor_quests")
 	_assert_eq(int((clean_nq_sv.get("neighbor_quest_dates", {}) as Dictionary).get("pak_rt", -1)), 1, "SaveStore retains neighbor_quest_dates")
 
+	# 61. Round 19: Majikan Family Preferences (Gap G2) & Phone OS Apps: Kalender, Ulasan, Papan (Gap G8)
+	_assert_true(ResourceLoader.exists("res://src/core/majikan_reviews.gd"), "majikan_reviews.gd module exists")
+	var MR := load("res://src/core/majikan_reviews.gd")
+	var mr_methods := []
+	if MR != null:
+		for md in (MR as Script).get_script_method_list():
+			mr_methods.append(String(md["name"]))
+	_assert_true("generate_shift_review" in mr_methods, "MajikanReviews defines generate_shift_review()")
+	_assert_true("compute_weekly_report" in mr_methods, "MajikanReviews defines compute_weekly_report()")
+	_assert_true("get_shift_calendar" in mr_methods, "MajikanReviews defines get_shift_calendar()")
+	_assert_true("get_local_leaderboard" in mr_methods, "MajikanReviews defines get_local_leaderboard()")
+
+	var mr_inst: Object = (MR as Script).new() if MR != null else null
+	if mr_inst != null and "generate_shift_review" in mr_methods and "compute_weekly_report" in mr_methods:
+		# Shift review generation
+		var rev: Dictionary = mr_inst.call("generate_shift_review", "ibu_kos_melati", 80, 1.0, 1, "id")
+		_assert_true(int(rev.get("stars", 0)) >= 4, "High mood & 100% clean yields >= 4 stars")
+		_assert_true(String(rev.get("comment", "")).length() > 5, "Shift review comment is non-empty")
+
+		# Weekly report computation with empty state
+		var rep_empty: Dictionary = mr_inst.call("compute_weekly_report", [], 7, "id")
+		_assert_eq(int(rep_empty.get("shift_count", -1)), 0, "Empty reviews compute 0 shifts without crash")
+
+		# Weekly report computation with reviews
+		var sample_revs := [
+			{"stars": 5, "author": "Ibu Melati", "comment": "Bagus sekali", "day": 1},
+			{"stars": 4, "author": "Pak Agus", "comment": "Rapi", "day": 2},
+		]
+		var rep_full: Dictionary = mr_inst.call("compute_weekly_report", sample_revs, 7, "id")
+		_assert_eq(int(rep_full.get("shift_count", 0)), 2, "Weekly report counts 2 shifts")
+		_assert_true(float(rep_full.get("avg_stars", 0.0)) >= 4.0, "Average stars computed correctly")
+
+		# Shift calendar 7 days
+		var cal: Array = mr_inst.call("get_shift_calendar", 1, "kamar_kos", "id")
+		_assert_eq(cal.size(), 7, "Shift calendar returns 7 days")
+
+		# Local leaderboard ranking
+		var mock_save_p := {"xp": 1250, "total_shifts_completed": 8, "trust_stars": 5}
+		var lboard: Array = mr_inst.call("get_local_leaderboard", mock_save_p, "id")
+		_assert_true(lboard.size() >= 4, "Leaderboard returns at least 4 ranks")
+		var found_player := false
+		for entry in lboard:
+			if bool((entry as Dictionary).get("is_player", false)):
+				found_player = true
+				break
+		_assert_true(found_player, "Player is present in leaderboard standings")
+
+		if mr_inst is Node:
+			(mr_inst as Node).free()
+
+	# SaveStore schema retention and capping for employer_reviews and weekly_reports
+	var mock_rev_raw := {
+		"employer_reviews": [
+			{"stars": 5}, {"stars": 4}, {"stars": 5}, {"stars": 5}, {"stars": 4},
+			{"stars": 5}, {"stars": 4}, {"stars": 5}, {"stars": 5}, {"stars": 4},
+			{"stars": 3}, {"stars": 2} # 12 items, must cap to 10
+		],
+		"weekly_reports": [
+			{"week": 1}, {"week": 2}
+		]
+	}
+	var clean_rev_sv: Dictionary = SaveStore.sanitize(mock_rev_raw)
+	var cl_revs: Array = clean_rev_sv.get("employer_reviews", [])
+	_assert_eq(cl_revs.size(), 10, "SaveStore caps employer_reviews to 10")
+	var cl_reps: Array = clean_rev_sv.get("weekly_reports", [])
+	_assert_eq(cl_reps.size(), 2, "SaveStore retains weekly_reports")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

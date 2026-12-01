@@ -246,6 +246,26 @@ static func sanitize(raw: Variant) -> Dictionary:
 		for k in (raw_nqd as Dictionary).keys():
 			clean_nqd[String(k)] = _safe_int(raw_nqd[k], 0, 0)
 	clean["neighbor_quest_dates"] = clean_nqd
+	var clean_revs: Array = []
+	var raw_revs: Variant = d.get("employer_reviews", [])
+	if typeof(raw_revs) == TYPE_ARRAY:
+		for r in raw_revs:
+			if typeof(r) == TYPE_DICTIONARY:
+				clean_revs.append(r)
+				if clean_revs.size() >= 10:
+					break
+	clean["employer_reviews"] = clean_revs
+
+	var clean_reps: Array = []
+	var raw_reps: Variant = d.get("weekly_reports", [])
+	if typeof(raw_reps) == TYPE_ARRAY:
+		for rep in raw_reps:
+			if typeof(rep) == TYPE_DICTIONARY:
+				clean_reps.append(rep)
+				if clean_reps.size() >= 10:
+					break
+	clean["weekly_reports"] = clean_reps
+
 	clean["calls_answered_count"] = _safe_int(d.get("calls_answered_count", 0), 0, 0)
 
 	var max_e := Progression.get_max_energy(clean)

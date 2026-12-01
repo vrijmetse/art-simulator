@@ -210,6 +210,8 @@ static func create_player_save() -> Dictionary:
 		"rt_chat_reacted_day": 0,
 		"completed_neighbor_quests": [],
 		"neighbor_quest_dates": {},
+		"employer_reviews": [],
+		"weekly_reports": [],
 		"calls_answered_count": 0,
 		"energy": 100,
 		"worked_since_sleep": false,

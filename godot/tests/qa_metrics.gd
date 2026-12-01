@@ -654,7 +654,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 				game._modal_backdrop.visible = false
 
 		# Phone OS sweep across all viewports
-		for p_app in ["home", "bank", "shop", "chat", "debt", "log"]:
+		for p_app in ["home", "bank", "shop", "chat", "debt", "log", "calendar", "reviews", "leaderboard"]:
 			game._open_phone_os(p_app)
 			await _wait_frames(tree, 2)
 			var l_p := audit_control_layout(game._phone_os_wrap, vp_f, "%s/phone_%s" % [vp_name, p_app])
@@ -694,7 +694,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 			await _wait_frames(tree, 2)
 			lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._modal_card, m_name), loc_code))
 			game._modal_backdrop.visible = false
-		for p_app in ["home", "bank", "shop", "chat", "debt", "log"]:
+		for p_app in ["home", "bank", "shop", "chat", "debt", "log", "calendar", "reviews", "leaderboard"]:
 			game._open_phone_os(p_app)
 			await _wait_frames(tree, 1)
 			lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._phone_os_wrap, "shop" if p_app == "shop" else p_app), loc_code))
@@ -732,7 +732,9 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 			1: game._open_career_modal()
 			2: game._open_wardrobe_modal()
 			3: game._open_kos_modal("facilities" if rng.randi_range(0, 1) == 0 else "decor")
-			4: game._open_phone_os(["home", "bank", "shop", "chat", "debt", "log"][rng.randi_range(0, 5)])
+			4:
+				var p_apps := ["home", "bank", "shop", "chat", "debt", "log", "calendar", "reviews", "leaderboard"]
+				game._open_phone_os(p_apps[rng.randi_range(0, p_apps.size() - 1)])
 			5:
 				game._save["locale"] = "en" if String(game._save.get("locale", "id")) == "id" else "id"
 				game._refresh_hud()
