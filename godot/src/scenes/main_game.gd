@@ -31,6 +31,7 @@ const RTChatFeed := preload("res://src/core/rt_chat_feed.gd")
 const NeighborQuests := preload("res://src/core/neighbor_quests.gd")
 const MajikanReviews := preload("res://src/core/majikan_reviews.gd")
 const ShareCard := preload("res://src/core/share_card.gd")
+const SideForaging := preload("res://src/core/side_foraging.gd")
 const PlayerControllerScene := preload("res://src/scenes/player_controller.gd")
 const ChoreHotspotScene := preload("res://src/scenes/chore_hotspot.gd")
 
@@ -904,6 +905,7 @@ func _enter_home_mode() -> void:
 	var is_small_art := "kamar_art_small" in home_glb
 	_spawn_portal("exit_street", Vector3(0.08, 0.0, 1.15) if is_small_art else Vector3(0.45, 0.0, 1.15), Color(0.96, 0.78, 0.24), "Keluar Kamar", "Step Outside")
 	_spawn_portal("sleep_bed", Vector3(-0.95, 0.0, -0.85), Color(0.45, 0.74, 0.96), "Tidur di Kasur", "Sleep to Recharge")
+	_spawn_portal("portal_herbal", Vector3(0.75, 0.0, -0.2) if is_small_art else Vector3(1.35, 0.0, -0.2), Color(0.2, 0.85, 0.45), "Pot Herbal", "Herbal Pots")
 	if bool(_save.get("prayer_reminders", true)):
 		_spawn_portal("pray_mat", Vector3(0.65, 0.0, 0.95) if is_small_art else Vector3(1.20, 0.0, 0.95), Color(0.32, 0.84, 0.62), "Sholat / Doa", "Pray")
 	KosDecor.spawn_decor_nodes(stage_root, _save)
@@ -955,6 +957,7 @@ func _enter_street_mode(from_mode: String = "home") -> void:
 	_spawn_street_traffic(tier_id)
 	_spawn_portal("enter_home", _street_cfg.get("portal_home", Vector3(-3.9, 0.0, 0.55)), Color(0.96, 0.78, 0.24), "Masuk Kamar", "Enter Room")
 	_spawn_portal("enter_work", _street_cfg.get("portal_work", Vector3(2.9, 0.0, 0.55)), Color(0.28, 0.86, 0.50), "Rumah Majikan", "Work Shift")
+	_spawn_portal("portal_rongsok", Vector3(-3.8, 0.0, 0.95), Color(0.85, 0.65, 0.20), "Pilah Rongsok", "Sort Recyclables")
 	if int(_save.get("tutorial_step", 0)) < 1:
 		_save = WishlistStory.advance_tutorial(_save, 1)
 		SaveStore.save_to_slot(_save, _active_slot)
@@ -1423,6 +1426,12 @@ func _trigger_world_action() -> void:
 			return
 		elif pid == "enter_work":
 			_start_shift()
+			return
+		elif pid == "portal_rongsok":
+			_trigger_rongsok_action()
+			return
+		elif pid == "portal_herbal":
+			_trigger_herbal_action()
 			return
 	if _world_mode == "street":
 		var snpc := _nearest_street_npc()
@@ -2846,6 +2855,59 @@ func _trigger_prayer_action() -> void:
 		_show_toast(_t("Majikan izin sholat sebentar! (+12 Mood, +5 XP)", "Employer gave prayer break! (+12 Mood, +5 XP)"), "player", "happy")
 	else:
 		_show_toast(_t("Hati tenang selesai sholat! (+12 Mood, +5 XP)", "Peaceful after prayer! (+12 Mood, +5 XP)"), "player", "happy")
+
+func _trigger_rongsok_action() -> void:
+	var chk := SideForaging.can_gather(_save, "rongsok")
+	if not bool(chk.get("ok", false)):
+		var reason := String(chk.get("reason", ""))
+		if reason == "kurang_energi":
+			_show_toast(_t("Energi kurang untuk pilah rongsok (butuh 4)", "Not enough energy to sort recyclables (needs 4)"), "player", "tired")
+		elif reason == "sudah_ambil":
+			_show_toast(_t("Sudah setor rongsok hari ini, cari lagi besok ya!", "Already sorted recyclables today, look again tomorrow!"), "player", "neutral")
+		return
+	var res := SideForaging.perform_gather(_save, "rongsok", _loc())
+	if bool(res.get("ok", false)):
+		_save = res["save"]
+		var rew_rp := int(res.get("delta_rp", 0))
+		_save = Settings.append_daily_log(_save, {
+			"day": int(_save.get("day", 1)),
+			"kind": "forage",
+			"title_id": "Setor Rongsok Madura",
+			"title_en": "Recyclables Drop-off",
+			"delta_rp": rew_rp,
+		})
+		SaveStore.save_to_slot(_save, _active_slot)
+		_play_sfx(_wav_coin)
+		_spawn_float_popup(player.position + Vector3(0.0, 1.85, 0.0), "+%s  +8 XP" % I18n.format_balance(rew_rp, _loc()))
+		_show_toast(_t("Setor rongsok ke loak Madura: +%s (+8 XP, -4 Energi)" % I18n.format_balance(rew_rp, _loc()), "Sold recyclables to junk dealer: +%s (+8 XP, -4 Energy)" % I18n.format_balance(rew_rp, _loc())), "player", "happy")
+		_refresh_atmosphere()
+		_refresh_hud()
+
+func _trigger_herbal_action() -> void:
+	var chk := SideForaging.can_gather(_save, "herbal")
+	if not bool(chk.get("ok", false)):
+		var reason := String(chk.get("reason", ""))
+		if reason == "kurang_energi":
+			_show_toast(_t("Energi kurang untuk seduh herbal (butuh 3)", "Not enough energy to brew herbs (needs 3)"), "player", "tired")
+		elif reason == "sudah_ambil":
+			_show_toast(_t("Sudah petik herbal hari ini, tunggu daun segar besok ya!", "Already picked herbs today, wait for fresh leaves tomorrow!"), "player", "neutral")
+		return
+	var res := SideForaging.perform_gather(_save, "herbal", _loc())
+	if bool(res.get("ok", false)):
+		_save = res["save"]
+		_save = Settings.append_daily_log(_save, {
+			"day": int(_save.get("day", 1)),
+			"kind": "forage",
+			"title_id": "Seduhan Herbal Pandan",
+			"title_en": "Pandan Herbal Brew",
+			"delta_rp": 0,
+		})
+		SaveStore.save_to_slot(_save, _active_slot)
+		_play_sfx(_wav_fanfare)
+		_spawn_float_popup(player.position + Vector3(0.0, 1.85, 0.0), "+14 Mood  +10 Energi")
+		_show_toast(_t("Seduh teh pandan & jeruk purut hangat: +14 Semangat, +10 Energi (+6 XP)", "Brewed hot pandan & kaffir tea: +14 Mood, +10 Energy (+6 XP)"), "player", "happy")
+		_refresh_atmosphere()
+		_refresh_hud()
 
 func _open_low_energy_modal(cur_e: int) -> void:
 	_clear_modal()
@@ -6012,6 +6074,74 @@ func _render_phone_app() -> void:
 			)
 			_phone_os_body.add_child(g_b)
 			_phone_os_body.add_child(bf_b)
+
+			var aff_card := PanelContainer.new()
+			aff_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			aff_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+			var av := VBoxContainer.new()
+			av.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			av.add_theme_constant_override("separation", 6)
+
+			var a_hdr := Label.new()
+			a_hdr.text = _t("Buku Relasi & Keakraban Warga RT 04", "RT 04 Citizen Affinity Book")
+			a_hdr.add_theme_font_size_override("font_size", 14)
+			a_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+			var a_sub := Label.new()
+			a_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			a_sub.text = _t("Makin akrab dengan tetangga, makin besar bonus tip harian dan perhatian warga.", "Higher affinity with neighbors unlocks bigger tip bonuses and warmer support.")
+			a_sub.add_theme_font_size_override("font_size", 11)
+			a_sub.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+			av.add_child(a_hdr)
+			av.add_child(a_sub)
+
+			var n_list := [
+				{"id": "pak_rt", "name": "Pak RT Hendra"},
+				{"id": "ibu_melati", "name": "Ibu Melati (Ibu Kos)"},
+				{"id": "bang_ojek", "name": "Bang Ojek Joko"},
+				{"id": "pak_budi", "name": "Pak Budi (Pegawai)"},
+			]
+			for n_item in n_list:
+				var nid: String = n_item["id"]
+				var aff_val := Neighborhood.get_affinity(_save, nid)
+				var tier_info := Neighborhood.get_affinity_tier(aff_val, _loc())
+				var bonus_pct := int(round((float(tier_info.get("tip_mult", 1.0)) - 1.0) * 100.0))
+
+				var row_box := PanelContainer.new()
+				row_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				row_box.add_theme_stylebox_override("panel", _make_box(Color(0.976, 0.965, 0.941), Color(0.88, 0.83, 0.75), 8, 8, 6))
+				var rv := VBoxContainer.new()
+				rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				rv.add_theme_constant_override("separation", 2)
+
+				var rh := HBoxContainer.new()
+				rh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				var r_name := Label.new()
+				r_name.text = String(n_item["name"])
+				r_name.add_theme_font_size_override("font_size", 12)
+				r_name.add_theme_color_override("font_color", Color(0.20, 0.16, 0.12))
+				var r_tier := Label.new()
+				r_tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				r_tier.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				var bonus_str := " (+%d%% Tip)" % bonus_pct if bonus_pct > 0 else ""
+				r_tier.text = "[%s%s]" % [String(tier_info.get("label", "")), bonus_str]
+				r_tier.add_theme_font_size_override("font_size", 11)
+				r_tier.add_theme_color_override("font_color", Color(0.18, 0.46, 0.28) if bonus_pct > 0 else Color(0.50, 0.45, 0.40))
+				rh.add_child(r_name)
+				rh.add_child(r_tier)
+				rv.add_child(rh)
+
+				var pbar := ProgressBar.new()
+				pbar.custom_minimum_size = Vector2(0, 6)
+				pbar.max_value = 100
+				pbar.value = aff_val
+				pbar.show_percentage = false
+				_style_bar(pbar, Color(0.22, 0.62, 0.38), Color(0.90, 0.86, 0.80))
+				rv.add_child(pbar)
+				row_box.add_child(rv)
+				av.add_child(row_box)
+
+			aff_card.add_child(av)
+			_phone_os_body.add_child(aff_card)
 	elif _phone_os_app == "debt":
 		var debts: Array = _save.get("debt_book", [])
 		var unpaid := Progression.get_unpaid_kasbon_total(_save)

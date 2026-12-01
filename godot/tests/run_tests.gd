@@ -2411,5 +2411,73 @@ func _initialize() -> void:
 	var wav_cat: AudioStreamWAV = as_s.call("make_cat_meow") if (as_s != null and "make_cat_meow" in as_methods) else null
 	_assert_true(wav_cat != null and wav_cat.data.size() > 2000, "make_cat_meow produces valid cat meow")
 
+	# 64. Round 22: Citizen Affinity Meter (Dimensi 2) & Off-Shift Foraging Side-Hustle (Dimensi 4)
+	var sf_s := load("res://src/core/side_foraging.gd") as Script
+	_assert_true(sf_s != null, "SideForaging script loads successfully")
+
+	# Affinity tests
+	var test_sv := Progression.create_player_save()
+	_assert_true(test_sv.has("citizen_affinity"), "Progression.create_player_save initializes citizen_affinity")
+	_assert_true(test_sv.has("daily_gathered_spots"), "Progression.create_player_save initializes daily_gathered_spots")
+
+	_assert_eq(nb_s.call("get_affinity", test_sv, "pak_rt") if nb_s != null else -1, 0, "Default affinity is 0")
+	var t_baru: Dictionary = nb_s.call("get_affinity_tier", 10, "id") if nb_s != null else {}
+	_assert_eq(String(t_baru.get("tier_id", "")), "warga_baru", "0-24 affinity is warga_baru")
+	_assert_eq(float(t_baru.get("tip_mult", 0.0)), 1.0, "warga_baru tip_mult is 1.0")
+
+	var t_akrab: Dictionary = nb_s.call("get_affinity_tier", 65, "id") if nb_s != null else {}
+	_assert_eq(String(t_akrab.get("tier_id", "")), "akrab", "50-74 affinity is akrab")
+	_assert_eq(float(t_akrab.get("tip_mult", 0.0)), 1.15, "akrab tip_mult is 1.15")
+
+	var t_keluarga: Dictionary = nb_s.call("get_affinity_tier", 90, "en") if nb_s != null else {}
+	_assert_eq(String(t_keluarga.get("tier_id", "")), "keluarga", "75-100 affinity is keluarga")
+	_assert_eq(float(t_keluarga.get("tip_mult", 0.0)), 1.25, "keluarga tip_mult is 1.25")
+	_assert_true("family" in String(t_keluarga.get("label", "")).to_lower(), "keluarga label localized in EN")
+
+	var sv_aff: Dictionary = nb_s.call("add_affinity", test_sv, "pak_rt", 15) if nb_s != null else test_sv
+	_assert_eq(nb_s.call("get_affinity", sv_aff, "pak_rt") if nb_s != null else -1, 15, "add_affinity increases score")
+	var sv_cap: Dictionary = nb_s.call("add_affinity", sv_aff, "pak_rt", 200) if nb_s != null else sv_aff
+	_assert_eq(nb_s.call("get_affinity", sv_cap, "pak_rt") if nb_s != null else -1, 100, "add_affinity clamps to 100")
+
+	# Foraging spot tests
+	var sv_forage := Progression.create_player_save()
+	sv_forage["energy"] = 10
+	sv_forage["day"] = 3
+	var can_rongsok: Dictionary = sf_s.call("can_gather", sv_forage, "rongsok") if sf_s != null else {}
+	_assert_true(bool(can_rongsok.get("ok", false)), "Can gather rongsok with sufficient energy")
+
+	var sv_no_nrg := sv_forage.duplicate(true)
+	sv_no_nrg["energy"] = 1
+	var can_no_nrg: Dictionary = sf_s.call("can_gather", sv_no_nrg, "rongsok") if sf_s != null else {}
+	_assert_true(not bool(can_no_nrg.get("ok", true)), "Cannot gather rongsok with low energy")
+
+	var g_res: Dictionary = sf_s.call("perform_gather", sv_forage, "rongsok", "id") if sf_s != null else {}
+	_assert_true(bool(g_res.get("ok", false)), "perform_gather rongsok succeeds")
+	var sv_after: Dictionary = g_res.get("save", {})
+	_assert_true(int(sv_after.get("balance_rp", 0)) > int(sv_forage.get("balance_rp", 0)), "rongsok rewards balance_rp")
+	_assert_true(int(sv_after.get("energy", 0)) < int(sv_forage.get("energy", 0)), "rongsok expends energy")
+
+	# Cooldown test on same day
+	var can_again: Dictionary = sf_s.call("can_gather", sv_after, "rongsok") if sf_s != null else {}
+	_assert_true(not bool(can_again.get("ok", true)), "Cannot gather same spot twice in one day")
+
+	# Herbal spot test
+	var h_res: Dictionary = sf_s.call("perform_gather", sv_forage, "herbal", "id") if sf_s != null else {}
+	_assert_true(bool(h_res.get("ok", false)), "perform_gather herbal succeeds")
+	var sv_herbal: Dictionary = h_res.get("save", {})
+	_assert_true(int(sv_herbal.get("mood", 0)) >= int(sv_forage.get("mood", 0)), "herbal restores mood")
+
+	# SaveStore sanitization test
+	var dirty_aff_sv := {
+		"citizen_affinity": {"pak_rt": 85, "bang_ojek": 150, "invalid": "text"},
+		"daily_gathered_spots": {"rongsok": 3, "fake": "foo"}
+	}
+	var clean_aff_sv: Dictionary = SaveStore.sanitize(dirty_aff_sv)
+	_assert_eq(int(clean_aff_sv["citizen_affinity"].get("pak_rt", 0)), 85, "sanitize preserves valid affinity")
+	_assert_eq(int(clean_aff_sv["citizen_affinity"].get("bang_ojek", 0)), 100, "sanitize clamps overflow affinity to 100")
+	_assert_true(not clean_aff_sv["citizen_affinity"].has("invalid"), "sanitize strips invalid affinity value")
+	_assert_eq(int(clean_aff_sv["daily_gathered_spots"].get("rongsok", 0)), 3, "sanitize preserves valid gathered spot")
+	_assert_true(not clean_aff_sv["daily_gathered_spots"].has("fake"), "sanitize strips non-integer spot day")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

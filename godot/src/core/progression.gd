@@ -230,6 +230,8 @@ static func create_player_save() -> Dictionary:
 		"rest_only_streak": 0,
 		"guide_seen": false,
 		"daily_log": [],
+		"citizen_affinity": {},
+		"daily_gathered_spots": {},
 	}
 
 static func resolve_player_model_path(save: Dictionary) -> String:

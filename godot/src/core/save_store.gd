@@ -266,6 +266,24 @@ static func sanitize(raw: Variant) -> Dictionary:
 					break
 	clean["weekly_reports"] = clean_reps
 
+	var clean_aff := {}
+	var raw_aff: Variant = d.get("citizen_affinity", {})
+	if typeof(raw_aff) == TYPE_DICTIONARY:
+		for k in (raw_aff as Dictionary).keys():
+			var sk := String(k).strip_edges()
+			if not sk.is_empty() and (typeof(raw_aff[k]) == TYPE_INT or typeof(raw_aff[k]) == TYPE_FLOAT):
+				clean_aff[sk] = clampi(_safe_int(raw_aff[k], 0, 0), 0, 100)
+	clean["citizen_affinity"] = clean_aff
+
+	var clean_gath := {}
+	var raw_gath: Variant = d.get("daily_gathered_spots", {})
+	if typeof(raw_gath) == TYPE_DICTIONARY:
+		for k in (raw_gath as Dictionary).keys():
+			var sk := String(k).strip_edges()
+			if not sk.is_empty() and (typeof(raw_gath[k]) == TYPE_INT or typeof(raw_gath[k]) == TYPE_FLOAT):
+				clean_gath[sk] = _safe_int(raw_gath[k], 0, 0)
+	clean["daily_gathered_spots"] = clean_gath
+
 	clean["calls_answered_count"] = _safe_int(d.get("calls_answered_count", 0), 0, 0)
 
 	var max_e := Progression.get_max_energy(clean)

@@ -348,6 +348,44 @@ static func get_contextual_dialogue(npc_id: String, game_minutes: int, weather: 
 
 	return get_reactive_greeting(npc_id, "kamar_kos", slot, weather, locale)
 
+static func get_affinity(save: Dictionary, npc_id: String) -> int:
+	var aff_map: Dictionary = save.get("citizen_affinity", {})
+	return clampi(int(aff_map.get(npc_id, 0)), 0, 100)
+
+static func get_affinity_tier(affinity: int, locale: String = "id") -> Dictionary:
+	var is_en := (locale == "en")
+	if affinity >= 75:
+		return {
+			"tier_id": "keluarga",
+			"label": "Like Family" if is_en else "Keluarga Dekat",
+			"tip_mult": 1.25,
+		}
+	elif affinity >= 50:
+		return {
+			"tier_id": "akrab",
+			"label": "Close Neighbor" if is_en else "Tetangga Akrab",
+			"tip_mult": 1.15,
+		}
+	elif affinity >= 25:
+		return {
+			"tier_id": "kenal",
+			"label": "Acquaintance" if is_en else "Mulai Kenal",
+			"tip_mult": 1.05,
+		}
+	return {
+		"tier_id": "warga_baru",
+		"label": "Newcomer" if is_en else "Warga Baru",
+		"tip_mult": 1.0,
+	}
+
+static func add_affinity(save: Dictionary, npc_id: String, delta: int) -> Dictionary:
+	var next := save.duplicate(true)
+	var aff_map: Dictionary = next.get("citizen_affinity", {}).duplicate()
+	var cur: int = int(aff_map.get(npc_id, 0))
+	aff_map[npc_id] = clampi(cur + delta, 0, 100)
+	next["citizen_affinity"] = aff_map
+	return next
+
 static func claim_tip(state: Dictionary, npc_id: String, date_key: String, game_minutes: int = 480, weather: String = "cerah", locale: String = "id") -> Dictionary:
 	var found := {}
 	for spec in NEIGHBORS:
@@ -363,11 +401,19 @@ static func claim_tip(state: Dictionary, npc_id: String, date_key: String, game_
 	var next_chatted: Dictionary = chatted.duplicate()
 	next_chatted[npc_id] = date_key
 	next["chatted_dates"] = next_chatted
-	next["balance_rp"] = int(state.get("balance_rp", 0)) + int(found["tip_rp"])
+
+	next = add_affinity(next, npc_id, 3)
+	var aff := get_affinity(next, npc_id)
+	var tier_info := get_affinity_tier(aff, locale)
+	var mult: float = float(tier_info.get("tip_mult", 1.0))
+	var base_tip: int = int(found["tip_rp"])
+	var final_tip: int = int(round(float(base_tip) * mult))
+
+	next["balance_rp"] = int(state.get("balance_rp", 0)) + final_tip
 	next["xp"] = int(state.get("xp", 0)) + 4
 	return {
 		"claimed": true,
-		"tip_rp": int(found["tip_rp"]),
+		"tip_rp": final_tip,
 		"state": next,
 		"quote": get_contextual_dialogue(npc_id, game_minutes, weather, locale),
 	}

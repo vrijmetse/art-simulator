@@ -244,6 +244,9 @@ static func resolve_quest(save: Dictionary, quest_id: String, choice_idx: int) -
 	dates[target_npc] = int(nxt.get("day", 1))
 	nxt["neighbor_quest_dates"] = dates
 
+	# Completing a neighbor's staged quest boosts affinity by +15
+	nxt = ArtNeighborhood.add_affinity(nxt, target_npc, 15)
+
 	return {
 		"ok": true,
 		"declined": false,
