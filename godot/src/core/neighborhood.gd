@@ -228,24 +228,149 @@ static func create_patrols() -> Array:
 		})
 	return out
 
-static func claim_tip(state: Dictionary, npc_id: String, date_key: String) -> Dictionary:
+const CONTEXTUAL_DIALOGUES := {
+	"pak_rt": {
+		"hujan": {
+			"id": "Hujan deras begini jalanan gang agak becek, hati-hati genangan air dan jangan lupa payung ya Mbak Sari!",
+			"en": "Heavy rain makes the alley wet and slick, mind the puddles and don't forget your umbrella Mbak Sari!",
+		},
+		"pagi": {
+			"id": "Pagi Mbak Sari! Pagi-pagi begini udara gang masih segar, siap berangkat shift?",
+			"en": "Good morning Mbak Sari! The morning air is so crisp, ready for today's shift?",
+		},
+		"siang": {
+			"id": "Siang terik begini jangan lupa banyak minum air putih ya Mbak, jaga stamina kerja.",
+			"en": "Blazing hot noon! Drink plenty of water Mbak, keep your energy steady.",
+		},
+		"sore": {
+			"id": "Sore Mbak Sari! Sebentar lagi anak-anak kos pulang kerja, gang mulai ramai.",
+			"en": "Good afternoon Mbak Sari! Boarders will be home soon, the street is livening up.",
+		},
+		"malam": {
+			"id": "Malam Mbak. Bapak-bapak ronda sudah mulai siap di pos, gang kita aman tentram.",
+			"en": "Good evening Mbak. The night watch crew is gathered at the post, our street is peaceful and secure.",
+		},
+	},
+	"ibu_melati": {
+		"hujan": {
+			"id": "Aduh hujannya awet ya Mbak. Enaknya minum teh melati hangat sambil nunggu jemuran kering.",
+			"en": "Steady rain today! So nice to sip hot jasmine tea while waiting for laundry to dry.",
+		},
+		"pagi": {
+			"id": "Selamat pagi Mbak Sari! Sudah sarapan belum? Jangan kerja dengan perut kosong ya.",
+			"en": "Good morning Mbak Sari! Had breakfast yet? Never start work on an empty stomach.",
+		},
+		"siang": {
+			"id": "Siang Mbak Sari. Panas begini paling pas istirahat sejenak di teras adem kos.",
+			"en": "Good afternoon Mbak Sari. In this midday heat, take a short breather on the porch.",
+		},
+		"sore": {
+			"id": "Sore Mbak Sari! Bunga-bunga aglonema di depan kos segar sekali habis disiram tadi.",
+			"en": "Good afternoon Mbak Sari! The aglaonema flowers out front look lovely and fresh.",
+		},
+		"malam": {
+			"id": "Sudah malam Mbak Sari, segera kunci gerbang depan dan istirahat tidur yang cukup ya.",
+			"en": "It's late Mbak Sari, lock the front gate and get a good night's sleep.",
+		},
+	},
+	"bang_ojek": {
+		"hujan": {
+			"id": "Jalanan licin banget sehabis hujan Mbak Sari! Ban motor agak licin di tikungan, hati-hati nyebrang ya.",
+			"en": "Slick roads after the rain Mbak Sari! Tires slide easily at the bend, watch out when crossing.",
+		},
+		"pagi": {
+			"id": "Pagi Neng Sari! Semangat narik rezeki pagi ini! Kalau butuh ojek antar klaster langsung panggil ya.",
+			"en": "Morning Neng Sari! Great day to earn! If you need a quick ride to the cluster, just wave.",
+		},
+		"siang": {
+			"id": "Siang Neng! Mau ngojek kemana? Panas-panas begini orderan makanan lagi rame banget.",
+			"en": "Afternoon Neng! Heading out? Lunch food orders are booming in this heat.",
+		},
+		"sore": {
+			"id": "Sore Neng Sari! Mau pulang ke kos? Jalanan perumahan mulai padat nih.",
+			"en": "Afternoon Neng Sari! Heading back to your kos? Traffic is building up nicely.",
+		},
+		"malam": {
+			"id": "Malam Neng! Masih keliling shift? Hati-hati angin malam, pakai jaket tebal ya.",
+			"en": "Evening Neng! Still out on shift? Wear a warm jacket against the night breeze.",
+		},
+	},
+	"pak_budi": {
+		"hujan": {
+			"id": "Hujan deras begini baju dinas harus aman di dalam tas kedap air, jangan sampai basah!",
+			"en": "Heavy rain! Keep your clothes safe in a water-resistant bag so they stay crisp!",
+		},
+		"pagi": {
+			"id": "Pagi Mbak Sari! Siap-siap dinas pagi nih, semoga shift hari ini lancar jaya ya.",
+			"en": "Morning Mbak Sari! Gearing up for official duties, hope your shift runs smooth today.",
+		},
+		"siang": {
+			"id": "Siang Mbak Sari! Rumah komplek kami tenang sekali kalau jam segini, cocok buat beberes.",
+			"en": "Good day Mbak Sari! The cluster is peaceful at noon, perfect for focused chores.",
+		},
+		"sore": {
+			"id": "Sore Mbak! Baru pulang kantor, anak-anak lagi main sepeda di depan rumah.",
+			"en": "Afternoon Mbak! Just got back from office, kids are out biking in the lane.",
+		},
+		"malam": {
+			"id": "Malam Mbak Sari. Lampu jalan komplek sudah menyala semua, selamat beristirahat.",
+			"en": "Good evening Mbak Sari. All streetlights are on, have a peaceful rest.",
+		},
+	},
+}
+
+static func get_contextual_dialogue(npc_id: String, game_minutes: int, weather: String, locale: String = "id") -> String:
+	var loc_key := "en" if locale == "en" else "id"
+	var npc_data: Dictionary = CONTEXTUAL_DIALOGUES.get(npc_id, {})
+	if npc_data.is_empty():
+		var fallback_phase := "siang"
+		if game_minutes >= 270 and game_minutes < 600:
+			fallback_phase = "pagi"
+		elif game_minutes >= 900 and game_minutes < 1110:
+			fallback_phase = "sore"
+		elif game_minutes >= 1110 or game_minutes < 270:
+			fallback_phase = "malam"
+		return get_reactive_greeting(npc_id, "kamar_kos", fallback_phase, weather, locale)
+
+	if weather == "hujan" and npc_data.has("hujan"):
+		return String(npc_data["hujan"].get(loc_key, ""))
+
+	var slot := "siang"
+	if game_minutes >= 270 and game_minutes < 600:
+		slot = "pagi"
+	elif game_minutes >= 900 and game_minutes < 1110:
+		slot = "sore"
+	elif game_minutes >= 1110 or game_minutes < 270:
+		slot = "malam"
+
+	if npc_data.has(slot):
+		return String(npc_data[slot].get(loc_key, ""))
+
+	return get_reactive_greeting(npc_id, "kamar_kos", slot, weather, locale)
+
+static func claim_tip(state: Dictionary, npc_id: String, date_key: String, game_minutes: int = 480, weather: String = "cerah", locale: String = "id") -> Dictionary:
 	var found := {}
 	for spec in NEIGHBORS:
 		if spec["id"] == npc_id:
 			found = spec
 			break
 	if found.is_empty():
-		return {"claimed": false, "tip_rp": 0, "state": state}
+		return {"claimed": false, "tip_rp": 0, "state": state, "quote": ""}
 	var chatted: Dictionary = state.get("chatted_dates", {})
 	if chatted.get(npc_id, "") == date_key:
-		return {"claimed": false, "tip_rp": 0, "state": state}
+		return {"claimed": false, "tip_rp": 0, "state": state, "quote": get_contextual_dialogue(npc_id, game_minutes, weather, locale)}
 	var next := state.duplicate(true)
 	var next_chatted: Dictionary = chatted.duplicate()
 	next_chatted[npc_id] = date_key
 	next["chatted_dates"] = next_chatted
 	next["balance_rp"] = int(state.get("balance_rp", 0)) + int(found["tip_rp"])
 	next["xp"] = int(state.get("xp", 0)) + 4
-	return {"claimed": true, "tip_rp": int(found["tip_rp"]), "state": next}
+	return {
+		"claimed": true,
+		"tip_rp": int(found["tip_rp"]),
+		"state": next,
+		"quote": get_contextual_dialogue(npc_id, game_minutes, weather, locale),
+	}
 
 static func get_reactive_greeting(npc_id: String, tier_id: String, phase: String, weather: String, locale: String = "id") -> String:
 	var en := (locale == "en")

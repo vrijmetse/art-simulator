@@ -2364,5 +2364,52 @@ func _initialize() -> void:
 		if sc_inst is Node:
 			(sc_inst as Node).free()
 
+	# 63. Round 21: Contextual Street Dialogue (Day/Night/Rain) & Alive Ambience Soundscape
+	var nb_s := load("res://src/core/neighborhood.gd") as Script
+	var nb_methods: Array = []
+	if nb_s != null:
+		for md in nb_s.get_script_method_list():
+			nb_methods.append(String(md["name"]))
+	_assert_true("get_contextual_dialogue" in nb_methods, "Neighborhood defines get_contextual_dialogue()")
+
+	# Rain dialogue test
+	var dlg_rain_id: String = nb_s.call("get_contextual_dialogue", "pak_rt", 480, "hujan", "id") if (nb_s != null and "get_contextual_dialogue" in nb_methods) else ""
+	_assert_true("hujan" in dlg_rain_id.to_lower() or "becek" in dlg_rain_id.to_lower() or "payung" in dlg_rain_id.to_lower() or "genangan" in dlg_rain_id.to_lower(), "Pak RT rain dialogue is contextual")
+	var dlg_rain_en: String = nb_s.call("get_contextual_dialogue", "pak_rt", 480, "hujan", "en") if (nb_s != null and "get_contextual_dialogue" in nb_methods) else ""
+	_assert_true("rain" in dlg_rain_en.to_lower() or "puddle" in dlg_rain_en.to_lower() or "umbrella" in dlg_rain_en.to_lower() or "wet" in dlg_rain_en.to_lower(), "Pak RT rain dialogue in EN is contextual")
+
+	# Morning vs Night dialogue test
+	var dlg_morn_id: String = nb_s.call("get_contextual_dialogue", "ibu_melati", 360, "cerah", "id") if (nb_s != null and "get_contextual_dialogue" in nb_methods) else "" # 06:00
+	_assert_true("pagi" in dlg_morn_id.to_lower() or "sarapan" in dlg_morn_id.to_lower() or "subuh" in dlg_morn_id.to_lower(), "Ibu Melati morning dialogue references morning/breakfast")
+	var dlg_night_id: String = nb_s.call("get_contextual_dialogue", "ibu_melati", 1260, "cerah", "id") if (nb_s != null and "get_contextual_dialogue" in nb_methods) else "" # 21:00
+	_assert_true("malam" in dlg_night_id.to_lower() or "istirahat" in dlg_night_id.to_lower() or "tidur" in dlg_night_id.to_lower(), "Ibu Melati night dialogue references evening/rest")
+
+	# claim_tip backward compatibility test
+	var mock_sv_tip := {"tips_claimed": {}}
+	var res_tip3: Dictionary = nb_s.call("claim_tip", mock_sv_tip, "pak_rt", "day_1") if nb_s != null else {}
+	_assert_true(bool(res_tip3.get("claimed", false)), "claim_tip works with 3 arguments (backward compatible)")
+	var res_tip6: Dictionary = nb_s.call("claim_tip", mock_sv_tip, "pak_rt", "day_2", 360, "hujan", "en") if nb_s != null else {}
+	_assert_true(bool(res_tip6.get("claimed", false)), "claim_tip works with 6 arguments")
+
+	# AudioSynth generator tests
+	var as_s := load("res://src/core/audio_synth.gd") as Script
+	var as_methods: Array = []
+	if as_s != null:
+		for md in as_s.get_script_method_list():
+			as_methods.append(String(md["name"]))
+	_assert_true("make_wet_footstep" in as_methods, "AudioSynth defines make_wet_footstep()")
+	_assert_true("make_rooster_crow" in as_methods, "AudioSynth defines make_rooster_crow()")
+	_assert_true("make_cat_meow" in as_methods, "AudioSynth defines make_cat_meow()")
+
+	var wav_wet: AudioStreamWAV = as_s.call("make_wet_footstep") if (as_s != null and "make_wet_footstep" in as_methods) else null
+	_assert_true(wav_wet != null and wav_wet.data.size() > 500, "make_wet_footstep produces non-empty audio")
+	_assert_eq(wav_wet.format if wav_wet != null else -1, AudioStreamWAV.FORMAT_16_BITS, "make_wet_footstep uses 16-bit PCM")
+
+	var wav_roost: AudioStreamWAV = as_s.call("make_rooster_crow") if (as_s != null and "make_rooster_crow" in as_methods) else null
+	_assert_true(wav_roost != null and wav_roost.data.size() > 5000, "make_rooster_crow produces valid morning crow")
+
+	var wav_cat: AudioStreamWAV = as_s.call("make_cat_meow") if (as_s != null and "make_cat_meow" in as_methods) else null
+	_assert_true(wav_cat != null and wav_cat.data.size() > 2000, "make_cat_meow produces valid cat meow")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

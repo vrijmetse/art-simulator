@@ -209,6 +209,64 @@ static func make_footstep_tick() -> AudioStreamWAV:
 		buf[i] = lp * 0.25 * env
 	return _build_wav(buf)
 
+static func make_wet_footstep() -> AudioStreamWAV:
+	var total := int(0.11 * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(total)
+	var seed_val := 77711
+	var lp := 0.0
+	for i in range(total):
+		seed_val = (seed_val * 1103515245 + 12345) & 0x7FFFFFFF
+		var noise := (float(seed_val % 2000) / 1000.0) - 1.0
+		lp = lp * 0.72 + noise * 0.28
+		var t := float(i) / float(total)
+		var env := exp(-t * 9.0)
+		var splash := sin(TAU * 2200.0 * t * (1.0 - t * 0.4)) * 0.12 * exp(-t * 14.0)
+		buf[i] = (lp * 0.22 + splash) * env
+	return _build_wav(buf)
+
+static func make_rooster_crow() -> AudioStreamWAV:
+	var total := int(0.95 * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(total)
+	var segs := [
+		{"start": 0.00, "dur": 0.12, "f0": 380.0, "f1": 440.0, "amp": 0.22},
+		{"start": 0.14, "dur": 0.14, "f0": 440.0, "f1": 520.0, "amp": 0.26},
+		{"start": 0.30, "dur": 0.18, "f0": 560.0, "f1": 680.0, "amp": 0.30},
+		{"start": 0.50, "dur": 0.42, "f0": 720.0, "f1": 460.0, "amp": 0.32},
+	]
+	for seg in segs:
+		var s_idx := int(float(seg["start"]) * SAMPLE_RATE)
+		var d_samps := int(float(seg["dur"]) * SAMPLE_RATE)
+		var f0: float = seg["f0"]
+		var f1: float = seg["f1"]
+		var amp: float = seg["amp"]
+		for j in range(d_samps):
+			var idx := s_idx + j
+			if idx >= total:
+				break
+			var st := float(j) / float(d_samps)
+			var cur_f := f0 + (f1 - f0) * st
+			var env := sin(PI * st)
+			var vib := sin(TAU * 6.5 * st) * 0.08
+			var w := sin(TAU * cur_f * (float(j) / float(SAMPLE_RATE)) + vib)
+			var harm := sin(TAU * cur_f * 2.0 * (float(j) / float(SAMPLE_RATE))) * 0.35
+			buf[idx] += (w + harm) * amp * env
+	return _build_wav(buf)
+
+static func make_cat_meow() -> AudioStreamWAV:
+	var total := int(0.48 * SAMPLE_RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(total)
+	for i in range(total):
+		var t := float(i) / float(total)
+		var pitch := 420.0 + 260.0 * sin(PI * t)
+		var env := sin(PI * t) * (1.0 - t * 0.3)
+		var w := sin(TAU * pitch * (float(i) / float(SAMPLE_RATE)))
+		var harm := sin(TAU * pitch * 1.5 * (float(i) / float(SAMPLE_RATE))) * 0.25
+		buf[i] = (w + harm) * 0.24 * env
+	return _build_wav(buf)
+
 
 static func make_prayer_chime() -> AudioStreamWAV:
 	var total := int(0.75 * SAMPLE_RATE)

@@ -101,6 +101,10 @@ var _wav_dish: AudioStreamWAV
 var _wav_sizzle: AudioStreamWAV
 var _wav_cloth: AudioStreamWAV
 var _wav_thunder: AudioStreamWAV
+var _wav_step_wet: AudioStreamWAV
+var _wav_rooster: AudioStreamWAV
+var _wav_cat: AudioStreamWAV
+var _cat_ambient_timer: float = 45.0
 var _jemuran_state: Dictionary = {}
 var _jemuran_triggered_shift := false
 var _jemuran_node: Node3D = null
@@ -307,6 +311,9 @@ func _ready() -> void:
 	_wav_sizzle = AudioSynth.make_wok_sizzle()
 	_wav_cloth = AudioSynth.make_cloth_snap()
 	_wav_thunder = AudioSynth.make_thunder_rumble()
+	_wav_step_wet = AudioSynth.make_wet_footstep()
+	_wav_rooster = AudioSynth.make_rooster_crow()
+	_wav_cat = AudioSynth.make_cat_meow()
 
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.name = "BgmPlayer"
@@ -1270,8 +1277,13 @@ func _talk_to_street_npc(npc: Dictionary) -> void:
 			_open_neighbor_quest_modal(q, npc)
 			return
 	var date_key := "day_%d" % int(_save.get("day", 1))
-	var res := Neighborhood.claim_tip(_save, nid, date_key)
+	var cur_mins := int(_save.get("game_minutes", 480))
+	var res := Neighborhood.claim_tip(_save, nid, date_key, cur_mins, _cur_weather, _loc())
 	_save = res["state"]
+	var quote := String(res.get("quote", ""))
+	if quote == "":
+		var cur_tier := String(_save.get("active_tier_id", "kamar_kos"))
+		quote = Neighborhood.get_reactive_greeting(nid, cur_tier, _cur_phase, _cur_weather, _loc())
 	if bool(res.get("claimed", false)):
 		_save["mood"] = clampi(int(_save.get("mood", 65)) + 12, 0, 100)
 		_save = Retention.record_mission_progress(_save, "neighbors", 1, _today_date_str())
@@ -1286,14 +1298,10 @@ func _talk_to_street_npc(npc: Dictionary) -> void:
 		})
 		SaveStore.save_to_slot(_save, _active_slot)
 		_play_sfx(_wav_coin)
-		var cur_tier := String(_save.get("active_tier_id", "kamar_kos"))
-		var greet := Neighborhood.get_reactive_greeting(nid, cur_tier, _cur_phase, _cur_weather, _loc())
 		_spawn_float_popup(player.position + Vector3(0.0, 1.85, 0.0), "+%s  +4 XP" % I18n.format_balance(tip_rp, _loc()))
-		_show_toast("%s: \"%s\" (+%s, +12 %s)" % [nname, greet, I18n.format_balance(tip_rp, _loc()), _t("Semangat", "Mood")], nid, "happy")
+		_show_toast("%s: \"%s\" (+%s, +12 %s)" % [nname, quote, I18n.format_balance(tip_rp, _loc()), _t("Semangat", "Mood")], nid, "happy")
 	else:
-		var cur_tier_idle := String(_save.get("active_tier_id", "kamar_kos"))
-		var greet_idle := Neighborhood.get_reactive_greeting(nid, cur_tier_idle, _cur_phase, _cur_weather, _loc())
-		_show_toast("%s: \"%s\"" % [nname, greet_idle], nid, "neutral")
+		_show_toast("%s: \"%s\"" % [nname, quote], nid, "neutral")
 	_refresh_hud()
 
 func _nearest_shift_npc(max_dist: float = 1.75) -> Dictionary:
@@ -1626,10 +1634,20 @@ func _process(delta: float) -> void:
 		_footstep_cd = maxf(0.0, _footstep_cd - delta)
 	if not _muted and not _smoke_mode and _audio_unlocked and _active_chore_id == "" and player.velocity.length() > 0.5 and _footstep_cd <= 0.0:
 		_footstep_cd = 0.36
-		if _step_player != null and _wav_step != null:
-			_step_player.play()
+		if _step_player != null:
+			var want_wet_step := (_world_mode == "street" and (_cur_weather == "hujan" or _wet_ground_timer > 0.0))
+			var target_step := _wav_step_wet if (want_wet_step and _wav_step_wet != null) else _wav_step
+			if _step_player.stream != target_step:
+				_step_player.stream = target_step
+			if _step_player.stream != null:
+				_step_player.play()
 
 	var ui_cover := (_title_wrap != null and _title_wrap.visible) or (_onboarding_wrap != null and _onboarding_wrap.visible) or (_modal_backdrop != null and _modal_backdrop.visible) or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible)
+	if _world_mode == "street" and not ui_cover:
+		_cat_ambient_timer -= delta
+		if _cat_ambient_timer <= 0.0:
+			_cat_ambient_timer = randf_range(45.0, 75.0)
+			_play_sfx(_wav_cat)
 	if _spotlight_wrap != null and _spotlight_wrap.visible and _spotlight_hand != null:
 		_spotlight_t += delta * 5.0
 		_spotlight_hand.position.y = _spotlight_hand_base_pos.y + sin(_spotlight_t) * 6.0
@@ -2776,6 +2794,7 @@ func _perform_sleep_recharge() -> void:
 	_save = rem_chk["save"]
 	_last_prayer_id = ""
 	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_rooster)
 	_play_sfx(_wav_fanfare)
 	_refresh_atmosphere()
 	_refresh_hud()
