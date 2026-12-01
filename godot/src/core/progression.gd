@@ -208,6 +208,8 @@ static func create_player_save() -> Dictionary:
 		"five_star_streak": 0,
 		"unlocked_challenges": [],
 		"rt_chat_reacted_day": 0,
+		"completed_neighbor_quests": [],
+		"neighbor_quest_dates": {},
 		"calls_answered_count": 0,
 		"energy": 100,
 		"worked_since_sleep": false,

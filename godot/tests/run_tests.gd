@@ -2206,5 +2206,59 @@ func _initialize() -> void:
 	var clean_chat_sv: Dictionary = SaveStore.sanitize(mock_chat_raw)
 	_assert_eq(int(clean_chat_sv.get("rt_chat_reacted_day", -1)), 5, "SaveStore retains rt_chat_reacted_day")
 
+	# 60. Round 18: Staged Neighbor Quests (Gap G4) & Village Pulse Ticker (Gap G11)
+	_assert_true(ResourceLoader.exists("res://src/core/neighbor_quests.gd"), "neighbor_quests.gd module exists")
+	var NQ := load("res://src/core/neighbor_quests.gd")
+	var nq_methods := []
+	if NQ != null:
+		for md in (NQ as Script).get_script_method_list():
+			nq_methods.append(String(md["name"]))
+	_assert_true("get_active_quest_for_npc" in nq_methods, "NeighborQuests defines get_active_quest_for_npc()")
+	_assert_true("resolve_quest" in nq_methods, "NeighborQuests defines resolve_quest()")
+	_assert_true("get_village_ticker_headline" in nq_methods, "NeighborQuests defines get_village_ticker_headline()")
+
+	var nq_inst: Object = (NQ as Script).new() if NQ != null else null
+	if nq_inst != null and "get_active_quest_for_npc" in nq_methods and "resolve_quest" in nq_methods:
+		var sv_init := {"energy": 100, "xp": 0, "mood": 60, "balance_rp": 0, "day": 1, "completed_neighbor_quests": [], "neighbor_quest_dates": {}}
+		var q_rt1: Dictionary = nq_inst.call("get_active_quest_for_npc", "pak_rt", sv_init)
+		_assert_eq(String(q_rt1.get("id", "")), "quest_rt_data", "Pak RT active quest is quest_rt_data")
+
+		# Low energy guard test
+		sv_init["energy"] = 2
+		var res_low_e: Dictionary = nq_inst.call("resolve_quest", sv_init, "quest_rt_data", 0)
+		_assert_true(not bool(res_low_e.get("ok", true)), "resolve_quest rejects when energy < cost")
+
+		# Sufficient energy test
+		sv_init["energy"] = 100
+		var res_ok: Dictionary = nq_inst.call("resolve_quest", sv_init, "quest_rt_data", 0)
+		_assert_true(bool(res_ok.get("ok", false)), "resolve_quest succeeds with energy")
+		var sv_after: Dictionary = res_ok.get("save", {})
+		_assert_true("quest_rt_data" in sv_after.get("completed_neighbor_quests", []), "quest_rt_data recorded in completed_neighbor_quests")
+		_assert_eq(int(sv_after.get("energy", 100)), 95, "5 energy deducted from player save")
+
+		# Same-day cooldown test (cannot take another quest from pak_rt on same day)
+		var q_rt_sameday: Dictionary = nq_inst.call("get_active_quest_for_npc", "pak_rt", sv_after)
+		_assert_true(q_rt_sameday.is_empty(), "Pak RT offers no more quests on same day")
+
+		# Decline branch test
+		var res_dec: Dictionary = nq_inst.call("resolve_quest", sv_init, "quest_rt_data", 1)
+		_assert_true(bool(res_dec.get("ok", false)) and bool(res_dec.get("declined", false)), "resolve_quest handles decline branch cleanly")
+
+		# Ticker headline test
+		var tick_id: String = nq_inst.call("get_village_ticker_headline", 1, "id")
+		_assert_true(tick_id.length() > 10, "Village pulse headline is non-empty")
+
+		if nq_inst is Node:
+			(nq_inst as Node).free()
+
+	# SaveStore schema retention test for completed_neighbor_quests and neighbor_quest_dates
+	var mock_nq_raw := {
+		"completed_neighbor_quests": ["quest_rt_data"],
+		"neighbor_quest_dates": {"pak_rt": 1},
+	}
+	var clean_nq_sv: Dictionary = SaveStore.sanitize(mock_nq_raw)
+	_assert_true("quest_rt_data" in clean_nq_sv.get("completed_neighbor_quests", []), "SaveStore retains completed_neighbor_quests")
+	_assert_eq(int((clean_nq_sv.get("neighbor_quest_dates", {}) as Dictionary).get("pak_rt", -1)), 1, "SaveStore retains neighbor_quest_dates")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

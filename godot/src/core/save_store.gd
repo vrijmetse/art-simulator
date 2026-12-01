@@ -232,6 +232,20 @@ static func sanitize(raw: Variant) -> Dictionary:
 				clean_chs.append(sch)
 	clean["unlocked_challenges"] = clean_chs
 	clean["rt_chat_reacted_day"] = _safe_int(d.get("rt_chat_reacted_day", 0), 0, 0)
+	var clean_nq: Array = []
+	var raw_nq: Variant = d.get("completed_neighbor_quests", [])
+	if typeof(raw_nq) == TYPE_ARRAY:
+		for q in raw_nq:
+			var sq := String(q)
+			if not (sq in clean_nq):
+				clean_nq.append(sq)
+	clean["completed_neighbor_quests"] = clean_nq
+	var clean_nqd := {}
+	var raw_nqd: Variant = d.get("neighbor_quest_dates", {})
+	if typeof(raw_nqd) == TYPE_DICTIONARY:
+		for k in (raw_nqd as Dictionary).keys():
+			clean_nqd[String(k)] = _safe_int(raw_nqd[k], 0, 0)
+	clean["neighbor_quest_dates"] = clean_nqd
 	clean["calls_answered_count"] = _safe_int(d.get("calls_answered_count", 0), 0, 0)
 
 	var max_e := Progression.get_max_energy(clean)

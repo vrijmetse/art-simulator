@@ -28,6 +28,7 @@ const CulturalNotes := preload("res://src/core/cultural_notes.gd")
 const KosDecor := preload("res://src/core/kos_decor.gd")
 const AgencyOps := preload("res://src/core/agency_ops.gd")
 const RTChatFeed := preload("res://src/core/rt_chat_feed.gd")
+const NeighborQuests := preload("res://src/core/neighbor_quests.gd")
 const PlayerControllerScene := preload("res://src/scenes/player_controller.gd")
 const ChoreHotspotScene := preload("res://src/scenes/chore_hotspot.gd")
 
@@ -157,6 +158,8 @@ var _tr_vbox: VBoxContainer
 var _tr_row1: HBoxContainer
 var _tr_row2: HBoxContainer
 var _tc_center: CenterContainer
+var _street_ticker_panel: PanelContainer
+var _street_ticker_lbl: Label
 var _br_vbox: VBoxContainer
 var _stars_row: HBoxContainer
 var _safe_margins: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
@@ -894,6 +897,8 @@ func _enter_home_mode() -> void:
 	KosDecor.spawn_decor_nodes(stage_root, _save)
 	_refresh_atmosphere()
 	_refresh_hud()
+	if _street_ticker_panel != null:
+		_street_ticker_panel.visible = false
 
 func _enter_street_mode(from_mode: String = "home") -> void:
 	if _is_sleeping:
@@ -912,6 +917,9 @@ func _enter_street_mode(from_mode: String = "home") -> void:
 	_toast_timer = 0.0
 	if _toast_panel != null:
 		_toast_panel.visible = false
+	if _street_ticker_panel != null and _street_ticker_lbl != null:
+		_street_ticker_lbl.text = NeighborQuests.get_village_ticker_headline(int(_save.get("day", 1)), _loc())
+		_street_ticker_panel.visible = true
 	_clear_hotspots()
 	_clear_shift_events()
 	_portal_nodes.clear()
@@ -971,6 +979,8 @@ func _start_shift(force_low_energy: bool = false) -> void:
 	_chatted_shift_npcs = {}
 	_portal_nodes.clear()
 	StreetPatrols.sync_chore_tool(player, "")
+	if _street_ticker_panel != null:
+		_street_ticker_panel.visible = false
 
 	var work_glb := String(prof.get("work_interior_scene", "res://assets/models/room_majikan_living.glb"))
 	_load_stage_glb(work_glb)
@@ -1213,6 +1223,11 @@ func _nearest_street_npc() -> Dictionary:
 func _talk_to_street_npc(npc: Dictionary) -> void:
 	var nid := String(npc.get("id", "ibu_sari"))
 	var nname := String(npc.get("label_en") if _loc() == "en" else npc.get("label_id"))
+	if not _smoke_mode and _capture_path == "":
+		var q := NeighborQuests.get_active_quest_for_npc(nid, _save)
+		if not q.is_empty():
+			_open_neighbor_quest_modal(q, npc)
+			return
 	var date_key := "day_%d" % int(_save.get("day", 1))
 	var res := Neighborhood.claim_tip(_save, nid, date_key)
 	_save = res["state"]
@@ -2923,6 +2938,87 @@ func _open_dilemma_modal(dilemma: Dictionary) -> void:
 		_modal_list.add_child(cbtn)
 	_show_modal()
 
+func _open_neighbor_quest_modal(quest: Dictionary, npc: Dictionary) -> void:
+	_clear_modal()
+	var nid := String(npc.get("id", "pak_rt"))
+	var q_title := String(quest.get("title_en" if _loc() == "en" else "title_id", ""))
+	_modal_title.text = "%s · %s" % [String(npc.get("label_en" if _loc() == "en" else "label_id")), q_title]
+
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var prt := TextureRect.new()
+	prt.custom_minimum_size = Vector2(56, 56)
+	prt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	prt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	prt.texture = Portraits.get_portrait(nid, "neutral")
+	row.add_child(prt)
+
+	var v := VBoxContainer.new()
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 4)
+
+	var prompt := Label.new()
+	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	prompt.text = String(quest.get("prompt_en" if _loc() == "en" else "prompt_id", ""))
+	prompt.add_theme_font_size_override("font_size", 12)
+	prompt.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+	v.add_child(prompt)
+
+	var cost_e := int(quest.get("energy_cost", 0))
+	var rew_xp := int(quest.get("reward_xp", 0))
+	var rew_rp := int(quest.get("reward_rp", 0))
+	var stat_info := Label.new()
+	var stat_txt := _t("Biaya: %d Energi · Hadiah: +%d XP" % [cost_e, rew_xp], "Cost: %d Energy · Reward: +%d XP" % [cost_e, rew_xp])
+	if rew_rp > 0:
+		stat_txt += " · +%s" % I18n.format_balance(rew_rp, _loc())
+	stat_info.text = stat_txt
+	stat_info.add_theme_font_size_override("font_size", 11)
+	stat_info.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+	v.add_child(stat_info)
+
+	row.add_child(v)
+	card.add_child(row)
+	_modal_list.add_child(card)
+
+	var cur_e := int(_save.get("energy", 100))
+	var has_energy := cur_e >= cost_e
+
+	var btn_help := Button.new()
+	btn_help.set_meta("skip_auto_style", true)
+	if has_energy:
+		btn_help.text = _t("Tolong Sekarang (-%d Energi)" % cost_e, "Help Now (-%d Energy)" % cost_e)
+		_style_btn(btn_help, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+		btn_help.pressed.connect(func():
+			var qid := String(quest.get("id", ""))
+			var res := NeighborQuests.resolve_quest(_save, qid, 0)
+			if bool(res.get("ok", false)):
+				_save = res["save"]
+				SaveStore.save_to_slot(_save, _active_slot)
+				_modal_backdrop.visible = false
+				_play_sfx(_wav_coin)
+				_show_toast(String(res["outcome_en" if _loc() == "en" else "outcome_id"]), nid, "happy")
+				_refresh_hud()
+		)
+	else:
+		btn_help.text = _t("[Energi Kurang] Butuh %d Energi" % cost_e, "[Low Energy] Needs %d Energy" % cost_e)
+		btn_help.disabled = true
+		_style_btn(btn_help, Color(0.92, 0.88, 0.84), Color(0.80, 0.74, 0.68), Color(0.55, 0.45, 0.35))
+	_modal_list.add_child(btn_help)
+
+	var btn_later := Button.new()
+	btn_later.set_meta("skip_auto_style", true)
+	btn_later.text = _t("Nanti Saja", "Maybe Later")
+	_style_btn(btn_later, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	btn_later.pressed.connect(func():
+		_modal_backdrop.visible = false
+	)
+	_modal_list.add_child(btn_later)
+
+	_show_modal()
+
 func _open_cultural_notes_modal() -> void:
 	_clear_modal()
 	_modal_title.text = _t("Catatan Budaya Indonesia", "Indonesian Cultural Notes")
@@ -4259,6 +4355,19 @@ func _build_hud() -> void:
 	toast_h.add_child(_toast_lbl)
 	_toast_panel.add_child(toast_h)
 	tc_v.add_child(_toast_panel)
+
+	_street_ticker_panel = PanelContainer.new()
+	_street_ticker_panel.visible = false
+	_street_ticker_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_street_ticker_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.95), Color(0.72, 0.58, 0.44), 10, 10, 5))
+	_street_ticker_lbl = Label.new()
+	_street_ticker_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_street_ticker_lbl.custom_minimum_size = Vector2(240, 0)
+	_street_ticker_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_street_ticker_lbl.add_theme_font_size_override("font_size", 11)
+	_street_ticker_lbl.add_theme_color_override("font_color", Color(0.24, 0.17, 0.11))
+	_street_ticker_panel.add_child(_street_ticker_lbl)
+	tc_v.add_child(_street_ticker_panel)
 
 	_tutorial_panel = PanelContainer.new()
 	_tutorial_panel.visible = false
