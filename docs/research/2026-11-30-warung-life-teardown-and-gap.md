@@ -60,19 +60,19 @@ Date: 2026-11-30 · Analyst: Hermes (REA workflow) · Evidence root (local, NOT 
 
 ### 5.1 What they do better (adopt these *patterns*, original content)
 
-| # | Their strength | Our current state | Recommendation |
+| # | Their strength | Our current state | Recommendation & Status |
 |---|---|---|---|
-| G1 | 13 tactile mini-games inside core loop (change-making, packing, stacking…) | Chore = hold ring → progress bar | Add 3–4 tactile chore mini-loops (sweep rhythm, dish stacking, ironing streak). Biggest game-feel gap. |
-| G2 | Customer sim: patience, queue, preferences, reviews→reputation→crowds | Majikan trust/mood + timed calls (simpler) | Add named "majikan family preference" layer + weekly review card that affects next shift's pay/crowd. |
-| G3 | Event + counterplay economy (outage↔genset, thugs↔CCTV) | Household dilemmas + jemuran (no purchasable counters) | Give each random home event a **kos-upgrade counter** → upgrades become decisions, not just stat boosts. |
-| G4 | 34 staged warga quests with choices, costs, consequences | 4 wishlist dreams + clue collectibles | Add 6–10 neighbor quest arcs w/ tolong/tolak consequences unlocking items/clients. |
-| G5 | Diegetic RT WhatsApp-group feed foreshadowing events | Phone chat is 1:1 only | Add group feed ("Grup Warga RT") as ambient world-building + event telegraphs. |
-| G6 | 4 background states (day/night/wet/night-wet) after rain | 4 phase lighting on 3D | Already strong in 3D; add **wet-ground sheen + puddle decals** after rain for parity juice. |
-| G7 | Level gates = task checklist + rotating **quality challenge** (streak/multi/daily-profit/perfect-day) | Level gates = XP only | Convert career promotion to checklist + quality challenge → more deliberate mastery. |
-| G8 | 19-app phone OS (calendar, leaderboard, reviews, calculator, contacts) | 10 apps | Add Kalender (shift schedule), Ulasan (client reviews), Papan (local leaderboard). |
-| G9 | Leaderboard + share card + promo codes + daily streak UI | Retention missions/streak logic exists; no leaderboard/share/promo | Ship share-card (screenshot w/ stats) + local "Papan RT" leaderboard (opt-in). |
-| G10 | 5,612 EN strings — full EN parity by data, not gate | LQA gate enforces ID/EN presence | Fine; keep gate. Note their approach: central translation map — cheap to adopt for new strings. |
-| G11 | Morning announcements + staged world events give the village a pulse | Street patrols/traffic exist; no narrative pulse | Add daily "pengumuman" ticker (RT group / speakers) + 1–2 staged street vignettes per week. |
+| G1 | 13 tactile mini-games inside core loop (change-making, packing, stacking…) | Chore = hold ring → progress bar | **CLOSED (Round 14)**: 3 tactile mini-loop archetypes (sweep rhythm, scrub/sizzle meter, crease alignment) with hit feedback. |
+| G2 | Customer sim: patience, queue, preferences, reviews→reputation→crowds | Majikan trust/mood + timed calls (simpler) | **CLOSED (Round 19)**: Majikan preference tags & weekly review report cards. |
+| G3 | Event + counterplay economy (outage↔genset, thugs↔CCTV) | Household dilemmas + jemuran (no purchasable counters) | **CLOSED (Round 16)**: Direct counterplay upgrades (Gembok Ganda, Tandon Air, Genset Mini). |
+| G4 | 34 staged warga quests with choices, costs, consequences | 4 wishlist dreams + clue collectibles | **CLOSED (Round 18)**: 4 staged neighbor quest arcs (Pak RT, Bu Melati, Bang Ojek, Pak Budi) 12 stages total. |
+| G5 | Diegetic RT WhatsApp-group feed foreshadowing events | Phone chat is 1:1 only | **CLOSED (Round 17)**: Tab "Grup RT 04" dengan rolling 7-day banter feed, event telegraph, dan quick replies. |
+| G6 | 4 background states (day/night/wet/night-wet) after rain | 4 phase lighting on 3D | **CLOSED (Round 20)**: Wet-ground sheen & elliptical puddle reflections in street mode during/after rain. |
+| G7 | Level gates = task checklist + rotating **quality challenge** (streak/multi/daily-profit/perfect-day) | Level gates = XP only | **CLOSED (Round 15)**: Quality-challenge progression gates (5-star streak, perfect shift, tabungan, mini-loop mastery). |
+| G8 | 19-app phone OS (calendar, leaderboard, reviews, calculator, contacts) | 10 apps | **CLOSED (Round 19)**: 13-app Phone OS (ditambahkan Kalender, Ulasan Majikan, dan Papan Peringkat). |
+| G9 | Leaderboard + share card + promo codes + daily streak UI | Retention missions/streak logic exists; no leaderboard/share/promo | **CLOSED (Round 19 & 20)**: Papan Peringkat RT 04 + Generator Kartu Warga Teladan RT 04 dengan export PNG browser download. |
+| G10 | 5,612 EN strings — full EN parity by data, not gate | LQA gate enforces ID/EN presence | **CLOSED**: Paritas 100% ID/EN di seluruh dialog, UI, app HP, dan modul core. |
+| G11 | Morning announcements + staged world events give the village a pulse | Street patrols/traffic exist; no narrative pulse | **CLOSED (Round 18)**: Top-center ticker warta kampung "Warta RT 04" hangat di mode jalanan. |
 
 ### 5.2 Where we are stronger (keep, don't regress)
 
