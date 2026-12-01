@@ -30,6 +30,7 @@ const AgencyOps := preload("res://src/core/agency_ops.gd")
 const RTChatFeed := preload("res://src/core/rt_chat_feed.gd")
 const NeighborQuests := preload("res://src/core/neighbor_quests.gd")
 const MajikanReviews := preload("res://src/core/majikan_reviews.gd")
+const ShareCard := preload("res://src/core/share_card.gd")
 const PlayerControllerScene := preload("res://src/scenes/player_controller.gd")
 const ChoreHotspotScene := preload("res://src/scenes/chore_hotspot.gd")
 
@@ -161,6 +162,8 @@ var _tr_row2: HBoxContainer
 var _tc_center: CenterContainer
 var _street_ticker_panel: PanelContainer
 var _street_ticker_lbl: Label
+var _puddle_nodes: Array[MeshInstance3D] = []
+var _wet_ground_timer: float = 0.0
 var _br_vbox: VBoxContainer
 var _stars_row: HBoxContainer
 var _safe_margins: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
@@ -890,6 +893,7 @@ func _enter_home_mode() -> void:
 	player.cancel_movement()
 	_spawn_npcs(NpcRoster.get_home_npcs(tier_id))
 	_clear_street_traffic()
+	_clear_puddles()
 	var is_small_art := "kamar_art_small" in home_glb
 	_spawn_portal("exit_street", Vector3(0.08, 0.0, 1.15) if is_small_art else Vector3(0.45, 0.0, 1.15), Color(0.96, 0.78, 0.24), "Keluar Kamar", "Step Outside")
 	_spawn_portal("sleep_bed", Vector3(-0.95, 0.0, -0.85), Color(0.45, 0.74, 0.96), "Tidur di Kasur", "Sleep to Recharge")
@@ -928,6 +932,7 @@ func _enter_street_mode(from_mode: String = "home") -> void:
 	var tier_id := String(_save.get("active_tier_id", "kamar_kos"))
 	_street_cfg = NpcRoster.get_street_config(tier_id)
 	_load_stage_glb(String(_street_cfg.get("street_scene", "res://assets/models/kampung_gang.glb")))
+	_spawn_puddles()
 
 	var wrect: Rect2 = _street_cfg.get("walk_rect", Rect2(-5.2, 0.35, 10.4, 1.70))
 	player.set_walk_bounds(wrect.position.x, wrect.end.x, wrect.position.y, wrect.end.y)
@@ -979,6 +984,7 @@ func _start_shift(force_low_energy: bool = false) -> void:
 	_street_npcs_data = []
 	_chatted_shift_npcs = {}
 	_portal_nodes.clear()
+	_clear_puddles()
 	StreetPatrols.sync_chore_tool(player, "")
 	if _street_ticker_panel != null:
 		_street_ticker_panel.visible = false
@@ -1034,6 +1040,40 @@ func _clear_shift_events() -> void:
 		_clue_node.queue_free()
 	_clue_node = null
 	_dilemma_triggered_shift = false
+
+func _clear_puddles() -> void:
+	for p in _puddle_nodes:
+		if is_instance_valid(p):
+			p.queue_free()
+	_puddle_nodes.clear()
+
+func _spawn_puddles() -> void:
+	_clear_puddles()
+	var coords := [
+		Vector3(-1.2, 0.012, 0.8),
+		Vector3(1.5, 0.012, 1.1),
+		Vector3(-3.2, 0.012, 0.6),
+		Vector3(2.8, 0.012, 0.9),
+	]
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.12, 0.14, 0.16, 0.88)
+	mat.roughness = 0.06
+	mat.metallic = 0.42
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	for pos in coords:
+		var mi := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.55
+		cyl.bottom_radius = 0.55
+		cyl.height = 0.005
+		mi.mesh = cyl
+		mi.material_override = mat
+		mi.position = pos
+		mi.scale = Vector3(1.4, 1.0, 0.75)
+		mi.visible = (_wet_ground_timer > 0.0 or _cur_weather == "hujan")
+		stage_root.add_child(mi)
+		_puddle_nodes.append(mi)
 
 func _spawn_clue_marker(pos: Vector3) -> void:
 	if _clue_node != null and is_instance_valid(_clue_node):
@@ -1553,6 +1593,17 @@ func _process(delta: float) -> void:
 		_toast_timer -= delta
 		if _toast_timer <= 0.0 and _toast_panel != null:
 			_toast_panel.visible = false
+
+	if _cur_weather == "hujan":
+		_wet_ground_timer = 30.0
+	elif _wet_ground_timer > 0.0:
+		_wet_ground_timer = maxf(0.0, _wet_ground_timer - delta)
+
+	if _world_mode == "street" and _puddle_nodes.size() > 0:
+		var show_puddles := (_cur_weather == "hujan" or _wet_ground_timer > 0.0)
+		for p in _puddle_nodes:
+			if is_instance_valid(p):
+				p.visible = show_puddles
 
 	if _chore_boost_cd > 0.0:
 		_chore_boost_cd = maxf(0.0, _chore_boost_cd - delta)
@@ -3025,6 +3076,48 @@ func _open_neighbor_quest_modal(quest: Dictionary, npc: Dictionary) -> void:
 		_modal_backdrop.visible = false
 	)
 	_modal_list.add_child(btn_later)
+
+	_show_modal()
+
+func _open_share_card_modal() -> void:
+	_clear_modal()
+	_modal_title.text = _t("Kartu Warga Teladan RT 04", "RT 04 Citizen Merit Card")
+
+	var card_img: Image = ShareCard.generate_card_image(_save, _loc())
+	var card_tex := ImageTexture.create_from_image(card_img)
+
+	var prev_rect := TextureRect.new()
+	prev_rect.custom_minimum_size = Vector2(256, 320)
+	prev_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	prev_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	prev_rect.texture = card_tex
+	_modal_list.add_child(prev_rect)
+
+	var btn_dl := Button.new()
+	btn_dl.set_meta("skip_auto_style", true)
+	btn_dl.text = _t("Unduh Kartu Rapor (PNG)", "Download Report Card (PNG)")
+	_style_btn(btn_dl, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+	btn_dl.pressed.connect(func():
+		var png_buf: PackedByteArray = ShareCard.export_png_buffer(_save, _loc())
+		if OS.has_feature("web"):
+			JavaScriptBridge.download_buffer(png_buf, "kartu_rapor_sari.png", "image/png")
+		else:
+			var fa := FileAccess.open("user://kartu_rapor_sari.png", FileAccess.WRITE)
+			if fa != null:
+				fa.store_buffer(png_buf)
+				fa.close()
+			_show_toast(_t("Kartu disimpan di user://kartu_rapor_sari.png!", "Card saved to user://kartu_rapor_sari.png!"), "player", "happy")
+	)
+	_modal_list.add_child(btn_dl)
+
+	var btn_close := Button.new()
+	btn_close.set_meta("skip_auto_style", true)
+	btn_close.text = _t("Tutup", "Close")
+	_style_btn(btn_close, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	btn_close.pressed.connect(func():
+		_modal_backdrop.visible = false
+	)
+	_modal_list.add_child(btn_close)
 
 	_show_modal()
 
@@ -6149,6 +6242,15 @@ func _render_phone_app() -> void:
 				card_r.add_child(row_r)
 				_phone_os_body.add_child(card_r)
 
+		var btn_share_rev := Button.new()
+		btn_share_rev.set_meta("skip_auto_style", true)
+		btn_share_rev.text = _t("Bagi Kartu Rapor Warga", "Share Citizen Report Card")
+		_style_btn(btn_share_rev, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+		btn_share_rev.pressed.connect(func():
+			_open_share_card_modal()
+		)
+		_phone_os_body.add_child(btn_share_rev)
+
 	elif _phone_os_app == "leaderboard":
 		var hdr := Label.new()
 		hdr.text = _t("Papan Peringkat ART RT 04", "RT 04 Housekeeper Leaderboard")
@@ -6192,6 +6294,15 @@ func _render_phone_app() -> void:
 			row_b.add_child(v_b)
 			card_b.add_child(row_b)
 			_phone_os_body.add_child(card_b)
+
+		var btn_share_lead := Button.new()
+		btn_share_lead.set_meta("skip_auto_style", true)
+		btn_share_lead.text = _t("Bagi Kartu Rapor Warga", "Share Citizen Report Card")
+		_style_btn(btn_share_lead, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+		btn_share_lead.pressed.connect(func():
+			_open_share_card_modal()
+		)
+		_phone_os_body.add_child(btn_share_lead)
 
 func _open_onboarding() -> void:
 	if _title_wrap != null:

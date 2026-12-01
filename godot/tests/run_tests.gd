@@ -2327,5 +2327,42 @@ func _initialize() -> void:
 	var cl_reps: Array = clean_rev_sv.get("weekly_reports", [])
 	_assert_eq(cl_reps.size(), 2, "SaveStore retains weekly_reports")
 
+	# 62. Round 20: Wet-Ground Sheen (Gap G6) & Share Card Exporter (Gap G9)
+	_assert_true(ResourceLoader.exists("res://src/core/share_card.gd"), "share_card.gd module exists")
+	var SC := load("res://src/core/share_card.gd")
+	var sc_methods := []
+	if SC != null:
+		for md in (SC as Script).get_script_method_list():
+			sc_methods.append(String(md["name"]))
+	_assert_true("generate_card_image" in sc_methods, "ShareCard defines generate_card_image()")
+	_assert_true("export_png_buffer" in sc_methods, "ShareCard defines export_png_buffer()")
+
+	var sc_inst: Object = (SC as Script).new() if SC != null else null
+	if sc_inst != null and "generate_card_image" in sc_methods and "export_png_buffer" in sc_methods:
+		var mock_save_sc := {
+			"player_name": "Mbak Sari",
+			"starter_style": "cepol",
+			"skin_hex": "#B87A4B",
+			"outfit_color_hex": "#4E7D63",
+			"active_tier_id": "perumahan_36",
+			"total_shifts_completed": 12,
+			"balance_rp": 450000,
+			"total_earnings_rp": 850000,
+			"trust_stars": 5,
+			"day": 8,
+		}
+		var card_img: Image = sc_inst.call("generate_card_image", mock_save_sc, "id")
+		_assert_true(card_img != null and not card_img.is_empty(), "Generated card image is valid")
+		_assert_eq(card_img.get_width() if card_img != null else 0, 512, "Card image width is 512")
+		_assert_eq(card_img.get_height() if card_img != null else 0, 640, "Card image height is 640")
+
+		var png_buf: PackedByteArray = sc_inst.call("export_png_buffer", mock_save_sc, "id")
+		_assert_true(png_buf.size() > 100, "PNG buffer has valid payload size")
+		# PNG Magic number 0x89, 0x50, 0x4E, 0x47
+		_assert_true(png_buf.size() >= 4 and png_buf[0] == 0x89 and png_buf[1] == 0x50 and png_buf[2] == 0x4E and png_buf[3] == 0x47, "PNG buffer has PNG signature")
+
+		if sc_inst is Node:
+			(sc_inst as Node).free()
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
