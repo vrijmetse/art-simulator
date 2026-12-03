@@ -51,7 +51,40 @@ func _initialize() -> void:
 			await process_frame
 			await _snap(out_path)
 		"s03_home":
-			game._finish_onboarding()
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			if game._modal_backdrop != null:
+				game._modal_backdrop.visible = false
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
+		"s05_shift":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._start_shift()
+			if game._modal_backdrop != null:
+				game._modal_backdrop.visible = false
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
+		"s06_chore":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._start_shift()
+			game._active_chore_id = "sweep_floor"
+			game._chore_duration = 6.0
+			game._chore_progress = 3.2
+			if game.player != null:
+				game.player.set_cleaning(true)
 			if game._modal_backdrop != null:
 				game._modal_backdrop.visible = false
 			game._refresh_hud()

@@ -1907,6 +1907,8 @@ func _process(delta: float) -> void:
 		_chore_bar_wrap.visible = true
 		_bar_chore.max_value = _chore_duration
 		_bar_chore.value = _chore_progress
+		if not ChoreEngine.CHORES.has(_active_chore_id):
+			return
 		var cfg: Dictionary = ChoreEngine.CHORES[_active_chore_id]
 		var ratio_bar := _chore_progress / maxf(0.1, _chore_duration)
 		for hs_m in hotspots_root.get_children():
