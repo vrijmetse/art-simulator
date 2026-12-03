@@ -102,6 +102,55 @@ func _initialize() -> void:
 			game._refresh_hud()
 			await process_frame
 			await _snap(out_path)
+		"s07_summary":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			var dummy_res := {
+				"ok": true,
+				"aborted": false,
+				"fired": false,
+				"payout_rp": 36000,
+				"xp_gained": 36,
+				"clean_pct": 100,
+				"meal_cost_rp": 5000
+			}
+			game._open_summary_modal(dummy_res)
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
+		"s08_phone":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._open_phone_os()
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
+		"s09_career":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._open_career_modal()
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
+		"s10_wardrobe":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._open_wardrobe_modal()
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
 		_:
 			game._open_title_screen()
 			await process_frame

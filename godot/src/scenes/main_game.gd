@@ -2519,7 +2519,7 @@ func _fit_modal_scroll_height(allow_defer: bool = true) -> void:
 	var scroll_w := (canvas_sz.x - 64.0) if canvas_sz.x < 720.0 else minf(760.0, canvas_sz.x - 144.0)
 	_modal_scroll.custom_minimum_size = Vector2(scroll_w, 0.0)
 	_modal_list.custom_minimum_size = Vector2(scroll_w - 8.0, 0.0)
-	var max_h := minf(490.0, maxf(220.0, canvas_sz.y - 190.0))
+	var max_h := minf(600.0 if canvas_sz.y > 750.0 else 490.0, maxf(220.0, canvas_sz.y - 170.0))
 	var content_h := _modal_list.get_combined_minimum_size().y + 14.0
 	var target_h := clampf(content_h, 48.0, max_h)
 	_modal_scroll.custom_minimum_size = Vector2(scroll_w, target_h)
@@ -3789,6 +3789,14 @@ func _open_summary_modal(res: Dictionary) -> void:
 		l_meal.add_theme_font_size_override("font_size", 12)
 		l_meal.add_theme_color_override("font_color", Color(0.690, 0.243, 0.165))
 		sv.add_child(l_meal)
+	var btn_ok := Button.new()
+	btn_ok.text = _t("Kembali ke Kos", "Return to Kos")
+	btn_ok.custom_minimum_size = Vector2(0, 44)
+	_style_btn(btn_ok, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
+	btn_ok.pressed.connect(func():
+		_btn_modal_close.emit_signal("pressed")
+	)
+	sv.add_child(btn_ok)
 	sum_card.add_child(sv)
 	_modal_list.add_child(sum_card)
 	_show_modal()
@@ -3819,6 +3827,14 @@ func _open_levelup_modal(new_lv: int, res: Dictionary) -> void:
 		ul_lbl.add_theme_font_size_override("font_size", 13)
 		ul_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		lv_v.add_child(ul_lbl)
+	var btn_lv_ok := Button.new()
+	btn_lv_ok.text = _t("Lanjut Bekerja", "Continue")
+	btn_lv_ok.custom_minimum_size = Vector2(0, 44)
+	_style_btn(btn_lv_ok, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
+	btn_lv_ok.pressed.connect(func():
+		_btn_modal_close.emit_signal("pressed")
+	)
+	lv_v.add_child(btn_lv_ok)
 	lv_card.add_child(lv_v)
 	_modal_list.add_child(lv_card)
 	_pending_level_unlocks = []
