@@ -496,12 +496,19 @@ func _apply_mobile_safe_area() -> void:
 		_joy_base.offset_bottom = -14.0 - pad_b
 		_joy_base.offset_top = -112.0 - pad_b
 	if _tc_center != null:
-		var tl_w := maxf(290.0, _tl_card.size.x if _tl_card != null else 290.0)
-		var tr_w := maxf(260.0 if vp.x < vp.y else 430.0, _tr_vbox.size.x if _tr_vbox != null else 396.0)
-		var tc_b := Atmosphere.compute_top_center_bounds(vp.x, tl_w, tr_w, pad_l, pad_r)
-		_tc_center.offset_left = float(tc_b["offset_left"])
-		_tc_center.offset_right = float(tc_b["offset_right"])
-		_tc_center.offset_top = 10.0 + pad_t
+		if vp.x < vp.y:
+			# Mobile Portrait: stack cleanly below top status card to eliminate horizontal collisions
+			_tc_center.offset_left = 16.0 + pad_l
+			_tc_center.offset_right = -16.0 - pad_r
+			_tc_center.offset_top = 102.0 + pad_t
+		else:
+			# Desktop / Landscape: center between left card and right buttons
+			var tl_w := maxf(290.0, _tl_card.size.x if _tl_card != null else 290.0)
+			var tr_w := maxf(430.0, _tr_vbox.size.x if _tr_vbox != null else 396.0)
+			var tc_b := Atmosphere.compute_top_center_bounds(vp.x, tl_w, tr_w, pad_l, pad_r)
+			_tc_center.offset_left = float(tc_b["offset_left"])
+			_tc_center.offset_right = float(tc_b["offset_right"])
+			_tc_center.offset_top = 10.0 + pad_t
 	if _dialogue_bar != null:
 		var dlg_w := minf(1080.0, maxf(320.0, vp.x - pad_l - pad_r - 24.0))
 		_dialogue_bar.offset_left = -dlg_w * 0.5

@@ -61,6 +61,18 @@ func _initialize() -> void:
 			game._refresh_hud()
 			await process_frame
 			await _snap(out_path)
+		"s04_street":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._enter_street_mode()
+			if game._modal_backdrop != null:
+				game._modal_backdrop.visible = false
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
 		"s05_shift":
 			game._save["onboarding_done"] = true
 			game._save["guide_seen"] = true
