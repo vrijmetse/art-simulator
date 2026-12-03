@@ -177,6 +177,8 @@ var _last_dock_action_key := ""
 var _dlg_hbox: HBoxContainer
 var _ob_card: PanelContainer
 var _title_card: PanelContainer
+var _title_br_info: VBoxContainer
+var _title_was_active_before_modal := false
 var _dock_labels: Dictionary = {}
 var _dock_icons: Dictionary = {}
 var _dock_badges: Dictionary = {}
@@ -507,8 +509,38 @@ func _apply_mobile_safe_area() -> void:
 		_dialogue_bar.offset_bottom = -pad_b
 		_dialogue_bar.offset_top = -132.0 - pad_b
 	if _title_card != null:
-		_title_card.offset_left = 24.0 + pad_l
-		_title_card.offset_bottom = -20.0 - pad_b
+		if vp.x < vp.y:
+			# Mobile Portrait: center bottom with wide responsive margins
+			_title_card.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+			_title_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			_title_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+			_title_card.offset_left = 16.0 + pad_l
+			_title_card.offset_right = -16.0 - pad_r
+			_title_card.offset_bottom = -16.0 - pad_b
+
+			if _title_br_info != null:
+				_title_br_info.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+				_title_br_info.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+				_title_br_info.grow_vertical = Control.GROW_DIRECTION_END
+				_title_br_info.offset_right = -16.0 - pad_r
+				_title_br_info.offset_top = 16.0 + pad_t
+				_title_br_info.offset_bottom = 0.0
+		else:
+			# Desktop / Landscape: bottom-left card, bottom-right version pill
+			_title_card.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+			_title_card.grow_horizontal = Control.GROW_DIRECTION_END
+			_title_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+			_title_card.offset_left = 24.0 + pad_l
+			_title_card.offset_right = 0.0
+			_title_card.offset_bottom = -20.0 - pad_b
+
+			if _title_br_info != null:
+				_title_br_info.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+				_title_br_info.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+				_title_br_info.grow_vertical = Control.GROW_DIRECTION_BEGIN
+				_title_br_info.offset_right = -24.0 - pad_r
+				_title_br_info.offset_top = 0.0
+				_title_br_info.offset_bottom = -20.0 - pad_b
 	if _ob_card != null:
 		if vp.x < vp.y:
 			_ob_card.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -4013,6 +4045,9 @@ func _add_modal_section(title_txt: String) -> void:
 func _open_settings_modal() -> void:
 	if _is_sleeping:
 		return
+	_title_was_active_before_modal = (_title_wrap != null and _title_wrap.visible)
+	if _title_wrap != null:
+		_title_wrap.visible = false
 	_clear_modal()
 	_reset_confirm = false
 	_modal_title.text = _t("Menu, Pengaturan & Catatan", "Menu, Settings & Log")
@@ -4714,6 +4749,11 @@ func _build_hud() -> void:
 	_btn_modal_close.pressed.connect(func():
 		_play_sfx(_wav_click)
 		_modal_backdrop.visible = false
+		if _title_was_active_before_modal:
+			_title_was_active_before_modal = false
+			if _title_wrap != null:
+				_open_title_screen()
+			return
 		_refresh_tutorial_banner()
 		if _pending_story_tier != "":
 			var pt := _pending_story_tier
@@ -5009,9 +5049,11 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 
 	_title_btn_continue = Button.new()
 	_title_btn_continue.custom_minimum_size = Vector2(280, 48)
+	_title_btn_continue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(_title_btn_continue, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	_title_btn_continue.pressed.connect(func():
 		_unlock_audio()
+		_play_sfx(_wav_click)
 		if _title_wrap != null:
 			_title_wrap.visible = false
 		if bool(_save.get("onboarding_done", false)):
@@ -5027,9 +5069,11 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 
 	_title_btn_new = Button.new()
 	_title_btn_new.custom_minimum_size = Vector2(280, 46)
+	_title_btn_new.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(_title_btn_new, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), dark_ink)
 	_title_btn_new.pressed.connect(func():
 		_unlock_audio()
+		_play_sfx(_wav_click)
 		_save = Progression.create_player_save()
 		if _title_wrap != null:
 			_title_wrap.visible = false
@@ -5039,13 +5083,23 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 
 	_title_btn_slots = Button.new()
 	_title_btn_slots.custom_minimum_size = Vector2(280, 44)
+	_title_btn_slots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(_title_btn_slots, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), dark_ink)
-	_title_btn_slots.pressed.connect(_open_save_slots_modal)
+	_title_btn_slots.pressed.connect(func():
+		_unlock_audio()
+		_play_sfx(_wav_click)
+		_open_save_slots_modal()
+	)
 
 	_title_btn_settings = Button.new()
 	_title_btn_settings.custom_minimum_size = Vector2(280, 44)
+	_title_btn_settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(_title_btn_settings, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), dark_ink)
-	_title_btn_settings.pressed.connect(_open_settings_modal)
+	_title_btn_settings.pressed.connect(func():
+		_unlock_audio()
+		_play_sfx(_wav_click)
+		_open_settings_modal()
+	)
 
 	for tb in [_title_btn_continue, _title_btn_new, _title_btn_slots, _title_btn_settings]:
 		left_col.add_child(tb)
@@ -5053,6 +5107,7 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	_title_wrap.add_child(title_card)
 
 	var br_info := VBoxContainer.new()
+	_title_br_info = br_info
 	br_info.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	br_info.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	br_info.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -5071,7 +5126,11 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	_title_btn_news = Button.new()
 	_title_btn_news.custom_minimum_size = Vector2(148, 44)
 	_style_btn(_title_btn_news, Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427), dark_ink)
-	_title_btn_news.pressed.connect(_open_whats_new_modal)
+	_title_btn_news.pressed.connect(func():
+		_unlock_audio()
+		_play_sfx(_wav_click)
+		_open_whats_new_modal()
+	)
 	br_info.add_child(ver_pill)
 	br_info.add_child(_title_btn_news)
 	_title_wrap.add_child(br_info)
@@ -5098,9 +5157,13 @@ func _open_title_screen() -> void:
 	_title_btn_news.text = _t("Info Terbaru", "What's New")
 	cam.position = player.position + Vector3(1.85, 2.05, 3.05)
 	cam.look_at(player.position + Vector3(0.0, 0.90, -0.35), Vector3.UP)
+	_apply_mobile_safe_area()
 	_refresh_hud()
 
 func _open_save_slots_modal() -> void:
+	_title_was_active_before_modal = (_title_wrap != null and _title_wrap.visible)
+	if _title_wrap != null:
+		_title_wrap.visible = false
 	_clear_modal()
 	_modal_title.text = _t("Pilih Slot Simpanan (3 Slot)", "Choose Save Slot (3 Slots)")
 	for entry in SaveStore.list_save_slots(_loc()):
@@ -5158,6 +5221,9 @@ func _open_save_slots_modal() -> void:
 	_show_modal()
 
 func _open_whats_new_modal() -> void:
+	_title_was_active_before_modal = (_title_wrap != null and _title_wrap.visible)
+	if _title_wrap != null:
+		_title_wrap.visible = false
 	_clear_modal()
 	_modal_title.text = _t("Info Terbaru — Versi 1.6 HD", "What's New — Version 1.6 HD")
 	var wn_card := PanelContainer.new()
