@@ -2479,5 +2479,73 @@ func _initialize() -> void:
 	_assert_eq(int(clean_aff_sv["daily_gathered_spots"].get("rongsok", 0)), 3, "sanitize preserves valid gathered spot")
 	_assert_true(not clean_aff_sv["daily_gathered_spots"].has("fake"), "sanitize strips non-integer spot day")
 
+	# 65. Round 23: Dimensi 5 — Spontaneous Street Incidents
+	var si_script := load("res://src/core/street_incidents.gd") as Script
+	_assert_true(si_script != null, "street_incidents.gd loads successfully")
+	var si_obj: Object = si_script.new() if si_script != null else null
+	if si_obj != null:
+		var inc_reg: Dictionary = si_script.get("INCIDENTS") if "INCIDENTS" in si_script else {}
+		_assert_true(inc_reg.has("pemadaman_pln"), "INCIDENTS defines pemadaman_pln")
+		_assert_true(inc_reg.has("kerja_bakti"), "INCIDENTS defines kerja_bakti")
+		_assert_true(inc_reg.has("gerobak_sayur"), "INCIDENTS defines gerobak_sayur")
+		_assert_true(inc_reg.has("arisan_pkk"), "INCIDENTS defines arisan_pkk")
+
+		# Deterministic daily incident
+		var inc_day2: Dictionary = si_script.call("get_daily_incident", 2, "cerah")
+		_assert_true(not inc_day2.is_empty(), "get_daily_incident returns valid incident on Day 2")
+
+		# Active check with anti-farming guard
+		var is_act: bool = si_script.call("is_incident_active", inc_day2, 600, "street", 2, 0)
+		_assert_true(is_act, "is_incident_active true during trigger window on street")
+
+		var is_farm: bool = si_script.call("is_incident_active", inc_day2, 600, "street", 2, 2)
+		_assert_true(not is_farm, "is_incident_active false if already resolved today")
+
+		var is_wrong_mode: bool = si_script.call("is_incident_active", inc_day2, 600, "home", 2, 0)
+		_assert_true(not is_wrong_mode, "is_incident_active false outside street mode")
+
+		# Resolve choice with energy guard
+		var sv_inc := Progression.create_player_save()
+		sv_inc["energy"] = 2
+		sv_inc["day"] = 2
+		var res_low: Dictionary = si_script.call("resolve_choice", sv_inc, "kerja_bakti", "help", 2)
+		_assert_true(not bool(res_low.get("ok", true)), "resolve_choice rejects if energy < cost")
+		_assert_eq(String(res_low.get("reason", "")), "low_energy", "Reason is low_energy")
+
+		sv_inc["energy"] = 20
+		var res_ok: Dictionary = si_script.call("resolve_choice", sv_inc, "kerja_bakti", "help", 2)
+		_assert_true(bool(res_ok.get("ok", false)), "resolve_choice succeeds with sufficient energy")
+		var sv_inc_after: Dictionary = res_ok.get("save", {})
+		_assert_eq(int(sv_inc_after.get("last_incident_day", 0)), 2, "last_incident_day updated to 2")
+		_assert_true(int(sv_inc_after.get("balance_rp", 0)) > int(sv_inc.get("balance_rp", 0)), "kerja_bakti rewards money")
+
+		# Counterplay test with genset_mini
+		var sv_no_genset := Progression.create_player_save()
+		sv_no_genset["day"] = 3
+		sv_no_genset["mood"] = 60
+		var r_no_g: Dictionary = si_script.call("resolve_choice", sv_no_genset, "pemadaman_pln", "endure", 3)
+		var sv_after_no_g: Dictionary = r_no_g.get("save", {})
+		_assert_true(int(sv_after_no_g.get("mood", 0)) < 60, "pemadaman_pln without genset reduces mood")
+
+		var sv_with_genset := Progression.create_player_save()
+		sv_with_genset["day"] = 3
+		sv_with_genset["mood"] = 60
+		sv_with_genset["unlocked_kos_upgrades"] = ["genset_mini"]
+		var r_g: Dictionary = si_script.call("resolve_choice", sv_with_genset, "pemadaman_pln", "endure", 3)
+		var sv_after_g: Dictionary = r_g.get("save", {})
+		_assert_true(int(sv_after_g.get("mood", 0)) >= 60, "pemadaman_pln with genset_mini prevents mood drop")
+
+		(si_obj as Node).free() if si_obj is Node else null
+
+	# Sanitization test
+	var dirty_inc_sv := {
+		"last_incident_day": "5",
+		"resolved_street_incidents": ["2:kerja_bakti", "2:kerja_bakti", 123, "3:pemadaman_pln"]
+	}
+	var clean_inc_sv: Dictionary = SaveStore.sanitize(dirty_inc_sv)
+	_assert_eq(int(clean_inc_sv.get("last_incident_day", 0)), 5, "sanitize converts last_incident_day to int")
+	var r_list: Array = clean_inc_sv.get("resolved_street_incidents", [])
+	_assert_eq(r_list.size(), 2, "sanitize deduplicates and filters non-string incident entries")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

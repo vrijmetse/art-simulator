@@ -1,0 +1,224 @@
+class_name StreetIncidents
+extends RefCounted
+
+const ArtProgression := preload("res://src/core/progression.gd")
+
+const INCIDENTS := {
+	"pemadaman_pln": {
+		"id": "pemadaman_pln",
+		"name_id": "Pemadaman Bergilir PLN",
+		"name_en": "Rolling Blackout",
+		"trigger_window": [660, 960], # 11:00 - 16:00
+		"counterplay_upgrade": "genset_mini",
+		"wa_post": {
+			"sender": "Pak RT",
+			"text_id": "Info PLN: Pemadaman bergilir jam 11.00-16.00. Harap siapkan lilin atau senter, warga RT 04.",
+			"text_en": "PLN Notice: Rolling blackout 11:00-16:00. Please prepare candles or emergency lights, RT 04."
+		},
+		"desc_id": "Listrik di seluruh gang RT 04 padam. Kipas dan lampu mati total.",
+		"desc_en": "Electricity across RT 04 is out. Fans and lights are completely off.",
+		"choices": [
+			{
+				"id": "endure",
+				"label_id": "Nyalakan Lampu Darurat / Bertahan",
+				"label_en": "Use Backup Light / Endure",
+				"energy_cost": 0,
+				"mood_delta": -12, # negated if has genset_mini
+				"reward_rp": 0,
+				"affinity_npc": "pak_rt",
+				"affinity_delta": 2,
+			}
+		]
+	},
+	"kerja_bakti": {
+		"id": "kerja_bakti",
+		"name_id": "Kerja Bakti Selokan RT 04",
+		"name_en": "Community Clean-Up Day",
+		"trigger_window": [480, 720], # 08:00 - 12:00
+		"counterplay_upgrade": "",
+		"wa_post": {
+			"sender": "Bu RT",
+			"text_id": "Bapak-bapak dan Ibu-ibu, hari ini kerja bakti bersihkan selokan gang ya. Bawa sapu lidi dan cangkul!",
+			"text_en": "Residents, today is community clean-up for the gutters! Please bring brooms and tools!"
+		},
+		"desc_id": "Warga gang sedang bergotong royong membersihkan selokan dan sampah saluran air.",
+		"desc_en": "Residents are working together cleaning gutters and neighborhood drainage.",
+		"choices": [
+			{
+				"id": "help",
+				"label_id": "Ikut Bantu Nyapu & Bersih Selokan",
+				"label_en": "Help Sweep & Clear Gutter",
+				"energy_cost": 6,
+				"mood_delta": 6,
+				"reward_rp": 15000,
+				"affinity_npc": "pak_rt",
+				"affinity_delta": 10,
+			},
+			{
+				"id": "pass",
+				"label_id": "Sapa & Beri Semangat",
+				"label_en": "Greet & Cheer Them On",
+				"energy_cost": 0,
+				"mood_delta": 0,
+				"reward_rp": 0,
+				"affinity_npc": "pak_rt",
+				"affinity_delta": 2,
+			}
+		]
+	},
+	"gerobak_sayur": {
+		"id": "gerobak_sayur",
+		"name_id": "Gerobak Sayur Kang Asep",
+		"name_en": "Kang Asep's Veggie Cart",
+		"trigger_window": [420, 600], # 07:00 - 10:00
+		"counterplay_upgrade": "",
+		"wa_post": {
+			"sender": "Kang Asep Sayur",
+			"text_id": "Sayur mayur segaaar baru petik! Bayam, kangkung, tempe hangat sudah stanby di mulut gang RT 04!",
+			"text_en": "Fresh vegetables just picked! Spinach, kangkung, warm tempeh ready at RT 04 corner!"
+		},
+		"desc_id": "Kang Asep memarkir gerobak sayurnya di ujung gang. Ibu-ibu sedang ramai memilih tempe dan sayur.",
+		"desc_en": "Kang Asep parked his produce cart at the corner. Neighbors are picking fresh tempeh and vegetables.",
+		"choices": [
+			{
+				"id": "buy_tempeh",
+				"label_id": "Beli Gorengan & Sayur Segar (-Rp 5.000)",
+				"label_en": "Buy Fresh Veggies & Snack (-Rp 5,000)",
+				"energy_cost": 0,
+				"mood_delta": 14,
+				"reward_rp": -5000,
+				"affinity_npc": "ibu_melati",
+				"affinity_delta": 5,
+			},
+			{
+				"id": "greet",
+				"label_id": "Sapa Kang Asep & Tetangga",
+				"label_en": "Greet Kang Asep & Neighbors",
+				"energy_cost": 0,
+				"mood_delta": 4,
+				"reward_rp": 0,
+				"affinity_npc": "ibu_melati",
+				"affinity_delta": 2,
+			}
+		]
+	},
+	"arisan_pkk": {
+		"id": "arisan_pkk",
+		"name_id": "Arisan PKK Warga RT 04",
+		"name_en": "Neighborhood Arisan Gathering",
+		"trigger_window": [780, 1020], # 13:00 - 17:00
+		"counterplay_upgrade": "",
+		"wa_post": {
+			"sender": "Ibu Melati",
+			"text_id": "Pengingat Arisan PKK sore ini jam 14.00 di teras Bu Melati. Mohon hadir tepat waktu ya Ibu-ibu.",
+			"text_en": "Reminder: PKK Arisan this afternoon at 14:00 on Bu Melati's terrace. Please arrive on time."
+		},
+		"desc_id": "Teras rumah Bu Melati ramai dengan ibu-ibu berbaju kebaya dan batik, menikmati teh dan kue jajanan pasar.",
+		"desc_en": "Bu Melati's porch is lively with women gathered for monthly savings, enjoying tea and Indonesian snacks.",
+		"choices": [
+			{
+				"id": "help_serve",
+				"label_id": "Bantu Sajikan Teh Hangat",
+				"label_en": "Help Serve Warm Tea",
+				"energy_cost": 4,
+				"mood_delta": 8,
+				"reward_rp": 10000,
+				"affinity_npc": "ibu_melati",
+				"affinity_delta": 8,
+			},
+			{
+				"id": "watch",
+				"label_id": "Permisi Lewat & Bersapa",
+				"label_en": "Smile & Pass By Politely",
+				"energy_cost": 0,
+				"mood_delta": 2,
+				"reward_rp": 0,
+				"affinity_npc": "ibu_melati",
+				"affinity_delta": 2,
+			}
+		]
+	}
+}
+
+static func get_daily_incident(day: int, _weather: String = "cerah") -> Dictionary:
+	if day < 2:
+		return {}
+	var keys := ["pemadaman_pln", "kerja_bakti", "gerobak_sayur", "arisan_pkk"]
+	var pick_key: String = keys[day % keys.size()]
+	return INCIDENTS.get(pick_key, {}).duplicate(true)
+
+static func is_incident_active(inc: Dictionary, game_minutes: int, world_mode: String, current_day: int, last_incident_day: int) -> bool:
+	if inc.is_empty():
+		return false
+	if world_mode != "street":
+		return false
+	if last_incident_day >= current_day:
+		return false
+	var twin: Array = inc.get("trigger_window", [0, 1440])
+	if twin.size() >= 2:
+		var start_m: int = int(twin[0])
+		var end_m: int = int(twin[1])
+		if game_minutes < start_m or game_minutes > end_m:
+			return false
+	return true
+
+static func resolve_choice(save: Dictionary, incident_id: String, choice_id: String, current_day: int) -> Dictionary:
+	if not INCIDENTS.has(incident_id):
+		return {"ok": false, "reason": "unknown_incident", "save": save}
+	if int(save.get("last_incident_day", 0)) >= current_day:
+		return {"ok": false, "reason": "already_resolved_today", "save": save}
+
+	var inc: Dictionary = INCIDENTS[incident_id]
+	var choice: Dictionary = {}
+	for ch in inc.get("choices", []):
+		if String(ch.get("id", "")) == choice_id:
+			choice = ch
+			break
+	if choice.is_empty():
+		return {"ok": false, "reason": "unknown_choice", "save": save}
+
+	var cur_e := int(save.get("energy", 0))
+	var e_cost := int(choice.get("energy_cost", 0))
+	if e_cost > 0 and cur_e < e_cost:
+		return {"ok": false, "reason": "low_energy", "save": save}
+
+	var rew_rp := int(choice.get("reward_rp", 0))
+	if rew_rp < 0 and int(save.get("balance_rp", 0)) < abs(rew_rp):
+		return {"ok": false, "reason": "low_balance", "save": save}
+
+	var nxt := save.duplicate(true)
+	var max_e: int = int(ArtProgression.get_max_energy(nxt)) if ArtProgression != null else 100
+	nxt["energy"] = clampi(cur_e - e_cost, 0, max_e)
+
+	var m_delta := int(choice.get("mood_delta", 0))
+	var cp_upg := String(inc.get("counterplay_upgrade", ""))
+	if cp_upg != "" and cp_upg in (nxt.get("unlocked_kos_upgrades", []) as Array):
+		if m_delta < 0:
+			m_delta = 4 # Turning blackout penalty into relief bonus
+
+	var cur_m := int(nxt.get("mood", 60))
+	nxt["mood"] = clampi(cur_m + m_delta, 0, 100)
+
+	if rew_rp != 0:
+		nxt["balance_rp"] = maxi(0, int(nxt.get("balance_rp", 0)) + rew_rp)
+		if rew_rp > 0:
+			nxt["total_earnings_rp"] = int(nxt.get("total_earnings_rp", 0)) + rew_rp
+
+	var aff_npc := String(choice.get("affinity_npc", ""))
+	var aff_delta := int(choice.get("affinity_delta", 0))
+	if aff_npc != "" and aff_delta > 0:
+		var aff_map: Dictionary = (nxt.get("citizen_affinity", {}) as Dictionary).duplicate()
+		var cur_aff := int(aff_map.get(aff_npc, 0))
+		aff_map[aff_npc] = clampi(cur_aff + aff_delta, 0, 100)
+		nxt["citizen_affinity"] = aff_map
+
+	nxt["last_incident_day"] = current_day
+	var r_list: Array = (nxt.get("resolved_street_incidents", []) as Array).duplicate()
+	var tag := "%d:%s" % [current_day, incident_id]
+	if not (tag in r_list):
+		r_list.push_front(tag)
+	while r_list.size() > 20:
+		r_list.pop_back()
+	nxt["resolved_street_incidents"] = r_list
+
+	return {"ok": true, "save": nxt, "incident": inc, "choice": choice}

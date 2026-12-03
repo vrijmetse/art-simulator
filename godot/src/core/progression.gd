@@ -232,6 +232,8 @@ static func create_player_save() -> Dictionary:
 		"daily_log": [],
 		"citizen_affinity": {},
 		"daily_gathered_spots": {},
+		"last_incident_day": 0,
+		"resolved_street_incidents": [],
 	}
 
 static func resolve_player_model_path(save: Dictionary) -> String:

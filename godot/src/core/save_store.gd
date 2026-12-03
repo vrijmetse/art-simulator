@@ -28,6 +28,10 @@ static func _safe_int(val: Variant, fallback: int, min_val: int = 0) -> int:
 		var f := float(val)
 		if is_finite(f):
 			return maxi(min_val, int(f))
+	if t == TYPE_STRING:
+		var s := String(val).strip_edges()
+		if s.is_valid_int():
+			return maxi(min_val, s.to_int())
 	return fallback
 
 static func sanitize(raw: Variant) -> Dictionary:
@@ -283,6 +287,19 @@ static func sanitize(raw: Variant) -> Dictionary:
 			if not sk.is_empty() and (typeof(raw_gath[k]) == TYPE_INT or typeof(raw_gath[k]) == TYPE_FLOAT):
 				clean_gath[sk] = _safe_int(raw_gath[k], 0, 0)
 	clean["daily_gathered_spots"] = clean_gath
+
+	clean["last_incident_day"] = _safe_int(d.get("last_incident_day", 0), 0, 0)
+	var clean_inc_res: Array = []
+	var raw_inc_res: Variant = d.get("resolved_street_incidents", [])
+	if typeof(raw_inc_res) == TYPE_ARRAY:
+		for inc_item in raw_inc_res:
+			if typeof(inc_item) == TYPE_STRING:
+				var s_inc := String(inc_item).strip_edges()
+				if not s_inc.is_empty() and not (s_inc in clean_inc_res):
+					clean_inc_res.append(s_inc)
+	while clean_inc_res.size() > 20:
+		clean_inc_res.pop_back()
+	clean["resolved_street_incidents"] = clean_inc_res
 
 	clean["calls_answered_count"] = _safe_int(d.get("calls_answered_count", 0), 0, 0)
 

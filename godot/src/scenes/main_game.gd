@@ -32,6 +32,7 @@ const NeighborQuests := preload("res://src/core/neighbor_quests.gd")
 const MajikanReviews := preload("res://src/core/majikan_reviews.gd")
 const ShareCard := preload("res://src/core/share_card.gd")
 const SideForaging := preload("res://src/core/side_foraging.gd")
+const StreetIncidents := preload("res://src/core/street_incidents.gd")
 const PlayerControllerScene := preload("res://src/scenes/player_controller.gd")
 const ChoreHotspotScene := preload("res://src/scenes/chore_hotspot.gd")
 
@@ -1003,6 +1004,14 @@ func _enter_street_mode(from_mode: String = "home") -> void:
 	_refresh_atmosphere()
 	_show_toast(_t("Di gang luar — sapa tetangga atau masuk Rumah Majikan.", "Outside on the street — greet neighbors or enter Work Shift."))
 	_refresh_hud()
+
+	if not _is_sleeping and bool(_save.get("onboarding_done", false)):
+		var c_day := int(_save.get("day", 1))
+		var l_day := int(_save.get("last_incident_day", 0))
+		var cur_m := int(_save.get("game_minutes", 480))
+		var d_inc := StreetIncidents.get_daily_incident(c_day, _cur_weather)
+		if StreetIncidents.is_incident_active(d_inc, cur_m, "street", c_day, l_day):
+			call_deferred("_open_street_incident_modal", d_inc)
 
 func _start_shift(force_low_energy: bool = false) -> void:
 	var max_e := Progression.get_max_energy(_save)
@@ -3199,6 +3208,55 @@ func _open_neighbor_quest_modal(quest: Dictionary, npc: Dictionary) -> void:
 	)
 	_modal_list.add_child(btn_later)
 
+	_show_modal()
+
+func _open_street_incident_modal(inc: Dictionary) -> void:
+	_clear_modal()
+	var inc_name := String(inc.get("name_en" if _loc() == "en" else "name_id", ""))
+	_modal_title.text = "★ %s" % inc_name
+
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+
+	var desc := Label.new()
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desc.text = String(inc.get("desc_en" if _loc() == "en" else "desc_id", ""))
+	desc.add_theme_font_size_override("font_size", 13)
+	desc.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+	v.add_child(desc)
+	card.add_child(v)
+	_modal_list.add_child(card)
+
+	var cur_day := int(_save.get("day", 1))
+	var cur_e := int(_save.get("energy", 0))
+	for ch in inc.get("choices", []):
+		var ch_id := String(ch.get("id", ""))
+		var cbtn := Button.new()
+		cbtn.set_meta("skip_auto_style", true)
+		cbtn.custom_minimum_size = Vector2(0, 44)
+		cbtn.text = String(ch.get("label_en" if _loc() == "en" else "label_id", ""))
+		var e_cost := int(ch.get("energy_cost", 0))
+		var rew_cost := int(ch.get("reward_rp", 0))
+		var cur_bal := int(_save.get("balance_rp", 0))
+		if (e_cost > 0 and cur_e < e_cost) or (rew_cost < 0 and cur_bal < abs(rew_cost)):
+			cbtn.disabled = true
+			_style_btn(cbtn, Color(0.92, 0.88, 0.84), Color(0.80, 0.74, 0.68), Color(0.55, 0.45, 0.35))
+		else:
+			_style_btn(cbtn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
+			cbtn.pressed.connect(func():
+				_play_sfx(_wav_click)
+				var r := StreetIncidents.resolve_choice(_save, String(inc.get("id", "")), ch_id, cur_day)
+				if r.get("ok", false):
+					_save = r.get("save", _save)
+					SaveStore.save_to_slot(_save, _active_slot)
+					_refresh_hud()
+					_btn_modal_close.emit_signal("pressed")
+					_show_toast(_t("Kejadian selesai dicatat!", "Incident resolved!"))
+			)
+		_modal_list.add_child(cbtn)
 	_show_modal()
 
 func _open_share_card_modal() -> void:
