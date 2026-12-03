@@ -4816,6 +4816,7 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	_ob_btn_back.custom_minimum_size = Vector2(78, 44)
 	_style_btn(_ob_btn_back, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), dark_ink)
 	_ob_btn_back.pressed.connect(func():
+		_play_sfx(_wav_click)
 		if _onboarding_wrap != null:
 			_onboarding_wrap.visible = false
 		if _ob_portrait_light != null:
@@ -4842,6 +4843,7 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	_ob_btn_lang.custom_minimum_size = Vector2(48, 44)
 	_style_btn(_ob_btn_lang, Color(1.0, 1.0, 1.0), Color(0.776, 0.612, 0.427), dark_ink)
 	_ob_btn_lang.pressed.connect(func():
+		_play_sfx(_wav_click)
 		_save["locale"] = "en" if _loc() == "id" else "id"
 		SaveStore.save_to_slot(_save, _active_slot)
 		_refresh_hud()
@@ -4868,7 +4870,7 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	_ob_story = Label.new()
 	_ob_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ob_story.add_theme_font_size_override("font_size", 12)
-	_ob_story.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	_ob_story.add_theme_color_override("font_color", Color(0.20, 0.14, 0.08))
 	story_box.add_child(_ob_story)
 	vb.add_child(story_box)
 
@@ -4895,10 +4897,12 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	_ob_btn_hijab.custom_minimum_size = Vector2(0, 44)
 	_ob_btn_hijab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ob_btn_cepol.pressed.connect(func():
+		_play_sfx(_wav_click)
 		_ob_style = "cepol"
 		_preview_onboarding_character()
 	)
 	_ob_btn_hijab.pressed.connect(func():
+		_play_sfx(_wav_click)
 		_ob_style = "hijab"
 		_preview_onboarding_character()
 	)
@@ -4945,6 +4949,7 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 		b.add_child(hb_s)
 		hb_s.set_anchors_preset(Control.PRESET_FULL_RECT)
 		b.pressed.connect(func():
+			_play_sfx(_wav_click)
 			_ob_skin = h
 			_preview_onboarding_character()
 		)
@@ -4999,6 +5004,7 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 		cv_box.add_child(c_lbl)
 		cb.add_child(cv_box)
 		cb.pressed.connect(func():
+			_play_sfx(_wav_click)
 			_ob_color = ch
 			_preview_onboarding_character()
 		)
@@ -5012,7 +5018,10 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	_ob_btn_start = Button.new()
 	_ob_btn_start.custom_minimum_size = Vector2(0, 46)
 	_style_btn(_ob_btn_start, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
-	_ob_btn_start.pressed.connect(_finish_onboarding)
+	_ob_btn_start.pressed.connect(func():
+		_play_sfx(_wav_click)
+		_finish_onboarding()
+	)
 	outer_v.add_child(_ob_btn_start)
 
 	_ob_season_lbl = Label.new()
