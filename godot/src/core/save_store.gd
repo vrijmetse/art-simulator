@@ -55,8 +55,14 @@ static func sanitize(raw: Variant) -> Dictionary:
 	clean["player_name"] = "Mbak Sari" if raw_name.is_empty() else raw_name
 	var raw_style := String(d.get("starter_style", "cepol"))
 	clean["starter_style"] = "hijab" if raw_style == "hijab" else "cepol"
-	var raw_skin := String(d.get("skin_hex", "#C68B59"))
-	clean["skin_hex"] = raw_skin if Color.html_is_valid(raw_skin) else "#C68B59"
+	var raw_skin := String(d.get("skin_hex", "#CA8E5E"))
+	if raw_skin == "#B87A4B" or raw_skin == "#C68B59":
+		raw_skin = "#CA8E5E"
+	elif raw_skin == "#D49E72":
+		raw_skin = "#EBB894"
+	elif raw_skin == "#8F5733":
+		raw_skin = "#A86C42"
+	clean["skin_hex"] = raw_skin if Color.html_is_valid(raw_skin) else "#CA8E5E"
 	clean["last_rent_day"] = _safe_int(d.get("last_rent_day", 0), 0, 0)
 	clean["pending_rent_rp"] = _safe_int(d.get("pending_rent_rp", 0), 0, 0)
 	clean["mood"] = clampi(_safe_int(d.get("mood", 65), 65, 0), 0, 100)

@@ -115,7 +115,7 @@ static func generate_card_image(save: Dictionary, locale: String = "id") -> Imag
 	_draw_rect_fill(img, prt_x - 4, prt_y - 4, prt_w + 8, prt_h + 8, Color(0.42, 0.28, 0.16))
 	_draw_rect_fill(img, prt_x, prt_y, prt_w, prt_h, Color(0.89, 0.83, 0.75))
 
-	var skin_hex := String(save.get("skin_hex", "#B87A4B"))
+	var skin_hex := String(save.get("skin_hex", "#CA8E5E"))
 	var shirt_hex := String(save.get("outfit_color_hex", "#4E7D63"))
 	var starter_style := String(save.get("starter_style", "cepol"))
 	var prt_tex := Portraits.get_player_portrait(skin_hex, shirt_hex, starter_style, "happy")

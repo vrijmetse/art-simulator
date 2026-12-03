@@ -2547,5 +2547,22 @@ func _initialize() -> void:
 	var r_list: Array = clean_inc_sv.get("resolved_street_incidents", [])
 	_assert_eq(r_list.size(), 2, "sanitize deduplicates and filters non-string incident entries")
 
+	# 66. Indonesian Skin Tones & Shading Calibration
+	var default_save := Progression.create_player_save()
+	_assert_eq(String(default_save.get("skin_hex", "")), "#CA8E5E", "Default player skin is canonical Sawo Matang #CA8E5E")
+
+	# Legacy hex migrations
+	var leg_b8 := SaveStore.sanitize({"skin_hex": "#B87A4B"})
+	_assert_eq(String(leg_b8.get("skin_hex", "")), "#CA8E5E", "Legacy #B87A4B migrates to #CA8E5E")
+
+	var leg_c6 := SaveStore.sanitize({"skin_hex": "#C68B59"})
+	_assert_eq(String(leg_c6.get("skin_hex", "")), "#CA8E5E", "Legacy #C68B59 migrates to #CA8E5E")
+
+	var leg_fair := SaveStore.sanitize({"skin_hex": "#D49E72"})
+	_assert_eq(String(leg_fair.get("skin_hex", "")), "#EBB894", "Legacy fair #D49E72 migrates to #EBB894")
+
+	var leg_deep := SaveStore.sanitize({"skin_hex": "#8F5733"})
+	_assert_eq(String(leg_deep.get("skin_hex", "")), "#A86C42", "Legacy deep #8F5733 migrates to #A86C42")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

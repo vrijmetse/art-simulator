@@ -19,7 +19,7 @@ var _current_anim := ""
 var _equipped_outfit_id := ""
 var _equipped_model_path := ""
 var _equipped_color_hex := "#4E7D63"
-var _equipped_skin_hex := "#B87A4B"
+var _equipped_skin_hex := "#CA8E5E"
 
 func _ready() -> void:
 	floor_stop_on_slope = true
@@ -100,14 +100,12 @@ func _apply_skin_tint(node: Node, skin_col: Color) -> void:
 						if std.albedo_texture == null:
 							dup.albedo_color = skin_col.darkened(0.08) if "nose" in mname else skin_col
 						else:
-							# Neutral-chroma luminance scale over calibrated MakeHuman Indonesian skin (#C68B59)
-							var base_lum := Color.html("#C68B59").get_luminance()
-							var t_lum := skin_col.get_luminance()
-							var lum_s := clampf(t_lum / maxf(0.05, base_lum), 0.70, 1.12)
-							if lum_s < 1.0:
-								dup.albedo_color = Color(clampf(lum_s * 1.03, 0.68, 1.0), clampf(lum_s * 0.97, 0.64, 1.0), clampf(lum_s * 0.93, 0.60, 1.0), 1.0)
-							else:
-								dup.albedo_color = Color(clampf(lum_s * 1.02, 1.0, 1.14), clampf(lum_s * 0.99, 1.0, 1.10), clampf(lum_s * 0.98, 1.0, 1.09), 1.0)
+							# Calibrated against remastered Indonesian base texture (#CA8E5E)
+							var base_col := Color.html("#CA8E5E")
+							var scale_r := clampf(skin_col.r / maxf(0.05, base_col.r), 0.70, 1.25)
+							var scale_g := clampf(skin_col.g / maxf(0.05, base_col.g), 0.70, 1.25)
+							var scale_b := clampf(skin_col.b / maxf(0.05, base_col.b), 0.70, 1.25)
+							dup.albedo_color = Color(scale_r, scale_g, scale_b, 1.0)
 						mi.set_surface_override_material(s, dup)
 	for child in node.get_children():
 		_apply_skin_tint(child, skin_col)

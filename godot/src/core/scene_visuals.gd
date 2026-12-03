@@ -109,8 +109,11 @@ static func apply_unified_material_pass(
 						else:
 							sm.metallic = 0.0
 							if "skin" in m_low or "body" in m_low:
-								sm.roughness = maxf(sm.roughness, 0.72)
-								sm.metallic_specular = 0.18
+								sm.roughness = clampf(sm.roughness * 0.95, 0.705, 0.78)
+								sm.metallic_specular = 0.24
+								sm.rim_enabled = true
+								sm.rim = 0.20
+								sm.rim_tint = 0.45
 							elif "hair" in m_low or "bob_with_bangs" in m_low or "katherine" in m_low or "braid_bun" in m_low:
 								sm.roughness = maxf(sm.roughness, 0.72)
 								sm.metallic_specular = minf(sm.metallic_specular, 0.20)
@@ -189,8 +192,11 @@ static func apply_character_polish(node: Node) -> void:
 					sm.rim_tint = 0.35
 					var rname := sm.resource_name.to_lower()
 					if "skin" in rname or "body" in rname:
-						sm.roughness = maxf(sm.roughness, 0.72)
-						sm.metallic_specular = 0.18
+						sm.roughness = clampf(sm.roughness * 0.95, 0.705, 0.78)
+						sm.metallic_specular = 0.24
+						sm.rim_enabled = true
+						sm.rim = 0.20
+						sm.rim_tint = 0.45
 					elif "hair" in rname or "bob_with_bangs" in rname or "katherine" in rname or "braid_bun" in rname:
 						sm.roughness = maxf(sm.roughness, 0.72)
 						sm.metallic_specular = minf(sm.metallic_specular, 0.20)

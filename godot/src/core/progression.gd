@@ -166,7 +166,7 @@ static func create_player_save() -> Dictionary:
 		"onboarding_done": false,
 		"player_name": "Mbak Sari",
 		"starter_style": "cepol",
-		"skin_hex": "#C68B59",
+		"skin_hex": "#CA8E5E",
 		"last_rent_day": 0,
 		"pending_rent_rp": 0,
 		"mood": 65,
@@ -251,7 +251,7 @@ static func complete_onboarding(save: Dictionary, raw_name: String, starter_styl
 	if clean_name.is_empty():
 		clean_name = "Mbak Sari"
 	var clean_style := "hijab" if starter_style == "hijab" else "cepol"
-	var clean_skin := skin_hex if Color.html_is_valid(skin_hex) else "#C68B59"
+	var clean_skin := skin_hex if Color.html_is_valid(skin_hex) else "#CA8E5E"
 	var clean_col := outfit_color_hex if Color.html_is_valid(outfit_color_hex) else "#4E7D63"
 	var nxt := save.duplicate(true)
 	nxt["onboarding_done"] = true

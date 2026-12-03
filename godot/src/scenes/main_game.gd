@@ -247,7 +247,7 @@ var _ob_btn_start: Button
 var _ob_btn_lang: Button
 var _ob_skin_btns: Array = []
 var _ob_style := "cepol"
-var _ob_skin := "#B87A4B"
+var _ob_skin := "#CA8E5E"
 var _ob_color := "#4E7D63"
 var _call_banner: PanelContainer
 var _call_portrait: TextureRect
@@ -595,7 +595,7 @@ func _play_sfx(wav: AudioStreamWAV) -> void:
 
 func _get_player_portrait_tex(mood: String = "neutral") -> Texture2D:
 	return Portraits.get_player_portrait(
-		String(_save.get("skin_hex", "#B87A4B")),
+		String(_save.get("skin_hex", "#CA8E5E")),
 		String(_save.get("outfit_color_hex", "#4E7D63")),
 		String(_save.get("starter_style", "cepol")),
 		mood
@@ -787,7 +787,7 @@ func _load_stage_glb(glb_path: String) -> void:
 func _sync_player_outfit() -> void:
 	var oid := String(_save.get("equipped_outfit_id", "starter_kasual"))
 	var hex := String(_save.get("outfit_color_hex", "#4E7D63"))
-	var skin_hex := String(_save.get("skin_hex", "#B87A4B"))
+	var skin_hex := String(_save.get("skin_hex", "#CA8E5E"))
 	var model_path := Progression.resolve_player_model_path(_save)
 	player.load_outfit(oid, model_path, hex, skin_hex)
 	SceneVisuals.apply_unified_material_pass(player, false, false, _ensure_outline(), _actor_mat_cache)
@@ -5002,9 +5002,9 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	skin_row.add_theme_constant_override("separation", 8)
 	_ob_skin_btns.clear()
 	for sk_cfg in [
-		{"id": "Kuning", "en": "Fair", "hex": "#D49E72"},
-		{"id": "Sawo Matang", "en": "Sawo", "hex": "#B87A4B"},
-		{"id": "Manis", "en": "Deep", "hex": "#8F5733"},
+		{"id": "Kuning", "en": "Fair", "hex": "#EBB894"},
+		{"id": "Sawo Matang", "en": "Sawo", "hex": "#CA8E5E"},
+		{"id": "Manis", "en": "Deep", "hex": "#A86C42"},
 	]:
 		var h := String(sk_cfg["hex"])
 		var sk_c := Color.html(h)
@@ -6615,7 +6615,7 @@ func _open_onboarding() -> void:
 	if _title_wrap != null:
 		_title_wrap.visible = false
 	_ob_style = String(_save.get("starter_style", "cepol"))
-	_ob_skin = String(_save.get("skin_hex", "#B87A4B"))
+	_ob_skin = String(_save.get("skin_hex", "#CA8E5E"))
 	_ob_color = String(_save.get("outfit_color_hex", "#4E7D63"))
 	if _ob_name_edit != null:
 		_ob_name_edit.text = String(_save.get("player_name", "Mbak Sari"))
