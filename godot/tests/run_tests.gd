@@ -2564,5 +2564,23 @@ func _initialize() -> void:
 	var leg_deep := SaveStore.sanitize({"skin_hex": "#8F5733"})
 	_assert_eq(String(leg_deep.get("skin_hex", "")), "#A86C42", "Legacy deep #8F5733 migrates to #A86C42")
 
+	# 67. Browser Fluidity & Vibrant Tropical Indonesian Grading
+	var env_test := Environment.new()
+	env_test.tonemap_mode = Environment.TONE_MAPPER_AGX
+	ArtAtmosphere.apply_lighting(null, null, env_test, "siang", "cerah", "home")
+	_assert_eq(env_test.tonemap_mode, Environment.TONE_MAPPER_AGX, "Atmosphere preserves AgX tonemapper without runtime recompile")
+	_assert_true(env_test.adjustment_saturation >= 1.25, "Atmosphere siang saturation boosted to >= 1.25 for tropical vibrancy")
+
+	var env_pagi := Environment.new()
+	ArtAtmosphere.apply_lighting(null, null, env_pagi, "pagi", "cerah", "home")
+	_assert_true(env_pagi.adjustment_saturation >= 1.22, "Atmosphere pagi saturation boosted to >= 1.22")
+
+	var env_sore := Environment.new()
+	ArtAtmosphere.apply_lighting(null, null, env_sore, "sore", "cerah", "home")
+	_assert_true(env_sore.adjustment_saturation >= 1.24, "Atmosphere sore saturation boosted to >= 1.24")
+
+	var sh_code := FileAccess.get_file_as_string("res://shaders/hd_sharpen.gdshader")
+	_assert_true(not ("warm_tint" in sh_code), "hd_sharpen does not use muddy warm_tint desaturation")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

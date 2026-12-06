@@ -2128,6 +2128,22 @@ func _on_viewport_size_changed() -> void:
 			var target_scale := Vector2i(720, clampi(int(round(720.0 * w_sz.y / w_sz.x)), 960, 1800)) if w_sz.x < w_sz.y else Vector2i(1280, 720)
 			if win_node.content_scale_size != target_scale:
 				win_node.content_scale_size = target_scale
+
+		var vp := get_viewport()
+		var is_touch := DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+		var is_narrow := (w_sz.x < w_sz.y) or (w_sz.x < 900.0)
+		var sp := get_node_or_null("SharpenPost") as CanvasLayer
+		if is_touch and is_narrow:
+			vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+			vp.scaling_3d_scale = 0.82
+			RenderingServer.directional_shadow_atlas_set_size(1024, true)
+			if sp != null:
+				sp.visible = false
+		else:
+			vp.scaling_3d_scale = 1.0
+			RenderingServer.directional_shadow_atlas_set_size(2048, true)
+			if sp != null:
+				sp.visible = true
 	_apply_mobile_safe_area()
 	if _phone_os_wrap != null and _phone_os_wrap.visible:
 		_render_phone_app()

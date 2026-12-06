@@ -27,7 +27,6 @@ void fragment() {
 	vec2 uv_centered = SCREEN_UV - vec2(0.5);
 	float dist = dot(uv_centered, uv_centered);
 	float vig = 1.0 - smoothstep(0.18, 0.72, dist) * vignette_strength;
-	vec3 warm_tint = mix(vec3(0.96, 0.90, 0.84), vec3(1.0), vig);
 
-	COLOR = vec4(sharpened * vig * warm_tint, 1.0);
+	COLOR = vec4(sharpened * vig, 1.0);
 }
