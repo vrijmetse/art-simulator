@@ -151,6 +151,46 @@ func _initialize() -> void:
 			game._refresh_hud()
 			await process_frame
 			await _snap(out_path)
+		"s11_decor":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._open_kos_modal("decor")
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
+		"s12_map":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._open_map_modal()
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
+		"s12_missions":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._open_retention_modal()
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
+		"s13_settings":
+			game._save["onboarding_done"] = true
+			game._save["guide_seen"] = true
+			if game._title_wrap != null:
+				game._title_wrap.visible = false
+			game._enter_home_mode()
+			game._open_settings_modal()
+			game._refresh_hud()
+			await process_frame
+			await _snap(out_path)
 		_:
 			game._open_title_screen()
 			await process_frame
