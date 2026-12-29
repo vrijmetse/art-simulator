@@ -1,6 +1,6 @@
 # Asset Credits & Licenses
 
-**Release provenance ledger:** the exhaustive per-file inventory is [`docs/release/ASSET_PROVENANCE_LEDGER.md`](docs/release/ASSET_PROVENANCE_LEDGER.md) with SHA-256 hashes in [`docs/release/ASSET_PROVENANCE_LEDGER.json`](docs/release/ASSET_PROVENANCE_LEDGER.json). It covers all 823 non-generated source files under `godot/assets` (822 asset entries plus one licence text), and records **15 unresolved character GLBs** and **two open provenance blockers**. It is not a legal clearance.
+**Release provenance ledger:** the exhaustive per-file inventory is [`docs/release/ASSET_PROVENANCE_LEDGER.md`](docs/release/ASSET_PROVENANCE_LEDGER.md) with SHA-256 hashes in [`docs/release/ASSET_PROVENANCE_LEDGER.json`](docs/release/ASSET_PROVENANCE_LEDGER.json). It covers all 823 non-generated source files under `godot/assets` (822 asset entries plus one licence text), and records **15 unresolved character GLBs** and **one open provenance blocker**. It is not a legal clearance.
 
 
 ## Kenney CC0 asset packs
@@ -65,13 +65,13 @@
 
 ## DejaVu Sans font
 - **Author:** DejaVu Fonts project; based on Bitstream Vera and Arev fonts (`https://github.com/dejavu-fonts/dejavu-fonts`)
-- **License:** Bitstream Vera + Arev font licences; DejaVu changes are public domain. Full text in [`docs/release/licenses/DejaVu-LICENSE.txt`](docs/release/licenses/DejaVu-LICENSE.txt)
+- **License:** Bitstream Vera + Arev font licences; DejaVu changes are public domain. Full text in [`godot/licenses/DejaVu-LICENSE.txt`](godot/licenses/DejaVu-LICENSE.txt)
 - **Files:** `godot/assets/fonts/DejaVuSans.ttf` (UI face)
 
 ## Licence notices to ship
 - Fraunces: [`godot/assets/fonts/Fraunces-OFL.txt`](godot/assets/fonts/Fraunces-OFL.txt)
-- DejaVu: [`docs/release/licenses/DejaVu-LICENSE.txt`](docs/release/licenses/DejaVu-LICENSE.txt)
+- DejaVu: [`godot/licenses/DejaVu-LICENSE.txt`](godot/licenses/DejaVu-LICENSE.txt)
 
-The notice texts exist in the repository but are **not currently included in the packed PCK/APK/IPA builds**. The ledger records this as blocker `package-third-party-notices`; include both files in every store, Web and mobile distribution.
+Both notice texts are now included by the export filter in the current Web PCK, Android APK and iOS r20 PCK. The ledger verifies that the tracked Web PCK contains them; keep the export filters in place so every future store, Web and mobile build ships them.
 
 The exhaustive per-file ledger covers every source asset under `godot/assets/`. The **MakeHuman-derived character bases and hair** are credited above, but the third-party motion clips embedded in those character GLBs remain unresolved. Do not release those characters until the motion evidence or replacement is complete.

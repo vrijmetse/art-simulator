@@ -10,7 +10,7 @@ Source review date: 2026-12-29. This ledger covers every non-generated source fi
 - Inventoried files: **823** (822 asset entries and 1 licence text)
 - Cleared entries: **808**
 - Unresolved entries: **15**
-- Open provenance blockers: **2**
+- Open provenance blockers: **1**
 
 This is a complete inventory, not a legal clearance. The unresolved motion rights are a real release blocker and must not be treated as licensed.
 
@@ -36,7 +36,7 @@ This is a complete inventory, not a legal clearance. The unresolved motion right
 | `quaternius_nature` | Quaternius Stylized Nature MegaKit | CC0-1.0 | 41 | [https://quaternius.com/packs/stylizednaturemegakit.html](https://quaternius.com/packs/stylizednaturemegakit.html) |
 | `polyhaven` | Poly Haven PBR texture library | CC0-1.0 | 129 | [https://polyhaven.com/license](https://polyhaven.com/license) |
 | `fraunces` | Fraunces display font | SIL OFL 1.1 | 4 | [https://github.com/undercasetype/Fraunces](https://github.com/undercasetype/Fraunces) · notice: `godot/assets/fonts/Fraunces-OFL.txt` |
-| `dejavu` | DejaVu Sans font | Bitstream Vera + Arev font licences (DejaVu changes public domain) | 1 | [https://github.com/dejavu-fonts/dejavu-fonts](https://github.com/dejavu-fonts/dejavu-fonts) · notice: `docs/release/licenses/DejaVu-LICENSE.txt` |
+| `dejavu` | DejaVu Sans font | Bitstream Vera + Arev font licences (DejaVu changes public domain) | 1 | [https://github.com/dejavu-fonts/dejavu-fonts](https://github.com/dejavu-fonts/dejavu-fonts) · notice: `godot/licenses/DejaVu-LICENSE.txt` |
 
 ## File categories
 
@@ -104,22 +104,12 @@ The third-party motion-capture rights for character clips Idle, Jump, Talk, Turn
 - `godot/assets/models/char_pelajar.glb`
 - `godot/assets/models/char_rina.glb`
 
-### `package-third-party-notices` — **open**
-
-The Fraunces OFL and DejaVu font licence texts exist in the repository but are not currently included in the packed PCK/APK/IPA builds.
-
-**Needed:** Ship both licence notices with every store/Web/mobile distribution; make the packaging step part of the release build.
-
-**Affected:**
-- `godot/assets/fonts/Fraunces-OFL.txt`
-- `docs/release/licenses/DejaVu-LICENSE.txt`
-
 ## Notices
 
 | Source | Notice file | SHA-256 | Packaging |
 |---|---|---|---|
-| `fraunces` | `godot/assets/fonts/Fraunces-OFL.txt` | `bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b` | not included in the current PCK/APK/IPA; include in the release distribution |
-| `dejavu` | `docs/release/licenses/DejaVu-LICENSE.txt` | `7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93` | not included in the current PCK/APK/IPA; include in the release distribution |
+| `fraunces` | `godot/assets/fonts/Fraunces-OFL.txt` | `bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b` | included in the tracked Web PCK; export filter is also configured for Android and iOS |
+| `dejavu` | `godot/licenses/DejaVu-LICENSE.txt` | `7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93` | included in the tracked Web PCK; export filter is also configured for Android and iOS |
 
 CC0 sources do not require attribution, but their source identity is recorded above. The two font notices must accompany the font files in the distributed app and store materials.
 
@@ -132,7 +122,7 @@ CC0 sources do not require attribution, but their source identity is recorded ab
 - **`quaternius_nature`:** Trees, bushes and flowers (for example common-tree-1/2 and bush-common-flowers) are imported into the garden and street stages.
 - **`polyhaven`:** Raw maps live in textures/polyhaven; derived and tinted _ph_ maps are baked into stage materials.
 - **`fraunces`:** Fraunces-Display and Fraunces-Semibold are static instances used for display headings and the project wordmark. The notice must accompany the distributed font.
-- **`dejavu`:** DejaVuSans.ttf is the project UI face. Its notice must accompany the distributed font.
+- **`dejavu`:** DejaVuSans.ttf is the project UI face. Its notice is packaged with the Godot exports.
 - **`unclassified`:** This file does not match a known source family. Classify it in scripts/asset_provenance.py before release.
 
 ## Regenerate / check

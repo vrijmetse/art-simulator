@@ -4,19 +4,19 @@
 
 **Built:** 2026-12-29 on macOS arm64, Xcode 27.0 (27A266a), Godot 4.7.2.stable.official.ed1daf0bf.
 
-## Current artifact (r19)
+## Current artifact (r20)
 
 | Field | Value |
 |---|---|
 | Bundle identifier | `id.co.shr.artsimulator` |
 | Version | `1.6.0` / build `16` |
 | Configuration | Release, arm64 |
-| Runtime pack SHA-256 | `015eff26011d40b60f06cff8286f21f967bb9092dee67b4b8ca1d76487822a12` |
-| Runtime pack size | 76,853,400 bytes |
+| Runtime pack SHA-256 | `9eb9218be8c2ec1ebfbcecf1ff59d968f723e01096d61002166907446cdbac25` |
+| Runtime pack size | 76,866,756 bytes |
 | App binary size | 63,341,344 bytes |
 | App bundle size | 135 MiB |
 | Signing | `Apple Development: abiieez@gmail.com (JUXR27P7D4)`, team `TKRZU4477P` (Personal Team) |
-| Archive path (local, untracked) | `/tmp/art-quality-audit/godot/r46-ios/ART-Simulator-r19.xcarchive` |
+| Archive path (local, untracked) | `/tmp/art-quality-audit/godot/r48-ios/ART-Simulator-r20.xcarchive` |
 | Reproducible build script | `scripts/export_ios.sh` |
 
 ### Verified
@@ -30,13 +30,13 @@
 
 ### What the current pack contains
 
-The r19 pack is built from the current project, including **Text & UI Size** (100% / 115% / 130%, persisted `ui_scale`, applied at boot and after reset); **Surat dari Kampung** (the 22nd phone app, twelve bilingual family letters, 24 reply choices and the unread-letter badge); the eighth walkable area, **Kantor Agensi ART**, with its Papan Karier board, daily consultation and rotating bilingual tips; the eight-destination map with a responsive grid; Pasar Pagi, Balai Warga, Taman Bibit and the original customer-side Warung Bu Tini; seasonal Ramadhan/Lebaran events and hall dressing; the drawn side-activity boards; the 30-stamp Papan Rezeki board; ambient neighborhood small talk and reactions; the adaptive layered audio mix; the shared UI token ramp; live ID/EN re-localization; and the 30 px touch-scroll deadzone/drag pass-through fix. Those are source/pack contents, **not runtime observations on an iPhone**.
+The r20 pack is built from the current project and adds the packaged **Fraunces OFL and DejaVu licence notices** to the build; it includes **Text & UI Size** (100% / 115% / 130%, persisted `ui_scale`, applied at boot and after reset); **Surat dari Kampung** (the 22nd phone app, twelve bilingual family letters, 24 reply choices and the unread-letter badge); the eighth walkable area, **Kantor Agensi ART**, with its Papan Karier board, daily consultation and rotating bilingual tips; the eight-destination map with a responsive grid; Pasar Pagi, Balai Warga, Taman Bibit and the original customer-side Warung Bu Tini; seasonal Ramadhan/Lebaran events and hall dressing; the drawn side-activity boards; the 30-stamp Papan Rezeki board; ambient neighborhood small talk and reactions; the adaptive layered audio mix; the shared UI token ramp; live ID/EN re-localization; and the 30 px touch-scroll deadzone/drag pass-through fix. Those are source/pack contents, **not runtime observations on an iPhone**.
 
-The r19 pack is 2,252,168 bytes larger than the installed r15 pack (74,601,232 bytes, SHA-256 `0ac22624afb70aa804a3cb5fa96978ccc0a7e33c3c4f3e534af1f5e701398da6`). The *r15* pack is the one still installed on the physical device and is stale; it predates the 28–29 December additions, including the career office.
+The r20 pack is 2,265,524 bytes larger than the installed r15 pack (74,601,232 bytes, SHA-256 `0ac22624afb70aa804a3cb5fa96978ccc0a7e33c3c4f3e534af1f5e701398da6`). The *r15* pack is the one still installed on the physical device and is stale; it predates the 28–29 December additions, including the career office.
 
 ## Device and simulator status
 
-- **Physical iPhone:** The earlier r15 archive was installed and launched on the physical iPhone 12 named "iPhone 25" (iOS 27.2.1) on 28 December. At the time of the r19 build, `xcrun devicectl` still did not list that device as available, so **r19 was not installed or launched**. The installed app remains the stale r15 pack. No on-device frame pacing, thermal, battery, audio or touch validation applies to r19.
+- **Physical iPhone:** The earlier r15 archive was installed and launched on the physical iPhone 12 named "iPhone 25" (iOS 27.2.1) on 28 December. At the time of the r20 build, `xcrun devicectl` still did not list that device as available, so **r20 was not installed or launched**. The installed app remains the stale r15 pack. No on-device frame pacing, thermal, battery, audio or touch validation applies to r20.
 - **iOS 27 simulator:** No runtime smoke was possible with the Godot 4.7.2 iOS template. Its `ios-arm64_x86_64-simulator` slice advertises arm64 in `Info.plist`, but `libgodot.a` in that slice is physically **x86_64-only**. Linking for the arm64 iPhone 18 Pro simulator fails; an x86_64 simulator build succeeds, but `simctl install` rejects it on the Apple Silicon host ("Needs to be Updated"). Do not repeat these attempts unless the engine/template changes.
 
 ## Local workarounds, not store readiness
@@ -53,8 +53,8 @@ cd /Users/mustafa/IdeaProjects/art-simulator
 GODOT_BIN=/path/to/Godot \
 GODOT_HOME=/path/to/isolated-godot-home-with-ios-template \
 IOS_TEAM_ID=<apple-development-team-id> \
-IOS_OUTPUT_DIR=/tmp/art-quality-audit/godot/r46-ios \
-IOS_ARCHIVE_NAME=ART-Simulator-r19.xcarchive \
+IOS_OUTPUT_DIR=/tmp/art-quality-audit/godot/r48-ios \
+IOS_ARCHIVE_NAME=ART-Simulator-r20.xcarchive \
 bash scripts/export_ios.sh
 ```
 
@@ -62,14 +62,16 @@ The script writes `godot-export.log` and `xcodebuild-archive.log` beside the out
 
 ## Not established by this artifact
 
-- Installation, launch or any runtime observation of r19 on a physical iPhone or simulator.
+- Installation, launch or any runtime observation of r20 on a physical iPhone or simulator.
 - Production distribution signing, App Store Connect upload, TestFlight or App Store review.
-- iPhone frame pacing, thermal behaviour, battery use, audio listening or touch validation for r19.
+- iPhone frame pacing, thermal behaviour, battery use, audio listening or touch validation for r20.
 - A production live-operations endpoint, real ads/IAP, or completion of the remaining release blockers.
 
 ---
 
 ## Historical artifacts (superseded)
+
+**r19** was built on 29 December with the Text & UI Size build: pack 76,853,400 bytes, SHA-256 `015eff26011d40b60f06cff8286f21f967bb9092dee67b4b8ca1d76487822a12`, archive `/tmp/art-quality-audit/godot/r46-ios/ART-Simulator-r19.xcarchive`. It predates packaged licence notices and is superseded by r20. It was never installed.
 
 **r18** was built on 29 December with the family-letters build: pack 76,852,456 bytes, SHA-256 `28db9e9bf10d44d8d3e7e67a1d33ad1737dc092d8eac889604586db99f9adcfc`, archive `/tmp/art-quality-audit/godot/r44-ios/ART-Simulator-r18.xcarchive`. It predates Text & UI Size and is superseded by r19. It was never installed.
 

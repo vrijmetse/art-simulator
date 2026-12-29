@@ -43,10 +43,10 @@
     "ui_controls_checked": 1123,
     "contrast_controls_checked": 995,
     "worst_contrast_ratio": 4.54,
-    "perf_avg_ms": 5.2,
-    "perf_p95_ms": 9.5,
+    "perf_avg_ms": 6.8,
+    "perf_p95_ms": 10.1,
     "max_draw_calls": 599,
-    "max_primitives": 185481,
+    "max_primitives": 173472,
     "texture_vram_mb": 148.8,
     "audio_streams_audited": 138,
     "audio_cues": 126,
@@ -759,8 +759,8 @@
   "latest_update_date": "2026-12-29",
   "android_debug_build": {
     "artifact": "build/art-simulator-debug.apk",
-    "sha256": "038c21d8a0a023a4ca6532f12faf50661fabe9e3bd3977d386a00b06645388da",
-    "size_bytes": 134465699,
+    "sha256": "8ca98f018dc542ea75d7f16c81e2e52a1512e6742a56d0cc9f5da095ebd9c3a1",
+    "size_bytes": 134469957,
     "version": "1.6.0",
     "version_code": 16,
     "built": "2026-12-29",
@@ -768,15 +768,11 @@
     "device": "cached AVD art_r38, Android 16 / API 36, arm64, 1280x720 (existing Day 1 save restored byte-for-byte)",
     "verified_path": [
       "title",
-      "settings",
-      "settings_body_swipe_to_text_ui_size",
-      "text_ui_size_100",
-      "text_ui_size_115",
-      "text_ui_size_130",
-      "force_stop_relaunch",
-      "text_ui_size_130_persisted",
-      "process_alive",
-      "current_build_audio_backend_log"
+      "launch",
+      "imported_ogg_backend_log",
+      "fatal_script_error_scan",
+      "original_save_unchanged",
+      "licence_notices_in_apk"
     ],
     "audio_backend": "imported_ogg",
     "audio_backend_log": "[ART audio] backend=imported_ogg imported_bank_assets=138",
@@ -819,7 +815,7 @@
     ],
     "audio_active_track_observed_build_sha256": "6b7e0e28be83b1128cea8993d39c22bca112fad7cab1adedd25cc68c3508afba",
     "touch_scroll_emulator_validated_build_sha256": "6b7e0e28be83b1128cea8993d39c22bca112fad7cab1adedd25cc68c3508afba",
-    "touch_scroll_current_build_emulator_rerun": true,
+    "touch_scroll_current_build_emulator_rerun": false,
     "current_build_audio_backend_log_verified": true,
     "round43_verified_path": [
       "title",
@@ -860,11 +856,34 @@
     "round44_verified_build_sha256": "75258a741e64d63133d6e1cb72d0e991843ff0b44ac0de697683c49662bdd092",
     "settings_text_scale_emulator_validated": true,
     "settings_text_scale_persistence_validated": true,
-    "settings_text_scale_original_save_restored_sha256": "8326984baa574b5da498044bd34639e1bae4bfe557f6a8ceb7aef159ed9ea165"
+    "settings_text_scale_original_save_restored_sha256": "8326984baa574b5da498044bd34639e1bae4bfe557f6a8ceb7aef159ed9ea165",
+    "round46_verified_build_sha256": "038c21d8a0a023a4ca6532f12faf50661fabe9e3bd3977d386a00b06645388da",
+    "round46_verified_path": [
+      "title",
+      "settings",
+      "settings_body_swipe_to_text_ui_size",
+      "text_ui_size_100",
+      "text_ui_size_115",
+      "text_ui_size_130",
+      "force_stop_relaunch",
+      "text_ui_size_130_persisted",
+      "process_alive",
+      "current_build_audio_backend_log"
+    ],
+    "round48_verified_build_sha256": "8ca98f018dc542ea75d7f16c81e2e52a1512e6742a56d0cc9f5da095ebd9c3a1",
+    "round48_launch_checked": true,
+    "round48_license_packaging_only": true,
+    "licence_notices_packaged": true,
+    "licence_notice_entries": [
+      "assets/assets/fonts/Fraunces-OFL.txt",
+      "assets/licenses/DejaVu-LICENSE.txt"
+    ],
+    "touch_scroll_round46_build_emulator_rerun": true,
+    "settings_text_scale_emulator_validated_build_sha256": "038c21d8a0a023a4ca6532f12faf50661fabe9e3bd3977d386a00b06645388da"
   },
   "ios_build": {
     "artifact_kind": "development archive",
-    "archive_path": "/tmp/art-quality-audit/godot/r46-ios/ART-Simulator-r19.xcarchive",
+    "archive_path": "/tmp/art-quality-audit/godot/r48-ios/ART-Simulator-r20.xcarchive",
     "build_script": "scripts/export_ios.sh",
     "built": "2026-12-29",
     "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
@@ -874,8 +893,8 @@
     "configuration": "Release",
     "architecture": "arm64",
     "bundle_identifier": "id.co.shr.artsimulator",
-    "pck_sha256": "015eff26011d40b60f06cff8286f21f967bb9092dee67b4b8ca1d76487822a12",
-    "pck_size_bytes": 76853400,
+    "pck_sha256": "9eb9218be8c2ec1ebfbcecf1ff59d968f723e01096d61002166907446cdbac25",
+    "pck_size_bytes": 76866756,
     "app_binary_bytes": 63341344,
     "app_bundle_mib": 135,
     "signing_identity": "Apple Development: abiieez@gmail.com (JUXR27P7D4)",
@@ -901,8 +920,15 @@
     "evidence": "docs/release/IOS_BUILD_EVIDENCE.md",
     "production_signed": false,
     "requires_production_signing": true,
-    "revision": "r19",
+    "revision": "r20",
     "superseded_uninstalled_archives": [
+      {
+        "revision": "r19",
+        "pck_size_bytes": 76853400,
+        "pck_sha256": "015eff26011d40b60f06cff8286f21f967bb9092dee67b4b8ca1d76487822a12",
+        "installed": false,
+        "reason": "predates packaged font notices"
+      },
       {
         "revision": "r18",
         "pck_size_bytes": 76852456,
@@ -928,17 +954,24 @@
     "r16_superseded": true,
     "r17_superseded": true,
     "r18_superseded": true,
-    "r19_installed": false
+    "r19_installed": false,
+    "r19_superseded": true,
+    "r20_installed": false,
+    "licence_notices_packaged": true,
+    "licence_notice_entries": [
+      "assets/fonts/Fraunces-OFL.txt",
+      "licenses/DejaVu-LICENSE.txt"
+    ]
   },
   "web_build": {
     "tracked_path": "web-dist",
     "refreshed": "2026-12-29",
     "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
-    "index_html_sha256": "514edb72801dbdaff6084a9859c5b60add528987c85b240901d50dc18c44846a",
-    "index_pck_sha256": "11d353701dfe9a86ba0c849f947403026948962f61bd24567e61eecf7e9b2288",
-    "index_pck_bytes": 75042456,
-    "index_pck_files": 896,
-    "index_pck_gzip_wire_bytes": 54672162,
+    "index_html_sha256": "50bdd7a2c10e336fd542447b8aa7735457a3cbc52121f7485713e76bdee31b34",
+    "index_pck_sha256": "55c8a8e7ba71766e5656ff40179db96a2fc6dacc513b10f2512d6c6e56a5fdb0",
+    "index_pck_bytes": 75055812,
+    "index_pck_files": 898,
+    "index_pck_gzip_wire_bytes": 54677954,
     "index_pck_gzip_encoding": "gzip",
     "index_pck_4g_eta_s": 36.45,
     "index_wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
@@ -954,13 +987,13 @@
       "passed": true,
       "index_status": 200,
       "pck_status": 200,
-      "pck_wire_bytes": 54672162,
+      "pck_wire_bytes": 54677954,
       "pck_encoding": "gzip",
       "sw_has_skip_waiting": true,
       "sw_has_clients_claim": true,
       "canvas_w": 1280,
       "canvas_h": 463,
-      "cold_load_s": 20.48,
+      "cold_load_s": 17.74,
       "mobile_canvas_css_w": 390,
       "mobile_canvas_css_h": 844,
       "console_errors": [],
@@ -976,14 +1009,19 @@
     "evidence": "docs/release/WEB_BUILD_EVIDENCE.md",
     "includes_walkable_areas": 8,
     "includes_career_office": true,
-    "index_service_worker_sha256": "11b52a475a99a2ad0f627b675d6244a00ddd27f847ca5f631be823a0ab2c92e7",
+    "index_service_worker_sha256": "4d6ab3f2a208cb0813a4017053bed06d0a92db7ffcae9d020f7da85052db22d0",
     "index_js_sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba",
     "includes_family_letters": true,
     "includes_phone_apps": 22,
-    "includes_text_ui_size": true
+    "includes_text_ui_size": true,
+    "includes_license_notices": true,
+    "licence_notice_entries": [
+      "assets/fonts/Fraunces-OFL.txt",
+      "licenses/DejaVu-LICENSE.txt"
+    ]
   },
-  "latest_round": 47,
-  "final_gate_report": "/tmp/art-quality-audit/r47-web-gate.json",
+  "latest_round": 48,
+  "final_gate_report": "/tmp/art-quality-audit/r48-web-gate.json",
   "public_deletion_route": {
     "status": "implemented_and_tested_on_reference_service_not_published",
     "gate13_still_fail": true,
@@ -1126,8 +1164,7 @@
     "unresolved_entries": 15,
     "python_tests_total": 23,
     "open_blockers": [
-      "character-motion-licence",
-      "package-third-party-notices"
+      "character-motion-licence"
     ],
     "unresolved_character_glbs": [
       "godot/assets/models/char_agus.glb",
@@ -1159,7 +1196,7 @@
     ],
     "notices": [
       "godot/assets/fonts/Fraunces-OFL.txt",
-      "docs/release/licenses/DejaVu-LICENSE.txt"
+      "godot/licenses/DejaVu-LICENSE.txt"
     ],
     "source_file_counts": {
       "project": 785,
@@ -1188,6 +1225,17 @@
       "third_party_texture_source": 24
     },
     "scope": "godot/assets source files; excludes .import/.uid metadata, raw authoring inputs, legacy public/ prototype, docs and raw benchmark extraction",
-    "legacy_public_assets_in_release_scope": false
+    "legacy_public_assets_in_release_scope": false,
+    "notices_packaged_in_web_pck": true,
+    "notice_packaging": {
+      "godot/assets/fonts/Fraunces-OFL.txt": {
+        "web_pck_included": true,
+        "project_path": "assets/fonts/Fraunces-OFL.txt"
+      },
+      "godot/licenses/DejaVu-LICENSE.txt": {
+        "web_pck_included": true,
+        "project_path": "licenses/DejaVu-LICENSE.txt"
+      }
+    }
   }
 }

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSET_DIR = ROOT / "godot" / "assets"
 JSON_PATH = ROOT / "docs" / "release" / "ASSET_PROVENANCE_LEDGER.json"
 MD_PATH = ROOT / "docs" / "release" / "ASSET_PROVENANCE_LEDGER.md"
+WEB_PCK_PATH = ROOT / "web-dist" / "index.pck"
 SCHEMA = "art-asset-provenance/1"
 REVIEWED_ON = "2026-12-29"
 IGNORED_SUFFIXES = {".import", ".uid"}
@@ -118,9 +119,9 @@ SOURCE_CATALOG: dict[str, dict[str, Any]] = {
         "license": "Bitstream Vera + Arev font licences (DejaVu changes public domain)",
         "license_status": "cleared",
         "urls": ["https://github.com/dejavu-fonts/dejavu-fonts"],
-        "license_file": "docs/release/licenses/DejaVu-LICENSE.txt",
+        "license_file": "godot/licenses/DejaVu-LICENSE.txt",
         "notice_required": True,
-        "notes": "DejaVuSans.ttf is the project UI face. Its notice must accompany the distributed font.",
+        "notes": "DejaVuSans.ttf is the project UI face. Its notice is packaged with the Godot exports.",
     },
     "unclassified": {
         "name": "Unclassified source",
@@ -388,6 +389,17 @@ def _license_values(source_ids: list[str]) -> list[str]:
     return values
 
 
+def _web_pck_contains(project_paths: list[str]) -> dict[str, bool]:
+    """Check whether the tracked Web PCK contains the given project paths."""
+    if not WEB_PCK_PATH.is_file():
+        return {project_path: False for project_path in project_paths}
+    data = WEB_PCK_PATH.read_bytes()
+    return {
+        project_path: project_path.encode("utf-8") in data
+        for project_path in project_paths
+    }
+
+
 def build_ledger() -> dict[str, Any]:
     entries: list[dict[str, Any]] = []
     categories: Counter[str] = Counter()
@@ -420,6 +432,7 @@ def build_ledger() -> dict[str, Any]:
     unresolved_paths = [entry["path"] for entry in unresolved_entries]
 
     notices: list[dict[str, Any]] = []
+    notice_project_paths: list[str] = []
     for source_id in SOURCE_ORDER:
         source = SOURCE_CATALOG[source_id]
         license_file = source.get("license_file")
@@ -428,15 +441,29 @@ def build_ledger() -> dict[str, Any]:
         license_path = ROOT / license_file
         if not license_path.is_file():
             raise FileNotFoundError(f"Licence file is missing: {license_file}")
+        project_path = license_file.removeprefix("godot/")
+        notice_project_paths.append(project_path)
+        web_pck_included = False
         notices.append(
             {
                 "source": source_id,
                 "path": license_file,
+                "project_path": project_path,
                 "bytes": license_path.stat().st_size,
                 "sha256": sha256_file(license_path),
-                "packaging_status": "not included in the current PCK/APK/IPA; include in the release distribution",
+                "web_pck_included": web_pck_included,
+                "packaging_status": "pending verification",
             }
         )
+    notice_presence = _web_pck_contains(notice_project_paths)
+    for notice in notices:
+        notice["web_pck_included"] = notice_presence[notice["project_path"]]
+        notice["packaging_status"] = (
+            "included in the tracked Web PCK; export filter is also configured for Android and iOS"
+            if notice["web_pck_included"]
+            else "not included in the tracked Web PCK; include in the release distribution"
+        )
+    all_notices_packaged = all(notice["web_pck_included"] for notice in notices)
 
     motion_affected = [
         {
@@ -457,15 +484,16 @@ def build_ledger() -> dict[str, Any]:
                 "needed": "Obtain written licence evidence from the upstream motion source, or replace the five imported clips with project-authored motion. Clean and Celebrate are already project-authored.",
             }
         )
-    open_blockers += [
-        {
-            "id": "package-third-party-notices",
-            "status": "open",
-            "summary": "The Fraunces OFL and DejaVu font licence texts exist in the repository but are not currently included in the packed PCK/APK/IPA builds.",
-            "affected": [notice["path"] for notice in notices],
-            "needed": "Ship both licence notices with every store/Web/mobile distribution; make the packaging step part of the release build.",
-        },
-    ]
+    if not all_notices_packaged:
+        open_blockers.append(
+            {
+                "id": "package-third-party-notices",
+                "status": "open",
+                "summary": "The Fraunces OFL and DejaVu font licence texts are not all present in the packed PCK/APK/IPA builds.",
+                "affected": [notice["path"] for notice in notices if not notice["web_pck_included"]],
+                "needed": "Ship both licence notices with every store/Web/mobile distribution; make the packaging step part of the release build.",
+            }
+        )
     unclassified = [
         entry for entry in unresolved_entries if "charkit_motion" not in entry["sources"]
     ]
@@ -521,6 +549,7 @@ def build_ledger() -> dict[str, Any]:
         "unresolved_entries": unresolved_paths,
         "open_blockers": open_blockers,
         "notices": notices,
+        "notices_packaged_in_web_pck": all_notices_packaged,
         "entries": entries,
     }
 

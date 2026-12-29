@@ -73,15 +73,17 @@ class AssetProvenanceTests(unittest.TestCase):
             )
         blockers = {blocker["id"] for blocker in self.ledger["open_blockers"]}
         self.assertIn("character-motion-licence", blockers)
-        self.assertIn("package-third-party-notices", blockers)
+        self.assertNotIn("package-third-party-notices", blockers, "both font notice files must be in the shipped Web PCK")
         self.assertNotIn("unclassified-assets", blockers, "every release asset must be classified")
         notice_paths = {notice["path"] for notice in self.ledger["notices"]}
         self.assertIn("godot/assets/fonts/Fraunces-OFL.txt", notice_paths)
-        self.assertIn("docs/release/licenses/DejaVu-LICENSE.txt", notice_paths)
+        self.assertIn("godot/licenses/DejaVu-LICENSE.txt", notice_paths)
+        self.assertTrue(self.ledger["notices_packaged_in_web_pck"])
         for notice in self.ledger["notices"]:
             notice_path = ROOT / notice["path"]
             self.assertTrue(notice_path.is_file(), notice["path"])
             self.assertEqual(notice["sha256"], self.module.sha256_file(notice_path), notice["path"])
+            self.assertTrue(notice["web_pck_included"], notice["path"])
         self.assertIn("third-party motion capture", self.ledger["source_catalog"]["charkit_motion"]["notes"])
 
 

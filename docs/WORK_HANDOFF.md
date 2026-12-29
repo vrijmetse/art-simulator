@@ -1,24 +1,50 @@
 # Work handoff — ART Simulator
 
-**Snapshot:** 2026-12-29, after Round 47. **Goal remains active and the objective is not complete.**
+**Snapshot:** 2026-12-29, after Round 48. **Goal remains active and the objective is not complete.**
 
 ## Current verified state
 
 - TDD: **2,817 passed, 0 failed**.
-- Final gate: **11/11 offline suites** plus `suite_7_live_web`, hence **12/12 suites green** in `/tmp/art-quality-audit/r47-web-gate.json`; Vitest 48, **Python 23**, live-ops 25, smoke pass.
+- Final gate: **11/11 offline suites** plus `suite_7_live_web`, hence **12/12 suites green** in `/tmp/art-quality-audit/r48-web-gate.json`; Vitest 48, **Python 23**, live-ops 25, smoke pass.
 - UI/layout: **1,123 controls**, zero violations at the four standard viewports, plus **562 controls** in two 130% large-text passes with zero violations; contrast **995**, worst **4.54**; ID/EN LQA pass.
-- Performance: **nine stages**, **5.2 ms average / 9.5 ms p95** hidden-window in the final 12-suite Web-enabled gate; worst 599 draw calls, 185,481 primitives, 148.8 MB texture VRAM.
+- Performance: **nine stages**, **6.8 ms average / 10.1 ms p95** hidden-window in the final 12-suite Web-enabled gate; worst 599 draw calls, 173,472 primitives, 148.8 MB texture VRAM.
 - Captures: **49/49** scenes.
 - Audio audit: **138 generated streams plus 138 imported OGG bank assets**, both green. Android plays the imported bank; desktop/iOS keep the generated synth.
 - Source: **86 production GDScripts / 33,206 lines**; `main_game.gd` 11,275 lines; 610 `_t()` call sites.
-- Android test APK: current **Round 46** debug build, **1.6.0 / versionCode 16**, built 29 December, SHA-256 `038c21d8a0a023a4ca6532f12faf50661fabe9e3bd3977d386a00b06645388da`, 134,465,699 bytes, Godot debug certificate. Installed on cached AVD `art_r38`; runtime check covered launch, the title Settings menu, a body-swipe to **Text & UI Size**, cycling 100%→130% with a visibly larger modal and HUD, and persistence after force-stop/relaunch. Its launch logged `[ART audio] backend=imported_ogg imported_bank_assets=138` with no fatal or script errors. The original save was restored byte-for-byte (SHA-256 `8326984b…`). Round 44 remains the runtime evidence for saved-day home, map/office/Papan Karier, the phone-grid body-swipe, Surat Kampung and the seeded letter reply; those paths were not re-run this round./script errors. The Round 40 clean-AVD build retains onboarding-to-home, Warung Bu Tini, Settings/Buku Warung swipes and audio-toggle evidence.
-- iOS test archive: current **r19**, built and codesign-verified 29 December with `scripts/export_ios.sh`, Release arm64, Personal Team `TKRZU4477P`, pack 76,853,400 bytes, SHA-256 `015eff26011d40b60f06cff8286f21f967bb9092dee67b4b8ca1d76487822a12`. **Not installed or launched**; the device still has the stale r15 pack. See [IOS_BUILD_EVIDENCE.md](release/IOS_BUILD_EVIDENCE.md).
-- Web build: tracked `web-dist/` refreshed 29 December from the Round 46 tree; `index.pck` 75,042,456 bytes (54,672,162 bytes gzip wire), 896 PCK files, desktop S3TC/BPTC VRAM set, Android OGG bank excluded. Final Web-enabled gate 12/12; a Playwright run opened Settings, cycled **Text & UI Size** to 130% and confirmed persistence after reload with zero console errors. The Round 44 bundle remains the evidence for title → onboarding → home → phone grid → Surat Kampung. **Not production-deployed; no mobile-Web VRAM or human/visual review.** See [WEB_BUILD_EVIDENCE.md](release/WEB_BUILD_EVIDENCE.md).
+- Android test APK: current **Round 48** debug build, **1.6.0 / versionCode 16**, built 29 December, SHA-256 `8ca98f018dc542ea75d7f16c81e2e52a1512e6742a56d0cc9f5da095ebd9c3a1`, 134,469,957 bytes, Godot debug certificate. It rebuilds the Round 46 game code to package the Fraunces OFL and DejaVu notices inside the APK. Installed on cached AVD `art_r38` and launch-checked; startup logged `[ART audio] backend=imported_ogg imported_bank_assets=138` with no fatal/script errors, and the save matched SHA-256 `8326984b…`. The Round 46 build remains the runtime evidence for Settings, the body-swipe to **Text & UI Size**, the 100%→130% cycle and restart persistence; Round 44 remains evidence for saved-day home, the map, Kantor Agensi ART, the phone-grid swipe, Surat Kampung and the seeded reply. The Round 40 clean-AVD build retains onboarding, Warung Bu Tini, Settings/Buku Warung swipes and audio-toggle evidence.
+- iOS test archive: current **r20**, built and codesign-verified 29 December with `scripts/export_ios.sh`, Release arm64, Personal Team `TKRZU4477P`, pack 76,866,756 bytes, SHA-256 `9eb9218be8c2ec1ebfbcecf1ff59d968f723e01096d61002166907446cdbac25`. It packages the Fraunces/DejaVu notices. **Not installed or launched**; the device still has the stale r15 pack. See [IOS_BUILD_EVIDENCE.md](release/IOS_BUILD_EVIDENCE.md).
+- Web build: tracked `web-dist/` refreshed 29 December from the Round 48 tree; `index.pck` 75,055,812 bytes (54,677,954 bytes gzip wire), 898 PCK files, desktop S3TC/BPTC VRAM set, Android OGG bank excluded, Fraunces/DejaVu notices included. Final Web-enabled gate 12/12; the Round 46 bundle run opened Settings, cycled **Text & UI Size** to 130% and confirmed persistence after reload with zero console errors. The Round 44 bundle remains the evidence for title → onboarding → home → phone grid → Surat Kampung. **Not production-deployed; no mobile-Web VRAM or human/visual review.** See [WEB_BUILD_EVIDENCE.md](release/WEB_BUILD_EVIDENCE.md).
 - Public deletion route: the reference live-ops service now serves a self-contained bilingual **`GET /delete-account`** page (sign-in → optional JSON export → second password entry → irreversible confirmation → `POST /v1/account/delete`), with a configurable `ART_SUPPORT_CONTACT` and no-store/nosniff/CSP/frame-denial headers. Two new Python tests were added for this route (the suite is now **23** after the Round 47 provenance checks), and a clean local Playwright run covered sign-in, export, checkbox-gated deletion and post-delete login 401; the Python test covers wrong-password 403. **It is reference-only and not published at production HTTPS**, so public deployment, a real contact, policy/store links and a deletion SLA remain Gate 13 work.
-- Release asset provenance: [ASSET_PROVENANCE_LEDGER.md](release/ASSET_PROVENANCE_LEDGER.md) inventories **823** non-generated files under `godot/assets` (822 asset entries + 1 licence text), with SHA-256 hashes in [ASSET_PROVENANCE_LEDGER.json](release/ASSET_PROVENANCE_LEDGER.json). **808 are cleared; 15 character GLBs are unresolved** because their embedded Idle, Jump, Talk, Turn_L and Walk clips are third-party motion capture without licence evidence from the upstream char-kit/npcforge project. Two open blockers remain: `character-motion-licence` and `package-third-party-notices`. The inventory is complete; legal clearance is not.
+- Release asset provenance: [ASSET_PROVENANCE_LEDGER.md](release/ASSET_PROVENANCE_LEDGER.md) inventories **823** non-generated files under `godot/assets` (822 asset entries + 1 licence text), with SHA-256 hashes in [ASSET_PROVENANCE_LEDGER.json](release/ASSET_PROVENANCE_LEDGER.json). **808 are cleared; 15 character GLBs are unresolved** because their embedded Idle, Jump, Talk, Turn_L and Walk clips are third-party motion capture without licence evidence from the upstream char-kit/npcforge project. One open blocker remains: `character-motion-licence`. Both font notice texts are now packed in the Web PCK, Android APK and iOS r20 PCK. The inventory is complete; legal clearance is not.
 - Parity scorecard: **6 PASS / 7 PARTIAL / 2 FAIL** across 15 gates. Gates 13 and 15 remain FAIL. The goal is active.
 
-## Latest delivered slice — Release asset provenance ledger (Round 47)
+## Latest delivered slice — font notices packaged in every release artifact (Round 48)
+
+Round 47's ledger left two provenance blockers. Round 48 resolved the packaging blocker: the full Fraunces OFL and DejaVu font licence texts are now inside the built Web PCK, Android APK and iOS r20 PCK. The remaining blocker is the character-motion licence.
+
+### Implementation
+
+- Moved the DejaVu licence into the Godot project at `godot/licenses/DejaVu-LICENSE.txt`; the Fraunces notice remains at `godot/assets/fonts/Fraunces-OFL.txt`.
+- Added `include_filter="assets/fonts/Fraunces-OFL.txt,licenses/DejaVu-LICENSE.txt"` to the Web, Android and iOS export presets, so the notices are packed as non-resource files.
+- Updated `scripts/asset_provenance.py` to verify the tracked Web PCK actually contains both project paths. Each notice records `web_pck_included`; `package-third-party-notices` is now emitted only when a notice is missing. The generator still reports **823 files**, **808 cleared**, **15 unresolved**, and now **one** open blocker.
+- Updated the provenance test to require both notices in the Web PCK. Python remains **23 tests**.
+- Rebuilt **Web**, **Android** and **iOS r20**. Verified the notice paths inside the Web PCK (`assets/fonts/Fraunces-OFL.txt`, `licenses/DejaVu-LICENSE.txt`), the Android APK (`assets/assets/fonts/Fraunces-OFL.txt`, `assets/licenses/DejaVu-LICENSE.txt`) and the iOS PCK. The game/audio/UI source did not change.
+- Updated CREDITS, README, AGENTS, release readiness, Web/Android/iOS evidence, the parity report and `METRICS.json`.
+
+### Verification
+
+- **Final Web-enabled gate: `/tmp/art-quality-audit/r48-web-gate.json` — 12/12 suites green.** TDD **2,817**; Vitest 48; Python **23**; live-ops 25; smoke pass; UI **1,123 + 562 large-text controls / 0 violations**; contrast **995 / worst 4.54**; nine-stage performance **6.8 ms avg / 10.1 ms p95**, 599 draw calls, 173,472 primitives, 148.8 MB texture VRAM.
+- Web PCK: **75,055,812 bytes**, **898 files**, SHA-256 `55c8a8e7…`, gzip wire **54,677,954 bytes**. `suite_7_live_web` passed; the PCK contains both notices.
+- Android APK: **134,469,957 bytes**, SHA-256 `8ca98f01…`, v2/v3 signatures verified; installed and launched on cached AVD `art_r38`, imported-OGG log, no fatal/script errors, original save hash unchanged. APK contains both notices. Round 46 runtime evidence covers Settings and Text & UI Size.
+- iOS **r20**: archive `/tmp/art-quality-audit/godot/r48-ios/ART-Simulator-r20.xcarchive`; pack **76,866,756 bytes**, SHA-256 `9eb9218b…`; TDD 2,817; codesign verified; both notices are in its PCK. Not installed; device still has stale r15.
+- Provenance: `python3 scripts/asset_provenance.py --check` passes; `--check --release` returns non-zero with only `character-motion-licence`. `notices_packaged_in_web_pck` is **true**.
+
+### Limitations and next
+
+- The only provenance blocker left is the **third-party motion licence** for Idle, Jump, Talk, Turn_L and Walk in all 15 character GLBs. Obtain written evidence or replace the clips. The MakeHuman geometry itself is CC0.
+- Gate 13 remains **FAIL** for production signing, legal/store metadata, production deployment of the deletion page, the character-motion rights and production-signed builds. Gate 15 remains **FAIL** with zero human sessions; Gate 8 remains PARTIAL. Parity remains **6 PASS / 7 PARTIAL / 2 FAIL**; the objective is not complete.
+
+## Previous delivered slice — Release asset provenance ledger (Round 47)
 
 Round 46 added the accessibility setting; the next release blocker that could be advanced without external credentials or human testers was asset provenance. Round 47 built the first exhaustive, hash-checked ledger for the Godot release and made the remaining rights problem explicit instead of leaving it as a generic "credits incomplete" note. No game code or release artifact changed.
 
@@ -30,7 +56,7 @@ Round 46 added the accessibility setting; the next release blocker that could be
   - [ASSET_PROVENANCE_LEDGER.md](release/ASSET_PROVENANCE_LEDGER.md) — readable source-family, category, unresolved, blocker and notice summary.
 - Result: **823 files** (822 asset entries plus one licence text) — **808 cleared**, **15 unresolved**, **2 open blockers**. The 15 are the character GLBs; the MakeHuman/char-kit **geometry and bundled assets are CC0**, but the embedded `Idle`, `Jump`, `Talk`, `Turn_L` and `Walk` clips are third-party motion capture whose redistribution rights are not documented by the upstream char-kit/npcforge project. `Clean` and `Celebrate` were synthesized by the project and are not part of that blocker.
 - The ledger maps environment composites to their CC0 inputs — Kenney packs (Furniture Kit, City Kit Suburban, Car Kit), Quaternius Stylized Nature, Poly Haven textures — and project-generated geometry/textures; character textures and 40 project-rendered portraits are MakeHuman-derived; audio, lightmaps, UI art, vehicles and generated textures are project-original.
-- Added the official DejaVu font licence text at [DejaVu-LICENSE.txt](release/licenses/DejaVu-LICENSE.txt) alongside the existing Fraunces OFL text, and updated [CREDITS.md](../CREDITS.md) with MakeHuman, char-kit, Kenney, Quaternius, Poly Haven, DejaVu and the two explicit unresolved blockers.
+- Added the official DejaVu font licence text at [DejaVu-LICENSE.txt](../godot/licenses/DejaVu-LICENSE.txt) alongside the existing Fraunces OFL text, and updated [CREDITS.md](../CREDITS.md) with MakeHuman, char-kit, Kenney, Quaternius, Poly Haven, DejaVu and the two explicit unresolved blockers.
 - New `tests/test_asset_provenance.py`: two tests verify the ledger matches the tree, every SHA-256 is current, every entry has a source/licence, the only unresolved entries are the 15 character GLBs, the unresolved clip set is exact, and both licence notices exist. Python suite is now **23 tests**.
 - The full `godot/assets` inventory is deliberately scoped to the Godot release. The legacy `public/` TypeScript prototype and the local git-ignored `.rea-warung-life/` competitor extraction are not part of the release build; the provenance ledger records that boundary.
 
@@ -310,14 +336,14 @@ Code: `godot/src/core/warung_bu_tini.gd`, `godot/src/scenes/warung_bu_tini_stage
 
 1. **Run human validation (Gate 15).** Use the [kit](release/HUMAN_VALIDATION_KIT.md): at least three first-time testers, a physical Android phone, physical controller, desktop/iOS/Android audio listening, physical-touch list scrolling (A5), the Kantor Agensi ART consultation, the Surat Kampung reply step and blind visual review. Record every session with the template. Do not mark Gate 15 pass from emulator evidence.
 2. **Physical Android validation.** Install the current APK on physical low/mid-range devices; listen to music/ambience/SFX/voice, toggle SFX/BGM, stress rapid cues and app lifecycle transitions; confirm body-swipe list scrolling and scrollbars with real touch; record device models. The emulator is not physical-device validation.
-3. **Physical iOS validation.** When the iPhone is available, install and launch the current **r19** archive, confirm the Text & UI Size setting, Surat Kampung/the office and the rest of the content are present, listen to audio and check touch/performance, then record the device/runtime evidence. r19 is built and codesign-verified but not installed; r15 on the device is stale. The iOS 27 simulator remains blocked by the template's x86_64-only slice.
-4. **Release/compliance (Gate 13):** production signing, legal/contact fields, **publishing the reference `/delete-account` page at production HTTPS** with a real support contact, policy/store links and deletion SLA, store metadata, **resolving the character-motion licence and packaging the font notices**, production-signed mobile builds. The asset inventory is complete in [ASSET_PROVENANCE_LEDGER.md](release/ASSET_PROVENANCE_LEDGER.md); the motion rights remain unresolved. Current Android debug and iOS r19 development artifacts exist, but no production-signed build does.
+3. **Physical iOS validation.** When the iPhone is available, install and launch the current **r20** archive, confirm the packaged notices, Text & UI Size setting, Surat Kampung/the office and the rest of the content are present, listen to audio and check touch/performance, then record the device/runtime evidence. r20 is built and codesign-verified but not installed; r15 on the device is stale. The iOS 27 simulator remains blocked by the template's x86_64-only slice.
+4. **Release/compliance (Gate 13):** production signing, legal/contact fields, **publishing the reference `/delete-account` page at production HTTPS** with a real support contact, policy/store links and deletion SLA, store metadata, **resolving the character-motion licence**, production-signed mobile builds. The asset inventory is complete in [ASSET_PROVENANCE_LEDGER.md](release/ASSET_PROVENANCE_LEDGER.md); the font notices are packed, but the motion rights remain unresolved. Current Android debug and iOS r20 development artifacts exist, but no production-signed build does.
 5. **Production Web delivery:** deploy the refreshed `web-dist`, verify CDN/TLS/cache headers and compression, mobile-browser VRAM compatibility, service-worker update/offline behavior, and visual/human review. The local Web build is green but not hosted.
 6. **Production live operations (Gate 12):** real ads/billing, production TLS/backends, distributed limits, anti-cheat, crash reporting, production device E2E.
 7. **ART-original depth:** deepen homekeeper story, employer relationships and household systems. Warung Bu Tini scope is closed — no restocking, serving, shop profit or business-sim expansion.
 8. **Content floors still open:** localization volume, world breadth beyond the current 8 areas, facial rig/blend shapes, human retention measurement. Re-check the practice overlay's scroll behavior on smaller screens; its drag boards were intentionally left interactive.
 9. **Accessibility beyond text scaling (Gate 8):** assess screen-reader/assistive-technology support, color-vision options and human accessibility review; verify the 130% large-text layout on physical devices. The current setting is capped at 130% and is not a full accessibility solution.
-10. **Character motion rights (Gate 13):** contact the char-kit/npcforge author for written third-party motion licences or replace the five imported clips with project-authored motion; then add the Fraunces/DejaVu notices to the packaged distribution and rerun `python3 scripts/asset_provenance.py --check --release`.
+10. **Character motion rights (Gate 13):** contact the char-kit/npcforge author for written third-party motion licences or replace the five imported clips with project-authored motion; then rerun `python3 scripts/asset_provenance.py --check --release`.
 
 ## Reproduce the current checks
 
@@ -354,14 +380,14 @@ ART_CHROMIUM_BIN=/path/to/chromium python3 scripts/qa_live_web.py \
 # Web-enabled gate (12 suites, includes suite_7_live_web)
 python3 scripts/qa_gate.py --godot-bin "$BIN" \
   --url http://127.0.0.1:8787 --skip-vision --perf-strict \
-  --report /tmp/art-quality-audit/r47-web-gate.json
+  --report /tmp/art-quality-audit/r48-web-gate.json
 
 # Current iOS development archive (report this run's exact hash)
 GODOT_BIN="$BIN" \
 GODOT_HOME=/tmp/art-quality-audit/godot/r42-ios \
 IOS_TEAM_ID=<team-id> \
-IOS_OUTPUT_DIR=/tmp/art-quality-audit/godot/r46-ios \
-IOS_ARCHIVE_NAME=ART-Simulator-r19.xcarchive \
+IOS_OUTPUT_DIR=/tmp/art-quality-audit/godot/r48-ios \
+IOS_ARCHIVE_NAME=ART-Simulator-r20.xcarchive \
 bash scripts/export_ios.sh
 
 # Captures
@@ -374,7 +400,7 @@ python3 scripts/quiet_render.py --timeout 420 --cwd "$PWD" -- \
 python3 scripts/build_audio_bank.py --godot-bin "$BIN"
 ```
 
-Use an isolated `HOME` and `TMPDIR`; on macOS confirm Low Power Mode is 0. For the local Web suite, set `HERMES_REAL_HOME` to the real user home when the QA process has an isolated HOME (Chrome needs it), and point `ART_CHROMIUM_BIN` at a Chromium/Chrome-for-Testing executable when `chromium` is not on PATH. The current Android test APK is at `build/art-simulator-debug.apk` (git-ignored; rebuild with `scripts/export_android.sh` using the cached 4.7.2 templates and a stable debug keystore). The refreshed Web export is tracked in `web-dist/` (rebuilt to 75,042,456 bytes with Text & UI Size plus the Round 44 content); see [WEB_BUILD_EVIDENCE.md](release/WEB_BUILD_EVIDENCE.md). The current iOS archive is local/untracked at `/tmp/art-quality-audit/godot/r46-ios/ART-Simulator-r19.xcarchive`; `GODOT_HOME` in the iOS command is the cached home containing the 4.7.2 iOS template, while Xcode signing uses the real HOME. See [IOS_BUILD_EVIDENCE.md](release/IOS_BUILD_EVIDENCE.md). Do not reset the working tree; any uncommitted changes are in-progress work and must be preserved. The raw competitor benchmark extraction under `.rea-warung-life/` is intentionally local and git-ignored; only the written analysis is tracked.
+Use an isolated `HOME` and `TMPDIR`; on macOS confirm Low Power Mode is 0. For the local Web suite, set `HERMES_REAL_HOME` to the real user home when the QA process has an isolated HOME (Chrome needs it), and point `ART_CHROMIUM_BIN` at a Chromium/Chrome-for-Testing executable when `chromium` is not on PATH. The current Android test APK is at `build/art-simulator-debug.apk` (git-ignored; rebuild with `scripts/export_android.sh` using the cached 4.7.2 templates and a stable debug keystore). The refreshed Web export is tracked in `web-dist/` (rebuilt to 75,042,456 bytes with Text & UI Size plus the Round 44 content); see [WEB_BUILD_EVIDENCE.md](release/WEB_BUILD_EVIDENCE.md). The current iOS archive is local/untracked at `/tmp/art-quality-audit/godot/r48-ios/ART-Simulator-r20.xcarchive`; `GODOT_HOME` in the iOS command is the cached home containing the 4.7.2 iOS template, while Xcode signing uses the real HOME. See [IOS_BUILD_EVIDENCE.md](release/IOS_BUILD_EVIDENCE.md). Do not reset the working tree; any uncommitted changes are in-progress work and must be preserved. The raw competitor benchmark extraction under `.rea-warung-life/` is intentionally local and git-ignored; only the written analysis is tracked.
 
 ## Handoff hygiene
 

@@ -20,7 +20,7 @@
     "included_files": 823,
     "cleared_entries": 808,
     "unresolved_entries": 15,
-    "open_blockers": 2
+    "open_blockers": 1
   },
   "source_catalog": {
     "project": {
@@ -110,9 +110,9 @@
       "urls": [
         "https://github.com/dejavu-fonts/dejavu-fonts"
       ],
-      "license_file": "docs/release/licenses/DejaVu-LICENSE.txt",
+      "license_file": "godot/licenses/DejaVu-LICENSE.txt",
       "notice_required": true,
-      "notes": "DejaVuSans.ttf is the project UI face. Its notice must accompany the distributed font."
+      "notes": "DejaVuSans.ttf is the project UI face. Its notice is packaged with the Godot exports."
     },
     "unclassified": {
       "name": "Unclassified source",
@@ -190,34 +190,29 @@
         "godot/assets/models/char_rina.glb"
       ],
       "needed": "Obtain written licence evidence from the upstream motion source, or replace the five imported clips with project-authored motion. Clean and Celebrate are already project-authored."
-    },
-    {
-      "id": "package-third-party-notices",
-      "status": "open",
-      "summary": "The Fraunces OFL and DejaVu font licence texts exist in the repository but are not currently included in the packed PCK/APK/IPA builds.",
-      "affected": [
-        "godot/assets/fonts/Fraunces-OFL.txt",
-        "docs/release/licenses/DejaVu-LICENSE.txt"
-      ],
-      "needed": "Ship both licence notices with every store/Web/mobile distribution; make the packaging step part of the release build."
     }
   ],
   "notices": [
     {
       "source": "fraunces",
       "path": "godot/assets/fonts/Fraunces-OFL.txt",
+      "project_path": "assets/fonts/Fraunces-OFL.txt",
       "bytes": 4391,
       "sha256": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
-      "packaging_status": "not included in the current PCK/APK/IPA; include in the release distribution"
+      "web_pck_included": true,
+      "packaging_status": "included in the tracked Web PCK; export filter is also configured for Android and iOS"
     },
     {
       "source": "dejavu",
-      "path": "docs/release/licenses/DejaVu-LICENSE.txt",
+      "path": "godot/licenses/DejaVu-LICENSE.txt",
+      "project_path": "licenses/DejaVu-LICENSE.txt",
       "bytes": 8816,
       "sha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93",
-      "packaging_status": "not included in the current PCK/APK/IPA; include in the release distribution"
+      "web_pck_included": true,
+      "packaging_status": "included in the tracked Web PCK; export filter is also configured for Android and iOS"
     }
   ],
+  "notices_packaged_in_web_pck": true,
   "entries": [
     {
       "path": "godot/assets/audio/bank/ambience/evening_cicadas.ogg",
