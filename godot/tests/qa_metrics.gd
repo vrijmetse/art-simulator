@@ -780,7 +780,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 		var perf_balance_before := int(game._save.get("balance_rp", 0))
 		var perf_fund_before := int(game._save.get("community_fund_rp", 0))
 		var perf_minutes_before := int(game._save.get("game_minutes", 360))
-		for stage_call in ["_enter_home_mode", "_enter_street_mode", "_start_shift_perf", "_enter_market_mode", "_enter_hall_mode", "_enter_hall_seasonal_perf", "_enter_garden_mode", "_enter_warung_mode", "_enter_office_mode"]:
+		for stage_call in ["_enter_home_mode", "_enter_street_mode", "_start_shift_perf", "_enter_market_mode", "_enter_hall_mode", "_enter_hall_seasonal_perf", "_enter_garden_mode", "_enter_warung_mode", "_enter_office_mode", "_enter_posyandu_mode"]:
 			if stage_call == "_start_shift_perf":
 				game._start_shift(true)
 			elif stage_call == "_enter_hall_seasonal_perf":
@@ -945,7 +945,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 			game._ob_portrait_light.visible = false
 
 		# Modals sweep across all viewports
-		for m_name in ["guide", "career", "wardrobe", "kos", "map", "settings", "slots", "log", "chapter", "account", "privacy", "market", "hall", "garden", "warung", "office"]:
+		for m_name in ["guide", "career", "wardrobe", "kos", "map", "settings", "slots", "log", "chapter", "account", "privacy", "market", "hall", "garden", "warung", "office", "posyandu"]:
 			match m_name:
 				"guide": game._open_guide_modal(0)
 				"career": game._open_career_modal()
@@ -963,6 +963,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 				"garden": game._open_garden_modal()
 				"warung": game._open_warung_modal()
 				"office": game._open_office_modal()
+				"posyandu": game._open_posyandu_modal()
 			await _wait_frames(tree, 3)
 			var l_m := audit_control_layout(game._modal_card, vp_f, "%s/%s" % [vp_name, m_name])
 			total_btns += int(l_m["buttons_checked"])
@@ -1110,7 +1111,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 		game._onboarding_wrap.visible = false
 		if game._ob_portrait_light != null:
 			game._ob_portrait_light.visible = false
-		for m_name in ["guide", "career", "wardrobe", "kos", "settings", "chapter", "account", "privacy", "market", "hall", "garden", "warung", "office"]:
+		for m_name in ["guide", "career", "wardrobe", "kos", "settings", "chapter", "account", "privacy", "market", "hall", "garden", "warung", "office", "posyandu"]:
 			match m_name:
 				"guide": game._open_guide_modal(0)
 				"career": game._open_career_modal()
@@ -1125,6 +1126,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 				"garden": game._open_garden_modal()
 				"warung": game._open_warung_modal()
 				"office": game._open_office_modal()
+				"posyandu": game._open_posyandu_modal()
 			await _wait_frames(tree, 2)
 			var excluded_modal: Array = []
 			if m_name == "market":

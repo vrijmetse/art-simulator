@@ -41,6 +41,12 @@
 - **Source:** original project-generated sign, career board, certificate frames, desk, ledger, nameplate, telephone, chair, filing cabinet and plant geometry authored for ART Simulator.
 - **License/status:** original project-generated assets; no third-party artwork used.
 
+## Posyandu Melati set dressing and child-growth records (original project content)
+- **Files:** `godot/src/scenes/posyandu_stage.gd`, `godot/src/core/posyandu.gd`, `godot/src/ui/posyandu_board.gd`.
+- **Source:** original project-generated banner, growth board, standing child scale, records desk, hand-washing station, toy corner and waiting bench built from project primitives on the shared room asset. Thirty illustrative child records across ten days and five bilingual health notes were authored for ART Simulator.
+- **License/status:** original project-authored content; no third-party art, story, child data or clinical material is used. The weight records and notes are illustrative game content and **not medical advice**; human/cultural/health-copy review is still required.
+- **Evidence:** the [stage](docs/release/images/posyandu-melati.jpg), [growth board](docs/release/images/posyandu-board.jpg) and [Android save result](docs/release/images/android-posyandu-r50.jpg).
+
 ## Surat dari Kampung narrative (original project writing)
 - **Files:** `godot/src/core/village_letters.gd` (twelve letters, 24 reply choices and family responses) and `godot/src/ui/village_letters_board.gd`.
 - **Source:** original bilingual Indonesian/English family correspondence authored for ART Simulator's remittance story, with no third-party story, characters or text.

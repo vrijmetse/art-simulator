@@ -53,6 +53,9 @@ const WarungBuTiniBoardScene := preload("res://src/ui/warung_bu_tini_board.gd")
 const CareerOffice := preload("res://src/core/career_office.gd")
 const CareerOfficeStageScene := preload("res://src/scenes/career_office_stage.gd")
 const CareerOfficeBoardScene := preload("res://src/ui/career_office_board.gd")
+const Posyandu := preload("res://src/core/posyandu.gd")
+const PosyanduStageScene := preload("res://src/scenes/posyandu_stage.gd")
+const PosyanduBoardScene := preload("res://src/ui/posyandu_board.gd")
 const VillageLetters := preload("res://src/core/village_letters.gd")
 const VillageLettersBoardScene := preload("res://src/ui/village_letters_board.gd")
 const AudioPlatform := preload("res://src/core/audio_platform.gd")
@@ -1690,7 +1693,7 @@ func _initialize() -> void:
 
 	var PortraitsCls = load("res://src/core/portraits.gd")
 	_assert_true(PortraitsCls.get_ui_icon("app_chat") != null, "app_chat UI icon loads cleanly for street Ngobrol dock button")
-	_assert_true("Atmosphere.apply_lighting(sun_light, bounce_light, env, _cur_phase, _cur_weather, view_mode)" in mg_src and "var view_mode := \"street\" if _world_mode == \"market\" or _world_mode == \"garden\" else (\"home\" if _world_mode == \"hall\" or _world_mode == \"office\" else _world_mode)" in mg_src, "main_game maps market and garden to outdoor lighting, the hall and agency office to home lighting and the warung to its own interior lighting")
+	_assert_true("Atmosphere.apply_lighting(sun_light, bounce_light, env, _cur_phase, _cur_weather, view_mode)" in mg_src and "var view_mode := \"street\" if _world_mode == \"market\" or _world_mode == \"garden\" else (\"home\" if _world_mode == \"hall\" or _world_mode == \"office\" or _world_mode == \"posyandu\" else _world_mode)" in mg_src, "main_game maps market and garden to outdoor lighting, the hall and agency office to home lighting and the warung to its own interior lighting")
 	_assert_true("Portraits.get_ui_icon(\"app_chat\")" in mg_src, "main_game swaps street action dock icon to app_chat")
 	_assert_true("call_deferred(\"_position_spotlight_widgets\")" in mg_src and not ("_spotlight_hand.offset_top =" in mg_src), "main_game defers spotlight positioning and animates _spotlight_hand.position.y without offset_top stretch")
 	_assert_true("(_spotlight_wrap != null and _spotlight_wrap.visible)" in mg_src.split("var hide_labels :=")[1].split("\n")[0], "world Label3D hides while spotlight tutorial is visible and restores automatically")
@@ -5880,7 +5883,7 @@ func _initialize() -> void:
 	_assert_true("warung_kasbon_day" in save_store_src and "warung_kasbon_day" in progression_src and "func take_kasbon" in warung_core_src and "func get_warung_npcs" in warung_core_src, "The warung daily marker persists through the save schema and sanitizer")
 	_assert_true("signal buy_requested" in warung_board_src and "signal kasbon_requested" in warung_board_src and "signal pay_requested" in warung_board_src and "signal loan_requested" in warung_board_src, "The warung board exposes its four action channels")
 	_assert_true("_hide_home_furniture" in warung_stage_src and "WarungLamp" in warung_stage_src and "_build_rice_sacks" in warung_stage_src, "The warung stage hides the family furniture and builds its own shop dressing")
-	_assert_true("WarungBuTini.ambient_line" in mg_src and "_world_mode != \"warung\"" in mg_src and "\"_enter_warung_mode\", \"_enter_office_mode\"]" in FileAccess.get_file_as_string("res://tests/qa_metrics.gd"), "Warung and the agency office are part of ambient speech and the nine-stage performance sweep")
+	_assert_true("WarungBuTini.ambient_line" in mg_src and "_world_mode != \"warung\"" in mg_src and "\"_enter_warung_mode\", \"_enter_office_mode\", \"_enter_posyandu_mode\"]" in FileAccess.get_file_as_string("res://tests/qa_metrics.gd"), "Warung, the agency office and Posyandu Melati are part of ambient speech and the ten-stage performance sweep")
 
 	# 106. Android generated-WAV crash policy (Godot 4.7.2 / issue 126555).
 	_assert_true(AudioPlatform.generated_wav_blocked("Android") and not AudioPlatform.generated_wav_blocked("iOS") and not AudioPlatform.generated_wav_blocked("macOS") and not AudioPlatform.generated_wav_blocked("Linux"), "Generated in-memory WAV stays blocked only on Android")
@@ -6111,8 +6114,8 @@ func _initialize() -> void:
 		"main_game wires the career office entry, map action, board and consultation handler"
 	)
 	_assert_true(
-		"var view_mode := \"street\" if _world_mode == \"market\" or _world_mode == \"garden\" else (\"home\" if _world_mode == \"hall\" or _world_mode == \"office\" else _world_mode)" in mg_src and
-		"_world_mode == \"warung\" or _world_mode == \"office\"" in mg_src and
+		"var view_mode := \"street\" if _world_mode == \"market\" or _world_mode == \"garden\" else (\"home\" if _world_mode == \"hall\" or _world_mode == \"office\" or _world_mode == \"posyandu\" else _world_mode)" in mg_src and
+		"_world_mode == \"warung\" or _world_mode == \"office\" or _world_mode == \"posyandu\"" in mg_src and
 		"var place_row := GridContainer.new()" in mg_src,
 		"Career office shares interior lighting, adaptive music and the responsive map grid"
 	)
@@ -6307,6 +6310,186 @@ func _initialize() -> void:
 	root.content_scale_factor = ui_scale_before
 	ui_scale_game.queue_free()
 	await process_frame
+
+	# 112. Posyandu Melati: ninth walkable area, ten days of toddler growth records and a daily weigh-in board
+	_assert_eq(Posyandu.record_count(), 30, "Posyandu Melati rotates thirty child growth records")
+	_assert_eq(Posyandu.DAILY_RECORDS.size(), 10, "Posyandu Melati rotates ten days of records")
+	var posy_trend_ok := true
+	var posy_names := {}
+	for posy_day in range(1, 11):
+		var posy_day_records: Array = Posyandu.records_for_day(posy_day)
+		if posy_day_records.size() != Posyandu.CHILDREN_PER_DAY:
+			posy_trend_ok = false
+		for raw_posy_record in posy_day_records:
+			var posy_record: Dictionary = raw_posy_record
+			var posy_prev := int(posy_record.get("weight_prev_g", 0))
+			var posy_now := int(posy_record.get("weight_now_g", 0))
+			var posy_expected := "up" if posy_now > posy_prev else ("down" if posy_now < posy_prev else "same")
+			posy_trend_ok = posy_trend_ok and String(posy_record.get("trend", "")) == posy_expected
+			posy_names[String(posy_record.get("name", ""))] = true
+	_assert_true(posy_trend_ok, "Every Posyandu day has three children and a weight-derived trend")
+	_assert_eq(posy_names.size(), 30, "Thirty distinct names populate the Posyandu rotation")
+	var posy_day_one: Array = Posyandu.records_for_day(1)
+	var posy_day_eleven: Array = Posyandu.records_for_day(11)
+	_assert_eq(String((posy_day_eleven[0] as Dictionary).get("child_id", "")), String((posy_day_one[0] as Dictionary).get("child_id", "")), "Posyandu records wrap after ten days")
+	_assert_eq(Posyandu.trend_label("up", "id"), "Naik", "The upward trend is labelled in Indonesian")
+	_assert_eq(Posyandu.trend_label("same", "en"), "Same", "The steady trend is labelled in English")
+	_assert_eq(Posyandu.trend_label("down", "id"), "Turun", "The downward trend is labelled in Indonesian")
+	_assert_eq(Posyandu.TIPS.size(), 5, "Posyandu rotates five health notes")
+	var posy_tip_keys := {}
+	var posy_tips_ok := true
+	for raw_posy_tip in Posyandu.TIPS:
+		var posy_tip: Dictionary = raw_posy_tip
+		var posy_tip_id := String(posy_tip.get("id", ""))
+		var posy_tip_en := String(posy_tip.get("en", ""))
+		posy_tips_ok = posy_tips_ok and posy_tip_id.length() >= 40 and posy_tip_en.length() >= 40
+		posy_tip_keys[posy_tip_id] = true
+	_assert_true(posy_tips_ok and posy_tip_keys.size() == 5, "Every Posyandu health note has substantial Indonesian and English copy")
+	_assert_eq(String(Posyandu.tip_for_day(6).get("id", "")), String(Posyandu.tip_for_day(1).get("id", "")), "Posyandu notes wrap after five days")
+
+	var posy_walk: Rect2 = Posyandu.WALK_RECT
+	_assert_true(
+		posy_walk.has_point(Vector2(Posyandu.PLAYER_SPAWN.x, Posyandu.PLAYER_SPAWN.z)) and
+		posy_walk.has_point(Vector2(Posyandu.EXIT_PORTAL_POS.x, Posyandu.EXIT_PORTAL_POS.z)) and
+		posy_walk.has_point(Vector2(Posyandu.BOARD_PORTAL_POS.x, Posyandu.BOARD_PORTAL_POS.z)),
+		"Posyandu spawn, exit and board portals sit inside the walkable room"
+	)
+
+	var posy_save: Dictionary = Progression.create_player_save()
+	_assert_true(int(posy_save.get("posyandu_day", -1)) == 0 and int(posy_save.get("posyandu_records", -1)) == 0, "New saves start with no Posyandu visit or records")
+	var posy_tampered: Dictionary = posy_save.duplicate(true)
+	posy_tampered["posyandu_day"] = -4
+	posy_tampered["posyandu_records"] = -3
+	var posy_clean: Dictionary = SaveStore.deserialize(SaveStore.serialize(posy_tampered))
+	_assert_true(int(posy_clean.get("posyandu_day", -1)) == 0 and int(posy_clean.get("posyandu_records", -1)) == 0, "SaveStore clamps negative Posyandu fields")
+	posy_tampered["posyandu_day"] = 6
+	posy_tampered["posyandu_records"] = 12
+	posy_clean = SaveStore.deserialize(SaveStore.serialize(posy_tampered))
+	_assert_true(int(posy_clean.get("posyandu_day", -1)) == 6 and int(posy_clean.get("posyandu_records", -1)) == 12, "SaveStore preserves valid Posyandu fields")
+	posy_tampered["posyandu_records"] = 999999
+	posy_clean = SaveStore.deserialize(SaveStore.serialize(posy_tampered))
+	_assert_true(int(posy_clean.get("posyandu_records", -1)) == Posyandu.MAX_RECORDS, "SaveStore caps the Posyandu record count")
+
+	posy_save["day"] = 1
+	posy_save["xp"] = 0
+	posy_save["mood"] = 60
+	posy_save["balance_rp"] = 12345
+	var posy_day1_answers: Array = []
+	for raw_posy_answer in Posyandu.records_for_day(1):
+		posy_day1_answers.append(String((raw_posy_answer as Dictionary).get("trend", "")))
+	var posy_incomplete: Dictionary = Posyandu.record(posy_save, 1, ["up"])
+	_assert_true(not bool(posy_incomplete.get("ok", true)) and String(posy_incomplete.get("reason", "")) == "incomplete", "An incomplete Posyandu answer set is rejected")
+	var posy_result: Dictionary = Posyandu.record(posy_save, 1, posy_day1_answers)
+	_assert_true(bool(posy_result.get("ok", false)) and int(posy_result.get("correct", 0)) == 3, "A fully correct Posyandu visit is recorded")
+	var posy_after: Dictionary = posy_result["save"]
+	_assert_true(int(posy_after["xp"]) == 4 and int(posy_after["mood"]) == 63 and int(posy_after["balance_rp"]) == 12345, "A perfect Posyandu visit grants 4 XP and 3 mood without charging cash")
+	_assert_true(int(posy_result.get("xp_gain", 0)) == 4 and int(posy_result.get("mood_gain", 0)) == 3 and int(posy_after["posyandu_day"]) == 1 and int(posy_after["posyandu_records"]) == 3, "Posyandu reports its rewards and stamps the day and three child records")
+	_assert_true(Posyandu.recorded_today(posy_after, 1) and not Posyandu.recorded_today(posy_after, 2), "Posyandu is available again on the next day")
+	var posy_again: Dictionary = Posyandu.record(posy_after, 1, posy_day1_answers)
+	_assert_true(not bool(posy_again.get("ok", true)) and String(posy_again.get("reason", "")) == "already_recorded", "A second Posyandu visit on the same day is blocked")
+	var posy_partial: Dictionary = Posyandu.record(posy_after, 2, ["up", "up", "down"])
+	var posy_partial_save: Dictionary = posy_partial["save"]
+	_assert_true(bool(posy_partial.get("ok", false)) and int(posy_partial.get("correct", -1)) == 1, "A partial Posyandu answer set is still scored")
+	_assert_true(int(posy_partial_save["xp"]) == 5 and int(posy_partial_save["mood"]) == 64 and int(posy_partial_save["posyandu_records"]) == 6, "A partial Posyandu visit still earns participation rewards and saves three observations")
+	var posy_cap: Dictionary = posy_save.duplicate(true)
+	posy_cap["mood"] = 100
+	posy_cap["posyandu_day"] = 0
+	posy_cap["posyandu_records"] = 0
+	var posy_cap_result: Dictionary = Posyandu.record(posy_cap, 1, posy_day1_answers)
+	_assert_true(bool(posy_cap_result.get("ok", false)) and int(posy_cap_result["save"]["mood"]) == 100 and int(posy_cap_result.get("mood_gain", -1)) == 0, "Posyandu never raises mood above 100")
+
+	var posy_map: Array = ArtPortraits.get_map_destinations(Progression.create_player_save(), "posyandu")
+	var posy_map_found := false
+	var posy_map_active := false
+	for raw_posy_node in posy_map:
+		var posy_node: Dictionary = raw_posy_node
+		if String(posy_node.get("action", "")) == "posyandu":
+			posy_map_found = true
+			posy_map_active = bool(posy_node.get("active", false))
+	_assert_true(posy_map_found and posy_map_active, "The neighborhood map lists Posyandu Melati and marks it active")
+	_assert_true(ResourceLoader.exists(Posyandu.SCENE) and PosyanduStageScene != null, "Posyandu Melati reuses a real interior stage")
+	var posy_stage_src := FileAccess.get_file_as_string("res://src/scenes/posyandu_stage.gd")
+	_assert_true("func build" in posy_stage_src and "POSYANDU MELATI" in posy_stage_src and "func _build_scale" in posy_stage_src and "func _build_handwash" in posy_stage_src, "Posyandu stage builds its own health-post dressing and weighing scale")
+
+	var posy_board := PosyanduBoardScene.new()
+	root.add_child(posy_board)
+	var posy_board_save: Dictionary = Progression.create_player_save()
+	posy_board.setup(1, posy_board_save, "id")
+	var posy_board_answers := []
+	posy_board.record_requested.connect(func(answers: Array): posy_board_answers.append(answers))
+	var posy_child_buttons: Array = []
+	var posy_save_button: Button = null
+	for raw_posy_button in posy_board.find_children("*", "Button", true, false):
+		var posy_button := raw_posy_button as Button
+		if posy_button.has_meta("posyandu_child_index"):
+			posy_child_buttons.append(posy_button)
+		elif String(posy_button.get_meta("posyandu_action", "")) == "save":
+			posy_save_button = posy_button
+	_assert_true(posy_child_buttons.size() == 3 and posy_save_button != null and posy_save_button.disabled, "Posyandu board presents three trend controls and starts with Save disabled")
+	_assert_true(posy_save_button != null and posy_save_button.text == "Simpan Catatan", "The Indonesian Posyandu board labels its save control")
+	for raw_posy_cycle in posy_child_buttons:
+		(raw_posy_cycle as Button).emit_signal("pressed")
+	_assert_true(posy_save_button != null and not posy_save_button.disabled, "Choosing a trend for every child enables Save")
+	if posy_save_button != null:
+		posy_save_button.emit_signal("pressed")
+	_assert_eq(posy_board_answers.size(), 1, "Posyandu board emits one answer set on save")
+	if posy_board_answers.size() == 1:
+		_assert_eq((posy_board_answers[0] as Array).size(), 3, "The Posyandu answer set covers all three children")
+		_assert_eq(String(posy_board_answers[0][0]), "up", "The first child record selects the upward trend first")
+		_assert_eq(String(posy_board_answers[0][1]), "up", "The second child record selects the upward trend first")
+		_assert_eq(String(posy_board_answers[0][2]), "up", "The third child record selects the upward trend first")
+
+	var posy_en_board := PosyanduBoardScene.new()
+	root.add_child(posy_en_board)
+	posy_en_board.setup(2, Progression.create_player_save(), "en")
+	var posy_en_labels := ""
+	for raw_posy_en_label in posy_en_board.find_children("*", "Label", true, false):
+		posy_en_labels += String((raw_posy_en_label as Label).text) + " "
+	_assert_true("Posyandu Melati weighs toddlers" in posy_en_labels and "Posyandu Note" in posy_en_labels and "Three correct answers" in posy_en_labels, "The English Posyandu board has bilingual copy")
+	var posy_en_save_button: Button = null
+	for raw_posy_en_button in posy_en_board.find_children("*", "Button", true, false):
+		var posy_en_button := raw_posy_en_button as Button
+		if String(posy_en_button.text) == "Save Notes":
+			posy_en_save_button = posy_en_button
+	_assert_true(posy_en_save_button != null and posy_en_save_button.disabled, "The English Posyandu board localises the Save Notes control and holds it until all children are chosen")
+
+	var posy_recorded_board := PosyanduBoardScene.new()
+	root.add_child(posy_recorded_board)
+	posy_recorded_board.setup(1, posy_after, "en", posy_result)
+	var posy_recorded_text := ""
+	var posy_recorded_controls := 0
+	var posy_recorded_enabled := 0
+	for raw_posy_recorded_label in posy_recorded_board.find_children("*", "Label", true, false):
+		posy_recorded_text += String((raw_posy_recorded_label as Label).text) + " "
+	for raw_posy_recorded_button in posy_recorded_board.find_children("*", "Button", true, false):
+		var posy_recorded_button := raw_posy_recorded_button as Button
+		if posy_recorded_button.has_meta("posyandu_child_index"):
+			posy_recorded_controls += 1
+			if not posy_recorded_button.disabled:
+				posy_recorded_enabled += 1
+	_assert_true(posy_recorded_controls == 3 and posy_recorded_enabled == 0, "A recorded Posyandu day locks all child trend controls")
+	_assert_true("Correct 3 of 3" in posy_recorded_text and "Correct trend" in posy_recorded_text and "Growth records saved: 3" in posy_recorded_text, "A recorded Posyandu day shows the score, correct trends and saved count")
+	posy_board.queue_free()
+	posy_en_board.queue_free()
+	posy_recorded_board.queue_free()
+	await process_frame
+
+	var posy_mg_src := FileAccess.get_file_as_string("res://src/scenes/main_game.gd")
+	var posy_qa_src := FileAccess.get_file_as_string("res://tests/qa_metrics.gd")
+	_assert_true(
+		"const Posyandu := preload(\"res://src/core/posyandu.gd\")" in posy_mg_src and
+		"func _enter_posyandu_mode" in posy_mg_src and
+		"PosyanduStage.build(stage_root)" in posy_mg_src and
+		"_spawn_portal(\"enter_posyandu\"" in posy_mg_src and
+		"_spawn_portal(\"papan_tumbuh\"" in posy_mg_src and
+		"_spawn_portal(\"exit_posyandu\"" in posy_mg_src and
+		"func _open_posyandu_modal" in posy_mg_src and
+		"func _record_posyandu" in posy_mg_src and
+		"elif act == \"posyandu\" and not _in_shift" in posy_mg_src,
+		"main_game wires Posyandu Melati entry, map action, board and recording handler"
+	)
+	_assert_true("_enter_posyandu_mode" in posy_qa_src and "\"posyandu\": game._open_posyandu_modal()" in posy_qa_src, "Posyandu Melati is in the ten-stage performance sweep and modal audits")
+	_assert_true("posyandu_day" in FileAccess.get_file_as_string("res://src/core/save_store.gd") and "posyandu_records" in FileAccess.get_file_as_string("res://src/core/progression.gd"), "Posyandu day and record count persist through the save schema and sanitizer")
 
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

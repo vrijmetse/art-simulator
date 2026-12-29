@@ -58,4 +58,8 @@ If the answer to 1–3 is weak, cut or reframe the idea. If it starts reading li
 
 ## 6. Provenance
 
+## 7. Posyandu Melati health content
+
+Posyandu Melati is an original, fictional neighborhood health-post activity. Its thirty rotating child records and five bilingual notes are project-authored, illustrative and offline; they are **not medical advice or real child data**. Do not add diagnosis, treatment, real health records or clinical claims without qualified review. Human, cultural and health-copy review remains open along with the still-missing human validation of the area and growth board.
+
 Third-party and generated-asset credits live in [`CREDITS.md`](../CREDITS.md). The [release provenance ledger](release/ASSET_PROVENANCE_LEDGER.md) inventories all release source assets; **all 823 are cleared, with zero unresolved entries and no open provenance blockers**, the font notices are packaged, and all seven character clips are project-authored. New features must preserve the original-art claim and record any new third-party dependency before distribution; legal review of the evidence is still required.

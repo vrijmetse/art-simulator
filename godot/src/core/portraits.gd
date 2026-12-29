@@ -517,6 +517,16 @@ static func get_map_destinations(save: Dictionary, world_mode: String) -> Array:
 			"active": world_mode == "office",
 			"action": "office",
 		},
+		{
+			"id": "posyandu_melati",
+			"kind": "place",
+			"label_id": "Posyandu Melati",
+			"label_en": "Melati Health Post",
+			"min_xp": 0,
+			"unlocked": true,
+			"active": world_mode == "posyandu",
+			"action": "posyandu",
+		},
 	]
 
 	for t in CareerTiers.get_all_tiers():

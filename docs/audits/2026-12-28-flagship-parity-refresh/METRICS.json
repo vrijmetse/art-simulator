@@ -30,28 +30,28 @@
   "art": {
     "canonical_stack": "Godot 4.7.2",
     "legacy_typescript_prototype_present": true,
-    "production_gd_scripts": 86,
-    "production_gd_lines": 33206,
-    "main_game_gd_lines": 11275,
-    "localization_call_sites": 610,
-    "godot_assertions": 2817,
+    "production_gd_scripts": 89,
+    "production_gd_lines": 34011,
+    "main_game_gd_lines": 11382,
+    "localization_call_sites": 617,
+    "godot_assertions": 2860,
     "vitest_tests": 48,
     "python_tests": 23,
     "live_ops_checks": 25,
     "qa_offline_suites_passed": 11,
     "qa_offline_suites_total": 11,
-    "ui_controls_checked": 1123,
-    "contrast_controls_checked": 995,
+    "ui_controls_checked": 1147,
+    "contrast_controls_checked": 1012,
     "worst_contrast_ratio": 4.54,
-    "perf_avg_ms": 5.2,
-    "perf_p95_ms": 9.2,
+    "perf_avg_ms": 6.7,
+    "perf_p95_ms": 9.3,
     "max_draw_calls": 600,
-    "max_primitives": 174944,
-    "texture_vram_mb": 148.8,
+    "max_primitives": 174728,
+    "texture_vram_mb": 149.4,
     "audio_streams_audited": 138,
     "audio_cues": 126,
     "adaptive_music_stems": 12,
-    "rendered_capture_images": 49,
+    "rendered_capture_images": 51,
     "visible_godot_windows_during_strict_gate": 0,
     "content": {
       "story_chapters": 10,
@@ -79,7 +79,7 @@
       "retention_board_stamps": 30,
       "ambient_small_talk_lines": 75,
       "ambient_small_talk_fallback_lines": 5,
-      "world_walkable_areas": 8,
+      "world_walkable_areas": 9,
       "world_tier_contexts": 5,
       "market_vendors": 4,
       "market_menu_entries": 12,
@@ -120,7 +120,27 @@
       "family_letters": 12,
       "family_letter_reply_choices": 24,
       "family_letter_unlock_interval_days": 2,
-      "family_letter_reply_mood_gain": 2
+      "family_letter_reply_mood_gain": 2,
+      "posyandu_walkable_area": true,
+      "posyandu_rotation_days": 10,
+      "posyandu_child_records": 30,
+      "posyandu_children_per_day": 3,
+      "posyandu_health_notes": 5,
+      "posyandu_children_per_visit": 3,
+      "posyandu_daily_rewards": {
+        "all_correct": {
+          "xp": 4,
+          "mood": 3
+        },
+        "two_correct": {
+          "xp": 2,
+          "mood": 2
+        },
+        "zero_or_one_correct": {
+          "xp": 1,
+          "mood": 1
+        }
+      }
     },
     "retention_board": {
       "stamps": 30,
@@ -221,7 +241,8 @@
       "balai_warga_ramadhan",
       "taman_bibit",
       "warung_bu_tini",
-      "kantor_agensi_art"
+      "kantor_agensi_art",
+      "posyandu_melati"
     ],
     "balai_warga": {
       "walkable_area": true,
@@ -705,9 +726,9 @@
         "desktop_1280x720",
         "portrait_390x844"
       ],
-      "large_text_controls_checked": 562,
+      "large_text_controls_checked": 574,
       "large_text_violations": 0,
-      "standard_controls_checked": 1123,
+      "standard_controls_checked": 1147,
       "capture": "docs/release/images/settings-large-text.png",
       "human_accessibility_review": false,
       "assistive_technology_support": false,
@@ -760,21 +781,25 @@
   "latest_update_date": "2026-12-29",
   "android_debug_build": {
     "artifact": "build/art-simulator-debug.apk",
-    "sha256": "0bb19b841b341aa6b2674f700a0a981217c1785c1a6391fb174d57c1c5a7d846",
-    "size_bytes": 134289733,
+    "sha256": "f8d6df875591270170c843835c2fe37ab20c67a8f5268b7b2cde0b2e70bbf50d",
+    "size_bytes": 134318888,
     "version": "1.6.0",
     "version_code": 16,
     "built": "2026-12-29",
-    "pre_export_tdd_assertions": 2817,
+    "pre_export_tdd_assertions": 2860,
     "device": "cached AVD art_r38, Android 16 / API 36, arm64, 1280x720 (existing Day 1 save restored byte-for-byte)",
     "verified_path": [
-      "title",
       "launch",
-      "imported_ogg_backend_log",
-      "fatal_script_error_scan",
-      "original_save_unchanged",
-      "licence_notices_in_apk",
-      "title_rendered_project_authored_idle_motion"
+      "continue_save",
+      "home",
+      "nine_place_map",
+      "posyandu_melati",
+      "papan_tumbuh_board",
+      "select_naik_tetap_turun",
+      "save_record",
+      "perfect_score_4xp_3mood",
+      "records_3",
+      "original_save_restored"
     ],
     "audio_backend": "imported_ogg",
     "audio_backend_log": "[ART audio] backend=imported_ogg imported_bank_assets=138",
@@ -888,11 +913,37 @@
     "round49_launch_screenshot": "docs/release/images/android-title-r49-1.6.0.jpg",
     "project_authored_character_motion": true,
     "round49_launch_audio_backend_log": "[ART audio] backend=imported_ogg imported_bank_assets=138",
-    "round49_launch_save_sha256": "8326984baa574b5da498044bd34639e1bae4bfe557f6a8ceb7aef159ed9ea165"
+    "round49_launch_save_sha256": "8326984baa574b5da498044bd34639e1bae4bfe557f6a8ceb7aef159ed9ea165",
+    "round50_verified_build_sha256": "f8d6df875591270170c843835c2fe37ab20c67a8f5268b7b2cde0b2e70bbf50d",
+    "round50_launch_checked": true,
+    "round50_posyandu_emulator_verified": true,
+    "round50_verified_path": [
+      "launch",
+      "continue_save",
+      "home",
+      "nine_place_map",
+      "posyandu_melati",
+      "papan_tumbuh_board",
+      "select_naik_tetap_turun",
+      "save_record",
+      "perfect_score_4xp_3mood",
+      "records_3",
+      "original_save_restored"
+    ],
+    "round50_launch_screenshot": "docs/release/images/android-posyandu-r50.jpg",
+    "round50_map_screenshot": "docs/release/images/android-map-nine-areas-r50.jpg",
+    "round50_save_restored_sha256": "8326984baa574b5da498044bd34639e1bae4bfe557f6a8ceb7aef159ed9ea165",
+    "round50_feedback_text": "Tepat 3 dari 3 · +4 XP · +3 semangat",
+    "round50_mood_before": 68,
+    "round50_mood_after": 71,
+    "round50_audio_backend_log": "[ART audio] backend=imported_ogg imported_bank_assets=138",
+    "posyandu_emulator_verified": true,
+    "posyandu_verified_in_round": 50,
+    "includes_posyandu_melati": true
   },
   "ios_build": {
     "artifact_kind": "development archive",
-    "archive_path": "/tmp/art-quality-audit/godot/r49-ios/ART-Simulator-r21.xcarchive",
+    "archive_path": "/tmp/art-quality-audit/godot/r50-ios/ART-Simulator-r22.xcarchive",
     "build_script": "scripts/export_ios.sh",
     "built": "2026-12-29",
     "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
@@ -902,14 +953,14 @@
     "configuration": "Release",
     "architecture": "arm64",
     "bundle_identifier": "id.co.shr.artsimulator",
-    "pck_sha256": "dd4b18af102d55c000776071d17bb8eb0c4e65ca88180fdcf773c418a5fe2ce9",
-    "pck_size_bytes": 76688244,
+    "pck_sha256": "a6fcb4cb652dd8a3c24ea10118a948e79ab7b1c7b9730f0590c6990d10a63e45",
+    "pck_size_bytes": 76716840,
     "app_binary_bytes": 63341344,
     "app_bundle_mib": 135,
     "signing_identity": "Apple Development: abiieez@gmail.com (JUXR27P7D4)",
     "team_id": "TKRZU4477P",
     "personal_team": true,
-    "pre_export_tdd_assertions": 2817,
+    "pre_export_tdd_assertions": 2860,
     "codesign_verified": true,
     "archive_pck_matches_export": true,
     "preset_restored_team_id_empty": true,
@@ -929,8 +980,15 @@
     "evidence": "docs/release/IOS_BUILD_EVIDENCE.md",
     "production_signed": false,
     "requires_production_signing": true,
-    "revision": "r21",
+    "revision": "r22",
     "superseded_uninstalled_archives": [
+      {
+        "revision": "r21",
+        "pck_size_bytes": 76688244,
+        "pck_sha256": "dd4b18af102d55c000776071d17bb8eb0c4e65ca88180fdcf773c418a5fe2ce9",
+        "installed": false,
+        "reason": "predates Posyandu Melati; eight-place map"
+      },
       {
         "revision": "r20",
         "pck_size_bytes": 76866756,
@@ -980,19 +1038,22 @@
     ],
     "r20_superseded": true,
     "r21_installed": false,
-    "includes_project_authored_motion": true
+    "includes_project_authored_motion": true,
+    "includes_posyandu_melati": true,
+    "r21_superseded": true,
+    "r22_installed": false
   },
   "web_build": {
     "tracked_path": "web-dist",
     "refreshed": "2026-12-29",
     "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
-    "index_html_sha256": "17c0625e1ec04ab440026b617c182373bd64deef32d509ca5faee707ba47b434",
-    "index_pck_sha256": "e4d6d1b3fd026319ca237ed7a96307843dbdd89108bdb6ab464be9f6cd97e651",
-    "index_pck_bytes": 74877300,
-    "index_pck_files": 898,
-    "index_pck_gzip_wire_bytes": 54496428,
+    "index_html_sha256": "9e289e0c3ba24f55502d253a6a47fa06d468412819dfb50a76f5931de88e5408",
+    "index_pck_sha256": "a84fb807b82a2e1360d2692baa14b90d0f26e97859282b858b3d2ea3144bd2d9",
+    "index_pck_bytes": 74905896,
+    "index_pck_files": 904,
+    "index_pck_gzip_wire_bytes": 54523059,
     "index_pck_gzip_encoding": "gzip",
-    "index_pck_4g_eta_s": 36.33,
+    "index_pck_4g_eta_s": 36.35,
     "index_wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
     "index_wasm_bytes": 39514754,
     "vram_formats": [
@@ -1006,19 +1067,19 @@
       "passed": true,
       "index_status": 200,
       "pck_status": 200,
-      "pck_wire_bytes": 54496428,
+      "pck_wire_bytes": 54523059,
       "pck_encoding": "gzip",
       "sw_has_skip_waiting": true,
       "sw_has_clients_claim": true,
       "canvas_w": 1280,
       "canvas_h": 463,
-      "cold_load_s": 21.16,
+      "cold_load_s": 17.58,
       "mobile_canvas_css_w": 390,
       "mobile_canvas_css_h": 844,
       "console_errors": [],
       "http_errors": []
     },
-    "browser_interactive_smoke": "Round 46: title -> Settings, wheel scroll to Text & UI Size, cycle 100 -> 115 -> 130%, reload confirmed title persisted at 130%, zero console errors. Round 49 rebuilt the PCK with project-authored character motion and passed the Web-enabled gate. Round 44 remained evidence for title -> onboarding -> home -> phone grid -> Surat Kampung locked.",
+    "browser_interactive_smoke": "Round 46: title -> Settings, wheel scroll to Text & UI Size, cycle 100 -> 115 -> 130%, reload confirmed title persisted at 130%, zero console errors. Round 50 rebuilt the PCK with Posyandu Melati and passed the Web-enabled gate. Round 44 remained evidence for title -> onboarding -> home -> phone grid -> Surat Kampung locked.",
     "web_enabled_gate_suites_passed": 12,
     "production_deployed": false,
     "production_cdn_tls_cached_validated": false,
@@ -1028,7 +1089,7 @@
     "evidence": "docs/release/WEB_BUILD_EVIDENCE.md",
     "includes_walkable_areas": 8,
     "includes_career_office": true,
-    "index_service_worker_sha256": "52cf91999574aa133e279fe8f0e9bc44e6c51e4b7fb247766e19b7ffd2d4a444",
+    "index_service_worker_sha256": "0d2c7f87f95182fe65172b36420f4bcc08f1378fb2f3066f361f0dd54487ade2",
     "index_js_sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba",
     "includes_family_letters": true,
     "includes_phone_apps": 22,
@@ -1038,10 +1099,11 @@
       "assets/fonts/Fraunces-OFL.txt",
       "licenses/DejaVu-LICENSE.txt"
     ],
-    "includes_project_authored_motion": true
+    "includes_project_authored_motion": true,
+    "includes_posyandu_melati": true
   },
-  "latest_round": 49,
-  "final_gate_report": "/tmp/art-quality-audit/r49-web-gate.json",
+  "latest_round": 50,
+  "final_gate_report": "/tmp/art-quality-audit/r50-web-gate.json",
   "public_deletion_route": {
     "status": "implemented_and_tested_on_reference_service_not_published",
     "gate13_still_fail": true,
@@ -1143,23 +1205,23 @@
     "apply": "Window.content_scale_factor = percent / 100; applied at boot, on change and after Reset Career Save",
     "tdd": {
       "new_assertions": 18,
-      "total_assertions": 2817,
+      "total_assertions": 2860,
       "block": 111
     },
     "qa": {
-      "standard_controls_checked": 1123,
+      "standard_controls_checked": 1147,
       "large_text_scale": 130,
       "large_text_viewports": 2,
-      "large_text_controls_checked": 562,
+      "large_text_controls_checked": 574,
       "layout_violations": 0,
-      "contrast_controls_checked": 995,
+      "contrast_controls_checked": 1012,
       "worst_contrast_ratio": 4.54
     },
     "capture": "docs/release/images/settings-large-text.png",
-    "captures_total": 49,
+    "captures_total": 51,
     "android": "Round 46 APK: launch, Settings, body-swipe, 100->115->130 scale visible, force-stop/relaunch persisted at 130; original save restored SHA-256 8326984b...; audio backend imported_ogg logged",
     "web": "Playwright: opened Settings, cycled to 130%, reloaded, title persisted at 130%, zero console errors",
-    "ios": "r21 archive built and codesign-verified, not installed",
+    "ios": "r22 archive built and codesign-verified, not installed",
     "limitations": [
       "maximum scale is 130%",
       "no screen-reader/assistive-technology support",
@@ -1263,5 +1325,45 @@
       "human_feel_review": "missing",
       "upstream_motion_present": false
     }
+  },
+  "posyandu_melati": {
+    "status": "implemented_and_verified",
+    "walkable_area_ordinal": 9,
+    "core": "godot/src/core/posyandu.gd",
+    "stage": "godot/src/scenes/posyandu_stage.gd",
+    "board": "godot/src/ui/posyandu_board.gd",
+    "rotation_days": 10,
+    "child_records": 30,
+    "children_per_day": 3,
+    "health_notes": 5,
+    "save_fields": [
+      "posyandu_day",
+      "posyandu_records"
+    ],
+    "daily_rewards": {
+      "all_correct": {
+        "xp": 4,
+        "mood": 3
+      },
+      "two_correct": {
+        "xp": 2,
+        "mood": 2
+      },
+      "zero_or_one_correct": {
+        "xp": 1,
+        "mood": 1
+      }
+    },
+    "captures": [
+      "docs/release/images/posyandu-melati.jpg",
+      "docs/release/images/posyandu-board.jpg"
+    ],
+    "android_emulator_verified": true,
+    "android_evidence": [
+      "docs/release/images/android-posyandu-r50.jpg",
+      "docs/release/images/android-map-nine-areas-r50.jpg"
+    ],
+    "human_health_copy_review": "missing",
+    "medical_advice": false
   }
 }

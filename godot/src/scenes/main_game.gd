@@ -76,6 +76,9 @@ const WarungBuTiniBoardScene := preload("res://src/ui/warung_bu_tini_board.gd")
 const CareerOffice := preload("res://src/core/career_office.gd")
 const CareerOfficeStage := preload("res://src/scenes/career_office_stage.gd")
 const CareerOfficeBoardScene := preload("res://src/ui/career_office_board.gd")
+const Posyandu := preload("res://src/core/posyandu.gd")
+const PosyanduStage := preload("res://src/scenes/posyandu_stage.gd")
+const PosyanduBoardScene := preload("res://src/ui/posyandu_board.gd")
 const VillageLetters := preload("res://src/core/village_letters.gd")
 const VillageLettersBoardScene := preload("res://src/ui/village_letters_board.gd")
 const SockMatchBoardScene := preload("res://src/ui/sock_match_board.gd")
@@ -391,6 +394,7 @@ var _modal_scroll: ScrollContainer
 var _modal_title: Label
 var _modal_list: VBoxContainer
 var _btn_modal_close: Button
+var _posyandu_feedback: Dictionary = {}
 var _joy_base: Panel
 var _joy_knob: Panel
 var _joy_touch_idx := -1
@@ -1031,7 +1035,7 @@ func _update_adaptive_music(ui_cover: bool) -> void:
 	elif _world_mode == "street" or _world_mode == "market" or _world_mode == "garden":
 		energy = 0.72 if _cur_phase != "malam" else 0.48
 		sparkle = 0.32 if _cur_weather != "hujan" else 0.24
-	elif _world_mode == "home" or _world_mode == "hall" or _world_mode == "warung" or _world_mode == "office":
+	elif _world_mode == "home" or _world_mode == "hall" or _world_mode == "warung" or _world_mode == "office" or _world_mode == "posyandu":
 		var moving := player != null and player.velocity.length() > 0.15
 		energy = 0.42 if moving else 0.24
 		sparkle = clampf(0.28 + float(_save.get("mood", 50)) / 140.0, 0.28, 0.92)
@@ -1071,7 +1075,7 @@ func _refresh_atmosphere() -> void:
 	_cur_phase = LifeRhythm.get_phase_from_minutes(g_min)
 	_cur_weather = Atmosphere.get_weather(day, bool(_save.get("weather_fx", true)))
 	var env := world_env.environment if world_env != null else null
-	var view_mode := "street" if _world_mode == "market" or _world_mode == "garden" else ("home" if _world_mode == "hall" or _world_mode == "office" else _world_mode)
+	var view_mode := "street" if _world_mode == "market" or _world_mode == "garden" else ("home" if _world_mode == "hall" or _world_mode == "office" or _world_mode == "posyandu" else _world_mode)
 	Atmosphere.apply_lighting(sun_light, bounce_light, env, _cur_phase, _cur_weather, view_mode)
 	if sun_light != null:
 		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -1404,6 +1408,8 @@ func _enter_street_mode(from_mode: String = "home") -> void:
 		spawn_pos = Vector3(WarungBuTini.STREET_PORTAL_POS.x, 0.0, minf(wrect.end.y - 0.15, WarungBuTini.STREET_PORTAL_POS.z + 0.75))
 	elif from_mode == "office":
 		spawn_pos = Vector3(CareerOffice.STREET_PORTAL_POS.x, 0.0, minf(wrect.end.y - 0.15, CareerOffice.STREET_PORTAL_POS.z + 0.75))
+	elif from_mode == "posyandu":
+		spawn_pos = Vector3(Posyandu.STREET_PORTAL_POS.x, 0.0, minf(wrect.end.y - 0.15, Posyandu.STREET_PORTAL_POS.z + 0.75))
 	player.position = spawn_pos
 	player.cancel_movement()
 
@@ -1417,6 +1423,7 @@ func _enter_street_mode(from_mode: String = "home") -> void:
 	_spawn_portal("enter_hall", BalaiWarga.STREET_PORTAL_POS, Color(0.32, 0.72, 0.62), "Balai Warga", "Community Hall")
 	_spawn_portal("enter_warung", WarungBuTini.STREET_PORTAL_POS, Color(0.78, 0.33, 0.23), "Warung Bu Tini", "Bu Tini's Shop")
 	_spawn_portal("enter_office", CareerOffice.STREET_PORTAL_POS, Color(0.31, 0.62, 0.70), "Kantor Agensi ART", "ART Agency Office")
+	_spawn_portal("enter_posyandu", Posyandu.STREET_PORTAL_POS, Color(0.34, 0.72, 0.55), "Posyandu Melati", "Melati Health Post")
 	if int(_save.get("tutorial_step", 0)) < 1:
 		_save = WishlistStory.advance_tutorial(_save, 1)
 		SaveStore.save_to_slot(_save, _active_slot)
@@ -1606,6 +1613,47 @@ func _enter_office_mode() -> void:
 		_street_ticker_panel.visible = false
 	_refresh_atmosphere()
 	_show_toast(_t("Kantor Agensi ART — konsultasi karier dan cek langkah sertifikasi.", "ART Agency Office — career guidance and certification progress."))
+	_refresh_hud()
+
+func _enter_posyandu_mode() -> void:
+	if _is_sleeping:
+		return
+	cam.fov = GAMEPLAY_FOV
+	if _audio_unlocked:
+		_play_sfx(_wav_door)
+	_world_mode = "posyandu"
+	_small_talk_cd = 4.0
+	_in_shift = false
+	_active_chore_id = ""
+	_pending_auto_chore_id = ""
+	_shift_npcs_data = []
+	_street_npcs_data = []
+	_spawn_npcs(_street_npcs_data)
+	player.set_cleaning(false)
+	StreetPatrols.sync_chore_tool(player, "")
+	if _chore_bar_wrap != null:
+		_chore_bar_wrap.visible = false
+	_toast_timer = 0.0
+	if _toast_panel != null:
+		_toast_panel.visible = false
+	_clear_hotspots()
+	_clear_shift_events()
+	_portal_nodes.clear()
+	_clear_street_traffic()
+	_clear_puddles()
+	_street_cfg = Posyandu.get_posyandu_cfg()
+	_load_stage_glb(Posyandu.SCENE)
+	PosyanduStage.build(stage_root)
+	var wrect: Rect2 = Posyandu.WALK_RECT
+	player.set_walk_bounds(wrect.position.x, wrect.end.x, wrect.position.y, wrect.end.y)
+	player.position = Posyandu.PLAYER_SPAWN
+	player.cancel_movement()
+	_spawn_portal("papan_tumbuh", Posyandu.BOARD_PORTAL_POS, Color(0.96, 0.72, 0.28), "Papan Tumbuh", "Growth Board")
+	_spawn_portal("exit_posyandu", Posyandu.EXIT_PORTAL_POS, Color(0.96, 0.78, 0.24), "Kembali ke Gang", "Back to Street")
+	if _street_ticker_panel != null:
+		_street_ticker_panel.visible = false
+	_refresh_atmosphere()
+	_show_toast(_t("Posyandu Melati — bantu menimbang dan mencatat tumbuh kembang balita.", "Posyandu Melati — help weigh toddlers and record their growth."))
 	_refresh_hud()
 
 func _enter_garden_mode() -> void:
@@ -2227,6 +2275,15 @@ func _trigger_world_action() -> void:
 		elif pid == "papan_karier":
 			_open_office_modal()
 			return
+		elif pid == "enter_posyandu":
+			_enter_posyandu_mode()
+			return
+		elif pid == "exit_posyandu":
+			_enter_street_mode("posyandu")
+			return
+		elif pid == "papan_tumbuh":
+			_open_posyandu_modal()
+			return
 		elif pid == "papan_warga" or pid == "kotak_warga":
 			_open_hall_modal()
 			return
@@ -2257,6 +2314,9 @@ func _trigger_world_action() -> void:
 		return
 	if _world_mode == "office":
 		_open_office_modal()
+		return
+	if _world_mode == "posyandu":
+		_open_posyandu_modal()
 		return
 	if _world_mode == "market":
 		var vendor := _nearest_street_npc()
@@ -2694,7 +2754,7 @@ func _process(delta: float) -> void:
 					_world_prompt.visible = false
 			else:
 				_world_prompt.visible = false
-				var idle_lbl := _t("Masuk", "Enter") if _world_mode == "street" else (_t("Belanja", "Shop") if _world_mode == "market" or _world_mode == "warung" else (_t("Karier", "Career") if _world_mode == "office" else _t("Keluar", "Outside")))
+				var idle_lbl := _t("Masuk", "Enter") if _world_mode == "street" else (_t("Belanja", "Shop") if _world_mode == "market" or _world_mode == "warung" else (_t("Karier", "Career") if _world_mode == "office" else (_t("Tumbuh", "Growth") if _world_mode == "posyandu" else _t("Keluar", "Outside"))))
 				if _last_dock_action_key != idle_lbl:
 					_last_dock_action_key = idle_lbl
 					_set_dock_label("action", idle_lbl)
@@ -3302,7 +3362,7 @@ func _refresh_hud() -> void:
 			(_dock_icons["shift"] as TextureRect).texture = Portraits.get_ui_icon("icon_broom")
 		_set_dock_label("shift", _t("Shift", "Shift"))
 		_btn_action.visible = true
-		if _world_mode == "street" or _world_mode == "market" or _world_mode == "hall" or _world_mode == "garden" or _world_mode == "warung" or _world_mode == "office":
+		if _world_mode == "street" or _world_mode == "market" or _world_mode == "hall" or _world_mode == "garden" or _world_mode == "warung" or _world_mode == "office" or _world_mode == "posyandu":
 			var near_p := _nearest_portal()
 			var near_n := _nearest_street_npc()
 			if near_p != null:
@@ -3318,6 +3378,10 @@ func _refresh_hud() -> void:
 				_set_dock_label("action", _t("Karier", "Career"))
 				if _dock_icons.has("action"):
 					(_dock_icons["action"] as TextureRect).texture = Portraits.get_ui_icon("app_dreams")
+			elif _world_mode == "posyandu":
+				_set_dock_label("action", _t("Tumbuh", "Growth"))
+				if _dock_icons.has("action"):
+					(_dock_icons["action"] as TextureRect).texture = Portraits.get_ui_icon("icon_career")
 			elif not near_n.is_empty():
 				_set_dock_label("action", _t("Ngobrol", "Chat"))
 				if _dock_icons.has("action"):
@@ -5811,6 +5875,47 @@ func _consult_office() -> void:
 	_open_office_modal()
 	_refresh_hud()
 
+func _open_posyandu_modal(feedback: Dictionary = {}) -> void:
+	var day := int(_save.get("day", 1))
+	if int(_posyandu_feedback.get("day", 0)) != day:
+		_posyandu_feedback = {}
+	var board_feedback: Dictionary = feedback if not feedback.is_empty() else _posyandu_feedback
+	_clear_modal()
+	_modal_title.text = _t("Papan Tumbuh · Posyandu Melati", "Growth Board · Posyandu Melati")
+	var board := PosyanduBoardScene.new()
+	_modal_list.add_child(board)
+	board.setup(day, _save, _loc(), board_feedback)
+	board.record_requested.connect(_record_posyandu)
+	_show_modal()
+
+func _record_posyandu(answers: Array) -> void:
+	var day := int(_save.get("day", 1))
+	var res := Posyandu.record(_save, day, answers)
+	if not bool(res.get("ok", false)):
+		if String(res.get("reason", "")) == "already_recorded":
+			_show_toast(_t("Catatan Posyandu hari ini sudah tersimpan.", "Today's Posyandu notes are already saved."))
+		else:
+			_show_toast(_t("Pilih status untuk ketiga anak terlebih dahulu.", "Choose a trend for all three children first."))
+		return
+	_save = res["save"]
+	res["day"] = day
+	_posyandu_feedback = res
+	_save = Settings.append_daily_log(_save, {
+		"day": day,
+		"kind": "community",
+		"title_id": "Mencatat Tumbuh Kembang di Posyandu",
+		"title_en": "Recording child growth at Posyandu",
+		"delta_rp": 0,
+	})
+	_play_sfx(_wav_click)
+	_show_toast(_t(
+		"Catatan Posyandu: tepat %d dari %d, +%d XP, +%d semangat." % [int(res.get("correct", 0)), int(res.get("total", 0)), int(res.get("xp_gain", 0)), int(res.get("mood_gain", 0))],
+		"Posyandu records: %d of %d correct, +%d XP, +%d mood." % [int(res.get("correct", 0)), int(res.get("total", 0)), int(res.get("xp_gain", 0)), int(res.get("mood_gain", 0))]
+	), "player", "happy")
+	SaveStore.save_to_slot(_save, _active_slot)
+	_open_posyandu_modal(res)
+	_refresh_hud()
+
 func _open_map_modal() -> void:
 	if _is_sleeping:
 		return
@@ -5855,6 +5960,8 @@ func _open_map_modal() -> void:
 				_enter_warung_mode()
 			elif act == "office" and not _in_shift:
 				_enter_office_mode()
+			elif act == "posyandu" and not _in_shift:
+				_enter_posyandu_mode()
 			elif act == "shift" and not _in_shift:
 				_start_shift()
 		)

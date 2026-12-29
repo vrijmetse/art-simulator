@@ -494,6 +494,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 	clean["kasbon_xp_day"] = _safe_int(d.get("kasbon_xp_day", 0), 0, 0)
 	clean["warung_kasbon_day"] = _safe_int(d.get("warung_kasbon_day", 0), 0, 0)
 	clean["career_office_day"] = _safe_int(d.get("career_office_day", 0), 0, 0)
+	clean["posyandu_day"] = _safe_int(d.get("posyandu_day", 0), 0, 0)
+	clean["posyandu_records"] = clampi(_safe_int(d.get("posyandu_records", 0), 0, 0), 0, 99999)
 	clean["cycle_shifts_worked"] = _safe_int(d.get("cycle_shifts_worked", 0), 0, 0)
 	clean["rest_only_streak"] = _safe_int(d.get("rest_only_streak", 0), 0, 0)
 	var raw_prof := String(d.get("active_profile_id", clean.get("active_profile_id", "ibu_kos_melati")))

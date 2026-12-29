@@ -304,6 +304,8 @@ static func create_player_save() -> Dictionary:
 		"debt_book": [],
 		"warung_kasbon_day": 0,
 		"career_office_day": 0,
+		"posyandu_day": 0,
+		"posyandu_records": 0,
 		"market_day": 0,
 		"market_purchases": {},
 		"garden_plots": [

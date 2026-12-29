@@ -477,7 +477,31 @@ func _initialize() -> void:
 	await create_timer(0.20).timeout
 	await _snap(out_dir, "qa_vis_office_board_1280")
 
-	# 15. Surat dari Kampung: family letters unlocked after the remittance goal
+	# 15. Posyandu Melati: ninth walkable area, growth board and daily toddler weigh-in
+	if game._modal_backdrop != null:
+		game._modal_backdrop.visible = false
+	game._save["day"] = 3
+	game._save["posyandu_day"] = 0
+	game._save["posyandu_records"] = 0
+	game._refresh_hud()
+	game._enter_posyandu_mode()
+	for _posyandu_frame in range(6):
+		await process_frame
+	if game._modal_backdrop != null:
+		game._modal_backdrop.visible = false
+	if game._toast_panel != null:
+		game._toast_panel.visible = false
+	if game._world_prompt != null:
+		game._world_prompt.visible = false
+	if game._dialogue_bar != null:
+		game._dialogue_bar.visible = false
+	game._refresh_hud()
+	await _snap(out_dir, "qa_vis_posyandu_1280")
+	game._open_posyandu_modal()
+	await create_timer(0.20).timeout
+	await _snap(out_dir, "qa_vis_posyandu_board_1280")
+
+	# 16. Surat dari Kampung: family letters unlocked after the remittance goal
 	if game._modal_backdrop != null:
 		game._modal_backdrop.visible = false
 	game._save["day"] = 20
@@ -494,7 +518,7 @@ func _initialize() -> void:
 		game._toast_panel.visible = false
 	await _snap(out_dir, "qa_vis_letters_1280")
 
-	# 16. Accessibility: Text & UI Size at 130% (Settings, English)
+	# 17. Accessibility: Text & UI Size at 130% (Settings, English)
 	if game._modal_backdrop != null:
 		game._modal_backdrop.visible = false
 	game._save["locale"] = "en"

@@ -2,15 +2,15 @@
 
 **Status:** ready to run, **not yet run**. This kit enables Gate 15; it does not satisfy it. Gate 15 remains **FAIL** until real people complete the sessions, findings are triaged and the results are recorded here or in a successor.
 
-**Prepared:** 2026-12-29, Round 38; refreshed Round 39 for the imported-OGG Android audio build, Round 40 for the touch-scroll fix, Round 41 for the refreshed Web build, Round 42 for the iOS development archive, Round 43 for Kantor Agensi ART, Round 44 for Surat dari Kampung, Round 45 for the reference public deletion page, Round 46 for Text & UI Size plus rebuilt Android/Web/iOS artifacts, Round 47 for the release provenance ledger, Round 48 for packaging the font notices and Round 49 for project-authored character motion. **Product under test:** the ART Simulator working tree, current Android debug build, current Web build and current (not yet installed) iOS **r21** development archive. **Benchmark boundary:** Warung Life Simulator 2.0 is a comparison floor only; see [PRODUCT_BOUNDARIES.md](../PRODUCT_BOUNDARIES.md).
+**Prepared:** 2026-12-29, Round 38; refreshed Round 39 for the imported-OGG Android audio build, Round 40 for the touch-scroll fix, Round 41 for the refreshed Web build, Round 42 for the iOS development archive, Round 43 for Kantor Agensi ART, Round 44 for Surat dari Kampung, Round 45 for the reference public deletion page, Round 46 for Text & UI Size plus rebuilt Android/Web/iOS artifacts, Round 47 for the release provenance ledger, Round 48 for packaging the font notices Round 49 for project-authored character motion and Round 50 for Posyandu Melati. **Product under test:** the ART Simulator working tree, current Android debug build, current Web build and current (not yet installed) iOS **r22** development archive. **Benchmark boundary:** Warung Life Simulator 2.0 is a comparison floor only; see [PRODUCT_BOUNDARIES.md](../PRODUCT_BOUNDARIES.md).
 
 ## 1. What the automated gate already covers
 
 The offline gate proves deterministic engineering facts, not felt quality:
 
-- 2,817 Godot assertions, 11/11 offline suites and 12/12 with the final local Web-enabled run, Vitest 48, Python 23, live-ops 25 and headless smoke.
-- UI layout, WCAG contrast and ID/EN LQA across four viewports, plus two 130% large-text layout passes (562 controls) at desktop and portrait.
-- Nine staged performance measurements, 49 deterministic captures, a 138-stream generated-audio audit and 138 imported OGG bank assets.
+- 2,860 Godot assertions, 11/11 offline suites and 12/12 with the final local Web-enabled run, Vitest 48, Python 23, live-ops 25 and headless smoke.
+- UI layout, WCAG contrast and ID/EN LQA across four viewports, plus two 130% large-text layout passes (574 controls) at desktop and portrait.
+- Ten staged performance measurements, 51 deterministic captures, a 138-stream generated-audio audit and 138 imported OGG bank assets.
 - Current parity scorecard: **6 PASS / 7 PARTIAL / 2 FAIL** across 15 gates. Gates 13 and 15 remain open.
 
 It does **not** prove movement feel, camera comfort, readability by a tired human, controller ergonomics, audio mix, subjective art quality, fun, retention or real-device behavior. Do not infer those results.
@@ -22,23 +22,23 @@ It does **not** prove movement feel, camera comfort, readability by a tired huma
 | Android debug APK | `build/art-simulator-debug.apk` |
 | Android version | 1.6.0 / versionCode 16 |
 | Android build date | 2026-12-29 |
-| Android SHA-256 | `0bb19b841b341aa6b2674f700a0a981217c1785c1a6391fb174d57c1c5a7d846` |
+| Android SHA-256 | `f8d6df875591270170c843835c2fe37ab20c67a8f5268b7b2cde0b2e70bbf50d` |
 | Android signing | Godot debug certificate, same as the earlier test builds — internal testing only, never distribute |
-| Emulator smoke device | Cached AVD `art_r38`, 1280×720, Android 16 (API 36), arm64. Round 49 build: launch, imported-OGG log, project-authored Idle motion and licence notices in the APK. Round 46 remains the evidence for Settings, body-swipe, Text & UI Size 100→130% and restart persistence. Round 44 remains map/office/phone-swipe/Surat Kampung evidence and Round 40 the clean-AVD onboarding/settings/touch evidence |
+| Emulator smoke device | Cached AVD `art_r38`, 1280×720, Android 16 (API 36), arm64. Round 50 build: launch, imported-OGG log, nine-place map, Posyandu Melati, the Papan Tumbuh board and a saved perfect record (+4 XP / +3 mood); the original save was restored. Round 49 remains the evidence for project-authored Idle motion, and Round 46 remains the evidence for Settings, body-swipe, Text & UI Size 100→130% and restart persistence. Round 44 remains map/office/phone-swipe/Surat Kampung evidence and Round 40 the clean-AVD onboarding/settings/touch evidence |
 | Desktop | Run the working tree with Godot 4.7.2 using the commands in [WORK_HANDOFF.md](../WORK_HANDOFF.md) |
-| iOS (current archive) | r21 development archive built and codesign-verified 29 December from the current tree; includes the project-authored character motion and packages the licence notices; **not installed or launched**. Simulator blocked by the x86_64-only template slice. After installing on a physical iPhone, use it for current-feature validation; see [IOS_BUILD_EVIDENCE.md](IOS_BUILD_EVIDENCE.md) |
+| iOS (current archive) | r22 development archive built and codesign-verified 29 December from the current tree; includes Posyandu Melati, the project-authored character motion and the packaged licence notices; **not installed or launched**. Simulator blocked by the x86_64-only template slice. After installing on a physical iPhone, use it for current-feature validation; see [IOS_BUILD_EVIDENCE.md](IOS_BUILD_EVIDENCE.md) |
 | iOS (installed pack) | The r15 pack (1.6.0/16) on the physical iPhone predates the 28–29 December additions; do not use it for current-feature validation |
-| Web | Tracked `web-dist/` refreshed 29 December from the Round 49 tree (898 files, project-authored character motion and notices included); final Web-enabled gate 12/12. The Round 46 bundle run opened Settings, cycled Text & UI Size to 130% and confirmed reload persistence with zero console errors. Earlier bundles covered title → onboarding → home → phone grid → Surat Kampung and map → office; not production-deployed. See [WEB_BUILD_EVIDENCE.md](WEB_BUILD_EVIDENCE.md) |
+| Web | Tracked `web-dist/` refreshed 29 December from the Round 50 tree (904 files, Posyandu Melati, project-authored character motion and notices included); final Web-enabled gate 12/12. The Round 46 bundle run opened Settings, cycled Text & UI Size to 130% and confirmed reload persistence with zero console errors. Earlier bundles covered title → onboarding → home → phone grid → Surat Kampung and map → office; not production-deployed. See [WEB_BUILD_EVIDENCE.md](WEB_BUILD_EVIDENCE.md) |
 
 ### Android audio path in this build
 
-Godot 4.7.2 has a confirmed Android crash in generated in-memory WAV playback (AudioTrack/OpenSL SIGSEGV; upstream issue [#126555](https://github.com/godotengine/godot/issues/126555)). ART now routes Android to an imported OGG bank of all 138 streams; the old temporary mute and its Settings lockout are removed. The debug build logs `[ART audio] backend=imported_ogg imported_bank_assets=138`, and the Round 40 clean-AVD run reached home, map, Warung Bu Tini and normal audio toggles with no fatal signal, and the Round 46 and Round 49 builds logged the same imported bank at launch with no fatal/script errors. Android audio is therefore **available to listen to**, but **human listening and physical-device audio validation are still not recorded**. The emulator's active output track does not prove mix quality or audible correctness.
+Godot 4.7.2 has a confirmed Android crash in generated in-memory WAV playback (AudioTrack/OpenSL SIGSEGV; upstream issue [#126555](https://github.com/godotengine/godot/issues/126555)). ART now routes Android to an imported OGG bank of all 138 streams; the old temporary mute and its Settings lockout are removed. The debug build logs `[ART audio] backend=imported_ogg imported_bank_assets=138`, and the Round 40 clean-AVD run reached home, map, Warung Bu Tini and normal audio toggles with no fatal signal, and the Round 46, Round 49 and Round 50 builds logged the same imported bank at launch with no fatal/script errors. Android audio is therefore **available to listen to**, but **human listening and physical-device audio validation are still not recorded**. The emulator's active output track does not prove mix quality or audible correctness.
 
 ### Other known test-build limitations
 
 - Debug signing only; not a Play Store or production artifact.
 - Emulator uses SwiftShader, so frame rate is not a performance result.
-- The installed iOS pack (r15) is stale; the current r21 archive has not been installed.
+- The installed iOS pack (r15) is stale; the current r22 archive has not been installed.
 - In-game legal entity/contact placeholders, store console and production services remain separate Gate 13/12 work.
 - Android body-swipe list scrolling is fixed; the Round 46 build and Round 40 clean-AVD runs verified it (30 px deadzone plus drag pass-through). Physical-touch confirmation is still required.
 
@@ -69,7 +69,7 @@ Goal: can a new player understand and enjoy the ART fantasy without the develope
 2. Complete onboarding and reach the home scene.
 3. Look around, open the phone, read the task/short explanation, and start a shift.
 4. Finish at least two chores and the shift. Observe pay/XP/mood feedback.
-5. Use the Neighborhood map; identify the eight areas and return home.
+5. Use the Neighborhood map; identify the nine areas, including Posyandu Melati, and return home.
 6. Open the Emote wheel and try one pose.
 7. Debrief: what did ART feel like she does for work? What was confusing, tiring or delightful?
 
@@ -96,7 +96,7 @@ The participant is allowed to use their own save or continue after Session A. A 
 
 - Physical Android phone: cold start to playable home, touch joystick, action button, body-swipe scrolling of long Settings/Buku Warung/phone lists, scrollbar dragging and back navigation. Record model, OS, RAM and observed issues.
 - Physical controller: connect, map movement/action/back/emote, navigate a board with D-pad, confirm focus is visible.
-- Keyboard-only desktop: complete onboarding, reach all eight areas by keyboard, open/close modals and use board actions.
+- Keyboard-only desktop: complete onboarding, reach all nine areas by keyboard, open/close modals and use board actions.
 - ID/EN: switch language mid-session; check labels in HUD, modals, phone, practice and the warung ledger.
 - Reduce Camera Motion and Photo Mode: check comfort and exit paths.
 - TalkBack/app-level assistive-technology is not claimed; record separately if tested.
@@ -133,7 +133,7 @@ Use `PASS`, `PARTIAL`, `FAIL` or `NOT TESTED`; never leave a blank. Record evide
 | F4 | Movement and camera | Responsive; no jarring clipping or motion discomfort | |
 | F4b | Project-authored character motion | Idle, Walk, Talk, Jump and Turn_L read naturally at gameplay speed; stride, arm swing and timing are not distractingly robotic, and there is no limb/skirt clipping or abrupt popping | |
 | F5 | Phone and task read | Required next step understood without help | |
-| F6 | Neighborhood map | Eight areas visible; route to Pasar Pagi, Balai Warga, Taman Bibit, Warung Bu Tini and Kantor Agensi ART works | |
+| F6 | Neighborhood map | Nine areas visible; route to Pasar Pagi, Balai Warga, Taman Bibit, Warung Bu Tini, Kantor Agensi ART and Posyandu Melati works | |
 | W1 | Street portal to Warung Bu Tini | Arrives at shop; return portal works | |
 | W2 | ART identity check | Shop reads as ART's customer-side household errand, not shop management | |
 | W3 | Buy one shelf good | Exact cash deduction plus energy/mood feedback | |
@@ -143,6 +143,7 @@ Use `PASS`, `PARTIAL`, `FAIL` or `NOT TESTED`; never leave a blank. Record evide
 | P1 | Pasar Pagi purchase | Price, daily special and stock understandable; purchase completes | |
 | H1 | Hall notice/fund | Notice readable; fund/cap states understandable | |
 | H2 | Seasonal event (if day 10–16) | Event rules, cost/reward and claimed state clear | |
+| Y1 | Posyandu Melati growth record | Three child cards show both months' weights; Naik/Tetap/Turun choices and Save are clear; feedback, +XP/+mood, records count and same-day lock make sense; copy reads as illustrative community content, not medical advice | |
 | G1 | Garden plant/water | Cost/benefit and daily watering rules understood | |
 | A1 | Touch controls | Joystick/action/back usable on physical Android | |
 | A2 | Controller | Movement/action/back/emote work; focus visible | |
@@ -163,7 +164,7 @@ Use `PASS`, `PARTIAL`, `FAIL` or `NOT TESTED`; never leave a blank. Record evide
 
 **Gate 15 may move to PASS only when all of the following are true:**
 
-1. Recorded human sessions cover onboarding, a full shift, all eight areas, the warung errand, the career-office consultation, the letters reply if available, touch including body-swipe list scrolling, physical controller, audio listening (desktop/iOS and Android), reduce-motion/language checks and a blind visual review.
+1. Recorded human sessions cover onboarding, a full shift, all nine areas, the warung errand, the career-office consultation, the Posyandu growth record, the letters reply if available, touch including body-swipe list scrolling, physical controller, audio listening (desktop/iOS and Android), reduce-motion/language checks and a blind visual review.
 2. Physical low/mid-range Android device evidence exists; an emulator alone is not enough.
 3. No unresolved S1 blocker remains and every S2 has either been fixed or explicitly accepted with a reason.
 4. The evidence names the build, device(s), participant counts, dates and result for each task.

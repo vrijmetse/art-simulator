@@ -2,9 +2,11 @@
 
 **Status:** current installable development/test artifact, **not a store release**. It is signed with Godot's generic debug key and must not be distributed to players.
 
-**Validated:** 2026-12-29 on macOS 27.3.1 / arm64 and a cached Android 16 (API 36) arm64 AVD. The current **Round 49** artifact was installed over the previous debug build and launch-checked. It replaces the five imported character clips with project-authored motion in all 15 character GLBs and keeps the packaged Fraunces OFL and DejaVu notices. Its launch logged the imported OGG bank with no fatal or script errors, the title rendered the new Idle motion, and the saved state matched the original hash. The Round 46 runtime check remains the evidence for the title Settings menu, the Settings body-swipe to **Ukuran Teks & UI**, the 100%→130% cycle and restart persistence. Round 44 remains the evidence for saved-day home, the eight-destination map, Kantor Agensi ART, the Papan Karier board, the phone-grid body-swipe, Surat Kampung and a real reply; Round 40 carries clean-AVD onboarding, Warung Bu Tini, Settings/Buku Warung swipes and audio toggles.
+**Validated:** 2026-12-29 on macOS 27.3.1 / arm64 and a cached Android 16 (API 36) arm64 AVD. The current **Round 50** artifact was installed over the previous debug build and runtime-checked. It adds **Posyandu Melati**, the ninth walkable area, while keeping the project-authored character motion in all 15 GLBs and the packaged Fraunces OFL and DejaVu notices. On the saved game the check opened the nine-place map, entered Posyandu Melati, opened the Papan Tumbuh board, selected **Naik / Tetap / Turun** for all three children and saved a perfect record (**+4 XP / +3 mood**, records 3); the original save was then restored byte-for-byte. Launch logged the imported OGG bank with no fatal or script errors. The Round 46 runtime check remains the evidence for the title Settings menu, the Settings body-swipe to **Ukuran Teks & UI**, the 100%→130% cycle and restart persistence. Round 44 remains the evidence for saved-day home, Kantor Agensi ART, the Papan Karier board, the phone-grid body-swipe, Surat Kampung and a real reply; Round 40 carries clean-AVD onboarding, Warung Bu Tini, Settings/Buku Warung swipes and audio toggles.
 
-![Round 49 current APK: ART Simulator title screen on the Android 16 emulator](images/android-title-r49-1.6.0.jpg)
+![Round 50 current APK: Posyandu Melati growth board after a saved perfect record](images/android-posyandu-r50.jpg)
+
+![Round 50 current APK: the nine-place Neighborhood map including Posyandu Melati](images/android-map-nine-areas-r50.jpg)
 
 ## Artifact
 
@@ -12,8 +14,8 @@ The reproducible local output of `scripts/export_android.sh` is `build/art-simul
 
 | Field | Value |
 |---|---|
-| SHA-256 | `0bb19b841b341aa6b2674f700a0a981217c1785c1a6391fb174d57c1c5a7d846` |
-| Size | 134,289,733 bytes (128 MiB) |
+| SHA-256 | `f8d6df875591270170c843835c2fe37ab20c67a8f5268b7b2cde0b2e70bbf50d` |
+| Size | 134,318,888 bytes (128 MiB) |
 | Package | `id.co.shr.artsimulator` |
 | Version | `1.6.0` / versionCode `16` |
 | min / target SDK | `24` / `36` |
@@ -24,11 +26,11 @@ The reproducible local output of `scripts/export_android.sh` is `build/art-simul
 | Debug certificate | `CN=Godot, OU=Godot Engine, O=Stichting Godot, C=NL` |
 | Debug certificate SHA-256 | `88e4856966fc7e4473a4905895be8820ab9f62bea927390bdd148a0c361c1bbf` |
 | Audio path | `ArtAudioBank` imported OGG backend; **138** imported streams packed in the APK |
-| New content | Round 49: project-authored Idle, Jump, Talk, Turn_L and Walk motion in all 15 character GLBs, with the packaged Fraunces OFL and DejaVu notices retained; Round 46: Text & UI Size (100/115/130%); earlier: Kantor Agensi ART, Papan Karier and Surat dari Kampung |
+| New content | Round 50: Posyandu Melati, the ninth walkable area, with its stage and daily Papan Tumbuh growth board; Round 49: project-authored Idle, Jump, Talk, Turn_L and Walk motion in all 15 character GLBs; Round 46: Text & UI Size (100/115/130%); earlier: Kantor Agensi ART, Papan Karier and Surat dari Kampung |
 
 The export script writes the hash alongside the APK in `build/art-simulator-debug.apk.sha256`. The certificate is the same as the earlier debug builds, so this APK can replace them on a test device.
 
-The pre-export TDD run on the final build reported: **GODOT TDD RESULT: 2817 passed, 0 failed.**
+The pre-export TDD run on the final build reported: **GODOT TDD RESULT: 2860 passed, 0 failed.**
 
 ## Toolchain provenance
 
@@ -77,13 +79,15 @@ On the Round 39 build, an `adb shell input swipe` over the Settings list did not
 
 Method, before/after captures and exact gestures are in [android-touch-scroll-evidence-2026-12-29.md](android-touch-scroll-evidence-2026-12-29.md).
 
-## Device/emulator smoke — current Round 49 build
+## Device/emulator smoke — current Round 50 build
 
-- Built with `scripts/export_android.sh`: pre-export **2,817 TDD assertions**; v2/v3 APK signatures verified; SHA-256 `0bb19b84…`, **134,289,733 bytes**.
+- Built with `scripts/export_android.sh`: pre-export **2,860 TDD assertions**; v2/v3 APK signatures verified; SHA-256 `f8d6df87…`, **134,318,888 bytes**.
 - Verified the packaged licence notices are still inside the APK: `assets/assets/fonts/Fraunces-OFL.txt` and `assets/licenses/DejaVu-LICENSE.txt` appear in the APK zip listing.
 - Installed with `adb install -r` on the existing cached `art_r38` AVD and launched `id.co.shr.artsimulator/com.godot.game.GodotAppLauncher`. The process stayed alive; startup logged `[ART audio] backend=imported_ogg imported_bank_assets=138`; the log scan found no fatal signal, `FATAL EXCEPTION` or `SCRIPT ERROR`.
-- The title screen rendered the rebuilt **Idle** motion from the project-authored clips (screenshot above). The device save matched the original SHA-256 `8326984b…` after the launch check.
-- No gameplay or settings gesture was repeated on this artifact. The changed files are the 15 character GLBs and their animations; Round 46 remains the runtime evidence for Settings, the body-swipe to **Ukuran Teks & UI**, the 100%→130% cycle and restart persistence, and Round 44 remains the evidence for the map, career office, phone-grid swipe, Surat Kampung and the seeded reply.
+- Continued the saved game from the title, opened **Peta** and confirmed the map lists **nine places**, including **Posyandu Melati**. Tapped the new destination; the original health-post stage loaded with the banner, KARTU TUMBUH board, scale, records desk, hand-washing station, toy corner and low bench.
+- Tapped **Papan Tumbuh** and the board opened day 1 with the three children Rafi, Salsa and Arya. Cycle controls showed the selected **Naik / Tetap / Turun** statuses. Tapping **Simpan Catatan** produced the toast and card **“Tepat 3 dari 3 · +4 XP · +3 semangat”**, the HUD mood rose from **68 to 71**, and the board showed **“Catatan tumbuh tersimpan: 3”** with the correct trends and answers.
+- The device save changed only as expected for the interaction; the original save was restored byte-for-byte afterward and matched SHA-256 `8326984b…`. No fatal/script errors appeared in the log scan.
+- Screenshots: [the saved growth board](images/android-posyandu-r50.jpg) and [the nine-place map](images/android-map-nine-areas-r50.jpg). The area, board and interactions were also covered by the deterministic desktop captures, TDD and the strict gate; physical-device touch/readability and human health-copy/feel review remain open.
 
 ### Earlier emulator smoke — Round 46 build
 
@@ -174,7 +178,7 @@ The Round 39 imported-OGG artifact had SHA-256 `559fe8c09f9f66bcc172e3547f3900ab
 - Installation, launch, performance or long-session stability on a physical Android device.
 - A production-signed APK, Android App Bundle, installed/runtime-validated current iOS archive or Play/App Store submission.
 - On-device end-to-end live-ops traffic through the Account & Cloud UI.
-- Store metadata, privacy/terms publication, content rating or legal clearance of the release asset ledger (the inventory is complete, all 823 assets are cleared for provenance, and the font notices are packaged; legal review is still required).
+- Store metadata, privacy/terms publication, content rating or legal clearance of the release asset ledger (the inventory is complete, all 823 assets are cleared for provenance, and the font notices are packaged; legal and health-copy review are still required).
 - Human playtest validation; use [HUMAN_VALIDATION_KIT.md](HUMAN_VALIDATION_KIT.md) and record results separately.
 
 The debug certificate above is Godot's generic key. A distinct production keystore, release-signing configuration, store account ownership, physical/human audio and touch validation and a signed-release audit remain release blockers.
