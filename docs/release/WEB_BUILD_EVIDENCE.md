@@ -42,7 +42,7 @@ python3 scripts/qa_gate.py \
   --godot-bin /path/to/Godot \
   --url http://127.0.0.1:8787 \
   --skip-vision --perf-strict \
-  --report /tmp/art-quality-audit/r46-web-gate.json
+  --report /tmp/art-quality-audit/r47-web-gate.json
 ```
 
 `scripts/serve_web.py` gzips the PCK/WASM/JS/HTML so the test exercises a production-like wire payload; the plain Python file server does not. `ART_CHROMIUM_BIN` selects a browser when `chromium` is not on PATH. If the QA process uses an isolated `HOME` on macOS, set `HERMES_REAL_HOME` to the real user home: Chrome needs it for Crashpad/network services, while the ephemeral Chrome profile stays in the temp directory.
@@ -51,8 +51,8 @@ The live-web harness was also hardened for current Chrome: it ignores blank `abo
 
 ## Browser validation
 
-- **Final Web-enabled gate:** `/tmp/art-quality-audit/r46-web-gate.json` — **12/12 suites passed** on the Round 46 bundle. It adds `suite_7_live_web` to the 11 offline suites: **2,817 Godot assertions**, 48 Vitest, 21 Python, 25 live-ops client checks, `suite_2_assets` Web PCK budget pass, and the standard UI/contrast/LQA/audio/economy/fuzz/E2E checks. UI: **1,123 controls** at four standard viewports plus **562 controls** in two 130% large-text passes, 0 layout violations; contrast **995**, worst 4.54. Performance in this run: **5.3 ms average / 9.0 ms p95**, 600 draw calls, **185,479** primitives, **148.8 MB** texture VRAM (desktop reference measurement).
-- **Live web suite result:** HTTP 200; gzip `index.pck` wire **54,672,162 bytes**; service worker 200 with `skipWaiting` and `clients.claim`; WebGL canvas `1280×463` in the headless window; cold load **16.78 s** under headless SwiftShader; mobile-emulation canvas CSS `390×844`; **zero** console/runtime errors and **zero** HTTP ≥400 asset errors.
+- **Final Web-enabled gate:** `/tmp/art-quality-audit/r47-web-gate.json` — **12/12 suites passed** on the unchanged Round 46 bundle (Round 47 re-check after adding the provenance ledger and tests). It adds `suite_7_live_web` to the 11 offline suites: **2,817 Godot assertions**, 48 Vitest, **23 Python**, 25 live-ops client checks, `suite_2_assets` Web PCK budget pass, and the standard UI/contrast/LQA/audio/economy/fuzz/E2E checks. UI: **1,123 controls** at four standard viewports plus **562 controls** in two 130% large-text passes, 0 layout violations; contrast **995**, worst 4.54. Performance in this run: **5.2 ms average / 9.5 ms p95**, 599 draw calls, **185,481** primitives, **148.8 MB** texture VRAM (desktop reference measurement).
+- **Live web suite result:** HTTP 200; gzip `index.pck` wire **54,672,162 bytes**; service worker 200 with `skipWaiting` and `clients.claim`; WebGL canvas `1280×463` in the headless window; cold load **20.48 s** under headless SwiftShader; mobile-emulation canvas CSS `390×844`; **zero** console/runtime errors and **zero** HTTP ≥400 asset errors.
 - **Interactive browser smoke (Playwright Chromium 1255 / Chrome for Testing, headless, 1280×720):** on the current bundle, opened **Settings**, wheel-scrolled to **Text & UI Size**, cycled 100% → 115% → 130%, reloaded the page and confirmed the title persisted at 130%; console errors were **zero**. The Round 44 bundle smoke reached **Mulai Baru → character creation → Mulai Kerja → home → phone grid → Surat Kampung locked state**; the earlier Round 43 bundle covered map → Kantor Agensi ART.
 - Screenshots: [Web title](images/web-title-1.6.0.jpg), [Web character creation](images/web-onboarding-1.6.0.jpg), [Web home](images/web-home-1.6.0.jpg), [Web eight-destination map](images/web-map-1.6.0.jpg), [Web office](images/web-office-1.6.0.jpg), [Web phone grid with Surat Kampung](images/web-phone-letters-1.6.0.jpg), [Web letters locked state](images/web-letters-locked-1.6.0.jpg), [Web Settings at 130%](images/web-settings-large-text-1.6.0.jpg), [Web title after reload at 130%](images/web-title-large-text-1.6.0.jpg).
 

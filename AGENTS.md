@@ -28,16 +28,17 @@
 ## Current verified snapshot — 29 December 2026
 
 - TDD: **2,817 passed, 0 failed**.
-- Strict gate: **11/11 offline suites**, Vitest 48, Python 21, live-ops 25, smoke pass. The final local Web-enabled run additionally passed `suite_7_live_web`: **12/12 suites**.
+- Strict gate: **12/12 suites** (11 offline suites plus `suite_7_live_web`), Vitest 48, **Python 23**, live-ops 25, smoke pass.
 - UI/layout: **1,123 controls**, 0 violations at the four standard viewports, plus **562 controls** in two 130% large-text passes with 0 violations; contrast **995** checks, worst **4.54**; ID/EN LQA pass.
-- Performance: **nine stages**, **5.3 ms average / 9.0 ms p95** hidden-window in the final Web-enabled gate; worst 600 draw calls, 185,479 primitives, 148.8 MB texture VRAM.
+- Performance: **nine stages**, **5.2 ms average / 9.5 ms p95** hidden-window in the final Web-enabled gate; worst 599 draw calls, 185,481 primitives, 148.8 MB texture VRAM.
 - Android test APK: current **Round 46** debug build (29 December, 1.6.0/16, SHA-256 `038c21d8a0a023a4ca6532f12faf50661fabe9e3bd3977d386a00b06645388da`, 134,465,699 bytes) was installed on cached emulator `art_r38` and runtime-checked for launch, the **Settings** menu, a body-swipe to **Text & UI Size**, cycling 100% → 130% with a visibly larger modal and HUD, and persistence after force-stop/relaunch. The original save was restored byte-for-byte (SHA-256 `8326984b…`). Android loads the **imported OGG bank** (138 streams) through `ArtAudioBank`; the current launch logged `[ART audio] backend=imported_ogg imported_bank_assets=138` with no fatal/script errors. Round 44 remains the runtime evidence for the map/office/phone-swipe/Surat Kampung paths, which were not re-run this round. Human listening and physical-device/touch validation remain open.
 - iOS test archive: current **r19** built and codesign-verified 29 December with `scripts/export_ios.sh` (Release arm64, Personal Team `TKRZU4477P`, pack 76,853,400 bytes, SHA-256 `015eff26011d40b60f06cff8286f21f967bb9092dee67b4b8ca1d76487822a12`, TDD 2,817). It is **not installed or launched**: the physical iPhone was unavailable and the Godot 4.7.2 simulator template slice is x86_64-only. The device still has the stale r15 pack. See [iOS build evidence](docs/release/IOS_BUILD_EVIDENCE.md).
 - Web bundle: tracked `web-dist/` refreshed 29 December (Godot 4.7.2, PCK **75,042,456** bytes, 896 files; gzip wire **54,672,162** bytes; desktop S3TC/BPTC VRAM set; Android OGG bank excluded). The final Web-enabled gate passed and a fresh Playwright run opened Settings, cycled **Text & UI Size** to 130% and confirmed persistence after reload with zero console errors; the Round 44 bundle run reached title → onboarding → home → phone grid → Surat Kampung (locked state), and the earlier bundle covered map → office. It is **not production-deployed**; production cache/TLS and mobile-Web texture compatibility remain untested. See [Web build evidence](docs/release/WEB_BUILD_EVIDENCE.md).
 - New walkable area: **Kantor Agensi ART** (eighth), reached from the street and map; daily career consultation (+4 XP/+3 mood), rotating bilingual tips, career/certification summaries, own save field and sanitizer, stage, board, smoke, capture and QA coverage. See [README](README.md).
 - New narrative system: **Surat dari Kampung** (22nd phone app, 12 bilingual family letters with 24 reply choices, two-day unlock cadence after the remittance goal, unread badge and reply responses). Save fields `remittance_completed_day`, `letters_seen_count` and `letters_replied` are schema/sanitizer-covered. See [README](README.md).
-- Public account-deletion route: the reference live-ops service now serves a self-contained bilingual **`GET /delete-account`** page (sign-in, optional JSON export, second password entry, irreversible-deletion confirmation, then `POST /v1/account/delete`), with configurable `ART_SUPPORT_CONTACT` and no-store/nosniff/CSP/frame-denial headers. It is covered by 2 new Python tests (21 total) and a clean local Playwright flow through export and deletion to a post-delete login 401. It is **not published at production HTTPS**; production deployment, a real support contact, store-listing/privacy-policy links and a documented deletion SLA remain Gate 13 work. See [live-ops notes](services/live_ops/README.md) and [screenshots](docs/release/images/public-delete-step2.jpg).
+- Public account-deletion route: the reference live-ops service now serves a self-contained bilingual **`GET /delete-account`** page (sign-in, optional JSON export, second password entry, irreversible-deletion confirmation, then `POST /v1/account/delete`), with configurable `ART_SUPPORT_CONTACT` and no-store/nosniff/CSP/frame-denial headers. It is covered by 2 new Python tests (the suite is now 23 after the Round 47 provenance checks) and a clean local Playwright flow through export and deletion to a post-delete login 401. It is **not published at production HTTPS**; production deployment, a real support contact, store-listing/privacy-policy links and a documented deletion SLA remain Gate 13 work. See [live-ops notes](services/live_ops/README.md) and [screenshots](docs/release/images/public-delete-step2.jpg).
 - New accessibility feature: **Text & UI Size** in Settings cycles **100% / 115% / 130%**, persists in `ui_scale`, applies to the whole interface at boot and after reset, and is covered by TDD, a 130% large-text layout audit and the 49th capture. See [the large-text capture](docs/release/images/settings-large-text.png). Assistive-technology and human accessibility review are still missing.
+- Release asset provenance: [ASSET_PROVENANCE_LEDGER.md](docs/release/ASSET_PROVENANCE_LEDGER.md) inventories **823** non-generated files under `godot/assets` with SHA-256 hashes in the JSON ledger. **808 are cleared; 15 character GLBs are unresolved** because their embedded Idle/Jump/Talk/Turn_L/Walk clips are third-party motion capture with no licence evidence from the upstream char-kit/npcforge project. Two open blockers remain: the motion licence and packaging the Fraunces/DejaVu notices. This is a complete inventory, not legal clearance.
 - Captures: **49/49** scenes; audio audit: 138 generated streams **plus 138 imported OGG assets**.
 - Source: **86 production GDScripts / 33,206 lines**, `main_game.gd` 11,275 lines, 610 `_t()` call sites.
 - Captured evidence and detailed feature list: [README.md](README.md).
@@ -60,7 +61,7 @@ If that path is absent, locate the Godot 4.7.2 binary and pass it to `--godot-bi
 cd /Users/mustafa/IdeaProjects/art-simulator
 "$BIN" --headless --path godot --script res://tests/run_tests.gd
 
-# Python tests (21; includes the public deletion page and POST flow)
+# Python tests (23; includes deletion, provenance and gate checks)
 python3 -m unittest discover -s tests -p 'test_*.py'
 
 # Local reference live-ops service with the public deletion page
@@ -73,6 +74,10 @@ python3 scripts/qa_gate.py \
   --godot-bin "$BIN" --skip-live-web --skip-vision --perf-strict \
   --report /tmp/art-quality-audit/art-quality-gate.json
 
+# Release asset provenance (823 files; --release fails on open blockers)
+python3 scripts/asset_provenance.py --check
+python3 scripts/asset_provenance.py --check --release
+
 # Local Web refresh + live-web QA (server gzips PCK/WASM)
 GODOT_BIN="$BIN" bash scripts/export_web.sh
 python3 scripts/serve_web.py --port 8787 &
@@ -82,7 +87,7 @@ ART_CHROMIUM_BIN=/path/to/chromium python3 scripts/qa_live_web.py \
 # set HERMES_REAL_HOME to the real user home so Chrome can initialise.
 python3 scripts/qa_gate.py \
   --godot-bin "$BIN" --url http://127.0.0.1:8787 --skip-vision --perf-strict \
-  --report /tmp/art-quality-audit/r46-web-gate.json
+  --report /tmp/art-quality-audit/r47-web-gate.json
 
 # Current iOS development archive (needs Xcode, an Apple team and the iOS template)
 GODOT_BIN="$BIN" GODOT_HOME=/path/to/isolated-godot-home IOS_TEAM_ID=<team-id> \
@@ -120,7 +125,7 @@ python3 scripts/build_audio_bank.py --godot-bin "$BIN"
 ## Current open gaps
 
 - Gate 15: no human playtest, physical controller, human listening, physical Android matrix or blind visual review. The [human validation kit](docs/release/HUMAN_VALIDATION_KIT.md) and [results template](docs/release/HUMAN_VALIDATION_RESULTS_TEMPLATE.md) are ready but no sessions have been run.
-- Gate 13: production signing, legal/contact fields, **publishing the reference public deletion page at production HTTPS** (the page is implemented and locally tested), store metadata, full licence evidence and production-signed mobile builds.
+- Gate 13: production signing, legal/contact fields, **publishing the reference public deletion page at production HTTPS**, store metadata, **resolving the character-motion licence and packaging the font notices**, and production-signed mobile builds. The asset inventory is complete in [ASSET_PROVENANCE_LEDGER.md](docs/release/ASSET_PROVENANCE_LEDGER.md); the motion rights remain unresolved.
 - Android audio: the imported OGG bank and router remove the generated-WAV crash and the temporary mute; the current Round 46 launch logged the imported bank, and the Round 40 clean-AVD run reached the full path with a live audio track. Human listening and physical-device audio validation are still open. If audio content changes, rebuild the committed bank; never re-enable generated WAV on Android.
 - Gate 12: real ads/billing, production TLS/backends, distributed limits, anti-cheat and crash reporting.
 - Localizable volume remains far below the benchmark; world breadth is now 8 walkable areas plus 5 tier contexts vs 15 benchmark areas; facial rig/blend shapes absent; human retention unmeasured. The new family letters still need human editorial/tone/cultural review.

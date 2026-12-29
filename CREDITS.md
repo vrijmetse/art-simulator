@@ -1,10 +1,33 @@
 # Asset Credits & Licenses
 
-## Kenney Furniture Kit (v2.0)
+**Release provenance ledger:** the exhaustive per-file inventory is [`docs/release/ASSET_PROVENANCE_LEDGER.md`](docs/release/ASSET_PROVENANCE_LEDGER.md) with SHA-256 hashes in [`docs/release/ASSET_PROVENANCE_LEDGER.json`](docs/release/ASSET_PROVENANCE_LEDGER.json). It covers all 823 non-generated source files under `godot/assets` (822 asset entries plus one licence text), and records **15 unresolved character GLBs** and **two open provenance blockers**. It is not a legal clearance.
+
+
+## Kenney CC0 asset packs
 - **Author:** Kenney (`https://kenney.nl`)
-- **Source:** `https://kenney.nl/assets/furniture-kit`
+- **Sources:** [Furniture Kit](https://kenney.nl/assets/furniture-kit), [City Kit Suburban](https://kenney.nl/assets/city-kit-suburban), [Car Kit](https://kenney.nl/assets/car-kit)
 - **License:** Creative Commons Zero (CC0 1.0 Universal — Public Domain Dedication)
-- **Files:** `public/models/*.glb` (low-poly 3D furniture & household props)
+- **Release use:** the Blender environment builders import furniture, props and vehicles from these packs, then merge, re-material and re-texture them into the final stage GLBs under `godot/assets/models/`. The ledger records which final files contain Kenney inputs.
+- **Legacy prototype:** the low-poly 3D furniture and props under `public/models/` belong to the superseded TypeScript prototype and are not part of the Godot release build.
+
+## Character bases — MakeHuman / MPFB2 via MMWilliams/char-kit
+- **Author:** MakeHuman Community / MPFB2; char-kit by MMWilliams.
+- **Sources:** [MMWilliams/char-kit](https://github.com/MMWilliams/char-kit), [MakeHuman asset licence](https://static.makehumancommunity.org/about/license.html)
+- **License:** CC0 1.0 for MakeHuman meshes and its bundled assets. The project applies original Indonesian wardrobe, hair, face and skin edits.
+- **Files:** 15 character GLBs, 108 character textures and 40 project-rendered portraits under `godot/assets/` (see the ledger for exact paths).
+- **Open rights — not released:** the embedded **Idle, Jump, Talk, Turn_L and Walk** clips in all 15 GLBs come from the upstream kit's third-party motion capture. The char-kit README explicitly warns that the motion is third-party and that its redistribution licence must be checked; no motion licence evidence is present here. Those clips are **not** covered by the MakeHuman CC0 grant. `Clean` and `Celebrate` were synthesized by the project and are fine.
+- **Needed:** written licence evidence from the motion source, or replacement of the five clips with project-authored motion. Tracked as blocker `character-motion-licence` in the ledger.
+
+## Quaternius Stylized Nature MegaKit
+- **Author:** Quaternius
+- **Source:** `https://quaternius.com/packs/stylizednaturemegakit.html`
+- **License:** Creative Commons Zero (CC0 1.0 Universal)
+- **Files:** tree, bush and flower geometry/textures (e.g. `common-tree-1`, `bush-common-flowers`, `*_Leaves_*`, `*_Bark_*`, `*_Flowers*`) imported into the garden and street stages.
+
+## Poly Haven PBR textures
+- **Source:** `https://polyhaven.com/license`
+- **License:** Creative Commons Zero (CC0 1.0 Universal)
+- **Files:** raw maps under `godot/assets/textures/polyhaven/` and derived/re-tinted `_ph_` maps baked into stage materials. See the ledger for every path.
 
 ## Project-generated UI icons
 - **Files:** `godot/assets/ui/app_calendar.png`, `app_reviews.png`, `app_leaderboard.png`, `app_log.png`, `app_career.png`, `app_wardrobe.png`, `app_room.png`, `app_skills.png`, `app_business.png`, `app_profile.png`, `app_achievements.png`, `app_settings.png`, `app_letters.png`
@@ -40,4 +63,15 @@
 - **Files:** `godot/assets/fonts/Fraunces-Display.ttf`, `godot/assets/fonts/Fraunces-Semibold.ttf`, derived as static instances from the upstream variable font for the project wordmark and display headings
 - **Brand artwork:** `godot/assets/ui/logo_art_flagship.png` is an original ART Simulator wordmark rendered by `scripts/generate_brand_wordmark.py` using Fraunces and the project's DejaVu Sans UI face
 
-All other art, audio, model, font and UI assets in `godot/assets/` still require entry in the release provenance ledger. The **MakeHuman-derived character bases/hair** and several generated/look-dev textures still need source and licence evidence before distribution.
+## DejaVu Sans font
+- **Author:** DejaVu Fonts project; based on Bitstream Vera and Arev fonts (`https://github.com/dejavu-fonts/dejavu-fonts`)
+- **License:** Bitstream Vera + Arev font licences; DejaVu changes are public domain. Full text in [`docs/release/licenses/DejaVu-LICENSE.txt`](docs/release/licenses/DejaVu-LICENSE.txt)
+- **Files:** `godot/assets/fonts/DejaVuSans.ttf` (UI face)
+
+## Licence notices to ship
+- Fraunces: [`godot/assets/fonts/Fraunces-OFL.txt`](godot/assets/fonts/Fraunces-OFL.txt)
+- DejaVu: [`docs/release/licenses/DejaVu-LICENSE.txt`](docs/release/licenses/DejaVu-LICENSE.txt)
+
+The notice texts exist in the repository but are **not currently included in the packed PCK/APK/IPA builds**. The ledger records this as blocker `package-third-party-notices`; include both files in every store, Web and mobile distribution.
+
+The exhaustive per-file ledger covers every source asset under `godot/assets/`. The **MakeHuman-derived character bases and hair** are credited above, but the third-party motion clips embedded in those character GLBs remain unresolved. Do not release those characters until the motion evidence or replacement is complete.

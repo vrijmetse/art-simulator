@@ -2,13 +2,13 @@
 
 **Status:** ready to run, **not yet run**. This kit enables Gate 15; it does not satisfy it. Gate 15 remains **FAIL** until real people complete the sessions, findings are triaged and the results are recorded here or in a successor.
 
-**Prepared:** 2026-12-29, Round 38; refreshed Round 39 for the imported-OGG Android audio build, Round 40 for the touch-scroll fix, Round 41 for the refreshed Web build, Round 42 for the iOS development archive, Round 43 for Kantor Agensi ART, Round 44 for Surat dari Kampung, Round 45 for the reference public deletion page and Round 46 for Text & UI Size plus rebuilt Android/Web/iOS artifacts. **Product under test:** the ART Simulator working tree, current Android debug build, current Web build and current (not yet installed) iOS **r19** development archive. **Benchmark boundary:** Warung Life Simulator 2.0 is a comparison floor only; see [PRODUCT_BOUNDARIES.md](../PRODUCT_BOUNDARIES.md).
+**Prepared:** 2026-12-29, Round 38; refreshed Round 39 for the imported-OGG Android audio build, Round 40 for the touch-scroll fix, Round 41 for the refreshed Web build, Round 42 for the iOS development archive, Round 43 for Kantor Agensi ART, Round 44 for Surat dari Kampung, Round 45 for the reference public deletion page, Round 46 for Text & UI Size plus rebuilt Android/Web/iOS artifacts and Round 47 for the release provenance ledger. **Product under test:** the ART Simulator working tree, current Android debug build, current Web build and current (not yet installed) iOS **r19** development archive. **Benchmark boundary:** Warung Life Simulator 2.0 is a comparison floor only; see [PRODUCT_BOUNDARIES.md](../PRODUCT_BOUNDARIES.md).
 
 ## 1. What the automated gate already covers
 
 The offline gate proves deterministic engineering facts, not felt quality:
 
-- 2,817 Godot assertions, 11/11 offline suites and 12/12 with the final local Web-enabled run, Vitest 48, Python 21, live-ops 25 and headless smoke.
+- 2,817 Godot assertions, 11/11 offline suites and 12/12 with the final local Web-enabled run, Vitest 48, Python 23, live-ops 25 and headless smoke.
 - UI layout, WCAG contrast and ID/EN LQA across four viewports, plus two 130% large-text layout passes (562 controls) at desktop and portrait.
 - Nine staged performance measurements, 49 deterministic captures, a 138-stream generated-audio audit and 138 imported OGG bank assets.
 - Current parity scorecard: **6 PASS / 7 PARTIAL / 2 FAIL** across 15 gates. Gates 13 and 15 remain open.

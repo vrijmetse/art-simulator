@@ -165,7 +165,7 @@ The Round 39 imported-OGG artifact had SHA-256 `559fe8c09f9f66bcc172e3547f3900ab
 - Installation, launch, performance or long-session stability on a physical Android device.
 - A production-signed APK, Android App Bundle, installed/runtime-validated current iOS archive or Play/App Store submission.
 - On-device end-to-end live-ops traffic through the Account & Cloud UI.
-- Store metadata, privacy/terms publication, content rating or a completed asset licence ledger.
+- Store metadata, privacy/terms publication, content rating or legal clearance of the release asset ledger (the inventory is complete; character-motion rights and packaged font notices remain open).
 - Human playtest validation; use [HUMAN_VALIDATION_KIT.md](HUMAN_VALIDATION_KIT.md) and record results separately.
 
 The debug certificate above is Godot's generic key. A distinct production keystore, release-signing configuration, store account ownership, physical/human audio and touch validation and a signed-release audit remain release blockers.

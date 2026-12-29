@@ -36,17 +36,17 @@
     "localization_call_sites": 610,
     "godot_assertions": 2817,
     "vitest_tests": 48,
-    "python_tests": 21,
+    "python_tests": 23,
     "live_ops_checks": 25,
     "qa_offline_suites_passed": 11,
     "qa_offline_suites_total": 11,
     "ui_controls_checked": 1123,
     "contrast_controls_checked": 995,
     "worst_contrast_ratio": 4.54,
-    "perf_avg_ms": 5.3,
-    "perf_p95_ms": 9.0,
-    "max_draw_calls": 600,
-    "max_primitives": 185479,
+    "perf_avg_ms": 5.2,
+    "perf_p95_ms": 9.5,
+    "max_draw_calls": 599,
+    "max_primitives": 185481,
     "texture_vram_mb": 148.8,
     "audio_streams_audited": 138,
     "audio_cues": 126,
@@ -960,7 +960,7 @@
       "sw_has_clients_claim": true,
       "canvas_w": 1280,
       "canvas_h": 463,
-      "cold_load_s": 16.78,
+      "cold_load_s": 20.48,
       "mobile_canvas_css_w": 390,
       "mobile_canvas_css_h": 844,
       "console_errors": [],
@@ -982,8 +982,8 @@
     "includes_phone_apps": 22,
     "includes_text_ui_size": true
   },
-  "latest_round": 46,
-  "final_gate_report": "/tmp/art-quality-audit/r46-web-gate.json",
+  "latest_round": 47,
+  "final_gate_report": "/tmp/art-quality-audit/r47-web-gate.json",
   "public_deletion_route": {
     "status": "implemented_and_tested_on_reference_service_not_published",
     "gate13_still_fail": true,
@@ -1110,5 +1110,84 @@
     ],
     "gate8_status": "PARTIAL",
     "gate15_still_fail": true
+  },
+  "asset_provenance": {
+    "status": "complete_inventory_with_open_rights",
+    "release_ready": false,
+    "gate13_still_fail": true,
+    "ledger_markdown": "docs/release/ASSET_PROVENANCE_LEDGER.md",
+    "ledger_json": "docs/release/ASSET_PROVENANCE_LEDGER.json",
+    "generator": "scripts/asset_provenance.py",
+    "test": "tests/test_asset_provenance.py",
+    "included_files": 823,
+    "asset_entries": 822,
+    "license_text_entries": 1,
+    "cleared_entries": 808,
+    "unresolved_entries": 15,
+    "python_tests_total": 23,
+    "open_blockers": [
+      "character-motion-licence",
+      "package-third-party-notices"
+    ],
+    "unresolved_character_glbs": [
+      "godot/assets/models/char_agus.glb",
+      "godot/assets/models/char_art.glb",
+      "godot/assets/models/char_art_elite.glb",
+      "godot/assets/models/char_art_hijab.glb",
+      "godot/assets/models/char_art_pro.glb",
+      "godot/assets/models/char_budi.glb",
+      "godot/assets/models/char_dewi.glb",
+      "godot/assets/models/char_hendra.glb",
+      "godot/assets/models/char_ibu.glb",
+      "godot/assets/models/char_kakak.glb",
+      "godot/assets/models/char_kurir.glb",
+      "godot/assets/models/char_ojek.glb",
+      "godot/assets/models/char_pak_rt.glb",
+      "godot/assets/models/char_pelajar.glb",
+      "godot/assets/models/char_rina.glb"
+    ],
+    "unresolved_motion_clips": [
+      "Idle",
+      "Jump",
+      "Talk",
+      "Turn_L",
+      "Walk"
+    ],
+    "project_animation_clips": [
+      "Clean",
+      "Celebrate"
+    ],
+    "notices": [
+      "godot/assets/fonts/Fraunces-OFL.txt",
+      "docs/release/licenses/DejaVu-LICENSE.txt"
+    ],
+    "source_file_counts": {
+      "project": 785,
+      "makehuman": 163,
+      "charkit_motion": 15,
+      "kenney": 18,
+      "quaternius_nature": 41,
+      "polyhaven": 129,
+      "fraunces": 4,
+      "dejavu": 1
+    },
+    "category_counts": {
+      "character_model": 15,
+      "character_texture": 108,
+      "environment_composite": 10,
+      "font": 3,
+      "license_text": 1,
+      "project_character_portrait": 40,
+      "project_generated_audio": 139,
+      "project_generated_icon": 1,
+      "project_generated_lightmap": 10,
+      "project_generated_texture": 298,
+      "project_generated_ui": 34,
+      "project_generated_vehicle": 2,
+      "third_party_texture_derived": 138,
+      "third_party_texture_source": 24
+    },
+    "scope": "godot/assets source files; excludes .import/.uid metadata, raw authoring inputs, legacy public/ prototype, docs and raw benchmark extraction",
+    "legacy_public_assets_in_release_scope": false
   }
 }
