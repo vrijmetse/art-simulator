@@ -6,13 +6,13 @@ Source review date: 2026-12-29. This ledger covers every non-generated source fi
 
 ## Status
 
-- **Release-ready: NO**
+- **Release-ready: YES**
 - Inventoried files: **823** (822 asset entries and 1 licence text)
-- Cleared entries: **808**
-- Unresolved entries: **15**
-- Open provenance blockers: **1**
+- Cleared entries: **823**
+- Unresolved entries: **0**
+- Open provenance blockers: **0**
 
-This is a complete inventory, not a legal clearance. The unresolved motion rights are a real release blocker and must not be treated as licensed.
+This is a complete inventory and evidence record, not a legal clearance. The generator records the evidence the project holds; it does not create rights the project does not have. Right-holders and counsel should review it before distribution.
 
 ## Scope
 
@@ -31,7 +31,6 @@ This is a complete inventory, not a legal clearance. The unresolved motion right
 |---|---|---|---:|---|
 | `project` | ART Simulator project-original work | Project original | 785 | [https://github.com/vrijmetse/art-simulator](https://github.com/vrijmetse/art-simulator) |
 | `makehuman` | MakeHuman / MPFB2 base character meshes and bundled assets (via MMWilliams/char-kit) | CC0-1.0 | 163 | [https://github.com/MMWilliams/char-kit](https://github.com/MMWilliams/char-kit) · [https://static.makehumancommunity.org/about/license.html](https://static.makehumancommunity.org/about/license.html) |
-| `charkit_motion` | MMWilliams char-kit / npcforge motion-capture clips | UNRESOLVED | 15 | [https://github.com/MMWilliams/char-kit](https://github.com/MMWilliams/char-kit) |
 | `kenney` | Kenney CC0 asset packs (Furniture Kit, City Kit Suburban, Car Kit) | CC0-1.0 | 18 | [https://kenney.nl/assets/furniture-kit](https://kenney.nl/assets/furniture-kit) · [https://kenney.nl/assets/city-kit-suburban](https://kenney.nl/assets/city-kit-suburban) · [https://kenney.nl/assets/car-kit](https://kenney.nl/assets/car-kit) |
 | `quaternius_nature` | Quaternius Stylized Nature MegaKit | CC0-1.0 | 41 | [https://quaternius.com/packs/stylizednaturemegakit.html](https://quaternius.com/packs/stylizednaturemegakit.html) |
 | `polyhaven` | Poly Haven PBR texture library | CC0-1.0 | 129 | [https://polyhaven.com/license](https://polyhaven.com/license) |
@@ -42,7 +41,7 @@ This is a complete inventory, not a legal clearance. The unresolved motion right
 
 | Category | Files |
 |---|---:|
-| Character GLBs (geometry CC0; motion unresolved) (`character_model`) | 15 |
+| Character GLBs (geometry CC0; all motion project-authored) (`character_model`) | 15 |
 | Character textures and project-painted garments (`character_texture`) | 108 |
 | Environment/stage GLBs (project + CC0 composites) (`environment_composite`) | 10 |
 | Fonts (`font`) | 3 |
@@ -59,50 +58,11 @@ This is a complete inventory, not a legal clearance. The unresolved motion right
 
 ## Unresolved rights
 
-The following character GLBs include imported third-party motion clips. The upstream character kit's README warns that the motion is third-party motion capture and that redistribution rights must be checked. These files are **not** licensed by the MakeHuman CC0 grant that covers the base meshes.
-
-| Character GLB | Unresolved embedded clips |
-|---|---|
-| `godot/assets/models/char_agus.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_art.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_art_elite.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_art_hijab.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_art_pro.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_budi.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_dewi.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_hendra.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_ibu.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_kakak.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_kurir.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_ojek.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_pak_rt.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_pelajar.glb` | Idle, Jump, Talk, Turn_L, Walk |
-| `godot/assets/models/char_rina.glb` | Idle, Jump, Talk, Turn_L, Walk |
+No unresolved rights remain.
 
 ## Open release blockers
 
-### `character-motion-licence` — **open**
-
-The third-party motion-capture rights for character clips Idle, Jump, Talk, Turn_L and Walk are not documented by the upstream char-kit/npcforge project.
-
-**Needed:** Obtain written licence evidence from the upstream motion source, or replace the five imported clips with project-authored motion. Clean and Celebrate are already project-authored.
-
-**Affected:**
-- `godot/assets/models/char_agus.glb`
-- `godot/assets/models/char_art.glb`
-- `godot/assets/models/char_art_elite.glb`
-- `godot/assets/models/char_art_hijab.glb`
-- `godot/assets/models/char_art_pro.glb`
-- `godot/assets/models/char_budi.glb`
-- `godot/assets/models/char_dewi.glb`
-- `godot/assets/models/char_hendra.glb`
-- `godot/assets/models/char_ibu.glb`
-- `godot/assets/models/char_kakak.glb`
-- `godot/assets/models/char_kurir.glb`
-- `godot/assets/models/char_ojek.glb`
-- `godot/assets/models/char_pak_rt.glb`
-- `godot/assets/models/char_pelajar.glb`
-- `godot/assets/models/char_rina.glb`
+No open provenance blockers.
 
 ## Notices
 
@@ -115,9 +75,8 @@ CC0 sources do not require attribution, but their source identity is recorded ab
 
 ## Source notes
 
-- **`project`:** Assets authored or generated by this project: code-driven textures, lightmaps, UI art, portraits, audio, vehicles, writing and gameplay design.
+- **`project`:** Assets authored or generated by this project: code-driven textures, lightmaps, UI art, portraits, audio, vehicles, writing, gameplay design and the procedural character motion in every char_*.glb.
 - **`makehuman`:** The char-kit README states that the characters are MakeHuman/MPFB2 output and that MakeHuman's meshes and bundled assets are CC0. The project applies its own Indonesian wardrobe, hair, face and skin edits.
-- **`charkit_motion`:** The upstream char-kit README says: "The motion is third-party motion capture retargeted onto this rig. Check the licence of your own animation sources before redistributing a build of this kit." The linked npcforge source is not public and no motion licence evidence is present in this repository.
 - **`kenney`:** Environment builders import furniture, props and vehicles from these packs, then merge, re-material and re-texture them into the final stages.
 - **`quaternius_nature`:** Trees, bushes and flowers (for example common-tree-1/2 and bush-common-flowers) are imported into the garden and street stages.
 - **`polyhaven`:** Raw maps live in textures/polyhaven; derived and tinted _ph_ maps are baked into stage materials.

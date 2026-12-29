@@ -51,28 +51,68 @@ class AssetProvenanceTests(unittest.TestCase):
             self.assertIn(entry["license_status"], {"cleared", "unresolved"})
             for source_id in entry["sources"]:
                 self.assertIn(source_id, self.ledger["source_catalog"], f"{entry['path']} names an unknown source")
-        self.assertFalse(self.ledger["release_ready"], "unresolved character motion must keep the ledger release-blocked")
+        self.assertTrue(
+            self.ledger["release_ready"],
+            "every release asset must be cleared for provenance; outstanding rights belong in open_blockers",
+        )
+        self.assertEqual(self.ledger["counts"]["unresolved_entries"], 0)
+        self.assertEqual(self.ledger["counts"]["open_blockers"], 0)
+        self.assertEqual(self.ledger["counts"]["cleared_entries"], self.ledger["counts"]["included_files"])
+        self.assertNotIn("charkit_motion", self.ledger["source_catalog"])
 
-    def test_unresolved_motion_and_notices_are_explicit(self):
+    def test_character_motion_is_project_authored_and_notices_packaged(self):
         unresolved = [entry for entry in self.ledger["entries"] if entry["license_status"] == "unresolved"]
-        self.assertEqual(len(unresolved), 15, "the 15 character GLBs are the only unresolved entries")
-        expected_clips = {"Idle", "Jump", "Talk", "Turn_L", "Walk"}
-        for entry in unresolved:
+        self.assertEqual(unresolved, [], "no release asset may be left unresolved")
+        characters = [
+            entry
+            for entry in self.ledger["entries"]
+            if entry["category"] == "character_model"
+        ]
+        self.assertEqual(len(characters), 15, "all 15 character GLBs must be inventoried")
+        expected_clips = {"Celebrate", "Clean", "Idle", "Jump", "Talk", "Turn_L", "Walk"}
+        generator = ROOT / "godot" / "blender" / "rebuild_character_motion.py"
+        self.assertTrue(generator.is_file(), "the project-authored motion generator must stay in the repository")
+        source = generator.read_text(encoding="utf-8")
+        for clip in ("Idle", "Jump", "Talk", "Turn_L", "Walk"):
+            self.assertIn(f'"{clip}"', source, f"the generator must author {clip}")
+        for entry in characters:
             self.assertEqual(entry["category"], "character_model")
-            self.assertIn("charkit_motion", entry["sources"])
+            self.assertNotIn("charkit_motion", entry["sources"])
+            self.assertIn("project", entry["sources"])
+            self.assertIn("makehuman", entry["sources"])
             self.assertTrue(entry["path"].startswith("godot/assets/models/char_"))
+            self.assertEqual(entry["license_status"], "cleared", entry["path"])
             self.assertEqual(
-                set(entry["metadata"]["unresolved_animation_clips"]),
+                entry["metadata"]["unresolved_animation_clips"],
+                [],
+                "no character GLB may embed an unlicensed motion clip",
+            )
+            self.assertEqual(
+                set(entry["metadata"]["animation_clips"]),
                 expected_clips,
                 entry["path"],
             )
             self.assertEqual(
                 set(entry["metadata"]["project_animation_clips"]),
-                {"Clean", "Celebrate"},
+                expected_clips,
+                entry["path"],
+            )
+            self.assertEqual(entry["metadata"]["motion_source"], "project-authored procedural keyframes")
+            self.assertEqual(
+                entry["metadata"]["motion_generators"],
+                {
+                    "Celebrate": "godot/blender/build_characters.py",
+                    "Clean": "godot/blender/build_characters.py",
+                    "Idle": "godot/blender/rebuild_character_motion.py",
+                    "Jump": "godot/blender/rebuild_character_motion.py",
+                    "Talk": "godot/blender/rebuild_character_motion.py",
+                    "Turn_L": "godot/blender/rebuild_character_motion.py",
+                    "Walk": "godot/blender/rebuild_character_motion.py",
+                },
                 entry["path"],
             )
         blockers = {blocker["id"] for blocker in self.ledger["open_blockers"]}
-        self.assertIn("character-motion-licence", blockers)
+        self.assertNotIn("character-motion-licence", blockers, "the third-party motion clips must stay removed")
         self.assertNotIn("package-third-party-notices", blockers, "both font notice files must be in the shipped Web PCK")
         self.assertNotIn("unclassified-assets", blockers, "every release asset must be classified")
         notice_paths = {notice["path"] for notice in self.ledger["notices"]}
@@ -84,7 +124,11 @@ class AssetProvenanceTests(unittest.TestCase):
             self.assertTrue(notice_path.is_file(), notice["path"])
             self.assertEqual(notice["sha256"], self.module.sha256_file(notice_path), notice["path"])
             self.assertTrue(notice["web_pck_included"], notice["path"])
-        self.assertIn("third-party motion capture", self.ledger["source_catalog"]["charkit_motion"]["notes"])
+        self.assertIn(
+            "procedural character motion",
+            self.ledger["source_catalog"]["project"]["notes"],
+            "the project source family must record the authored motion",
+        )
 
 
 if __name__ == "__main__":

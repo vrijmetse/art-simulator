@@ -43,10 +43,10 @@
     "ui_controls_checked": 1123,
     "contrast_controls_checked": 995,
     "worst_contrast_ratio": 4.54,
-    "perf_avg_ms": 6.8,
-    "perf_p95_ms": 10.1,
-    "max_draw_calls": 599,
-    "max_primitives": 173472,
+    "perf_avg_ms": 5.2,
+    "perf_p95_ms": 9.2,
+    "max_draw_calls": 600,
+    "max_primitives": 174944,
     "texture_vram_mb": 148.8,
     "audio_streams_audited": 138,
     "audio_cues": 126,
@@ -712,7 +712,8 @@
       "human_accessibility_review": false,
       "assistive_technology_support": false,
       "max_scale_percent": 130
-    }
+    },
+    "character_motion": "project-authored: Clean/Celebrate from build_characters.py; Idle/Jump/Talk/Turn_L/Walk rebuilt by rebuild_character_motion.py in Round 49"
   },
   "quality_gates": {
     "1_core_loop": "PASS",
@@ -759,8 +760,8 @@
   "latest_update_date": "2026-12-29",
   "android_debug_build": {
     "artifact": "build/art-simulator-debug.apk",
-    "sha256": "8ca98f018dc542ea75d7f16c81e2e52a1512e6742a56d0cc9f5da095ebd9c3a1",
-    "size_bytes": 134469957,
+    "sha256": "0bb19b841b341aa6b2674f700a0a981217c1785c1a6391fb174d57c1c5a7d846",
+    "size_bytes": 134289733,
     "version": "1.6.0",
     "version_code": 16,
     "built": "2026-12-29",
@@ -772,7 +773,8 @@
       "imported_ogg_backend_log",
       "fatal_script_error_scan",
       "original_save_unchanged",
-      "licence_notices_in_apk"
+      "licence_notices_in_apk",
+      "title_rendered_project_authored_idle_motion"
     ],
     "audio_backend": "imported_ogg",
     "audio_backend_log": "[ART audio] backend=imported_ogg imported_bank_assets=138",
@@ -879,11 +881,18 @@
       "assets/licenses/DejaVu-LICENSE.txt"
     ],
     "touch_scroll_round46_build_emulator_rerun": true,
-    "settings_text_scale_emulator_validated_build_sha256": "038c21d8a0a023a4ca6532f12faf50661fabe9e3bd3977d386a00b06645388da"
+    "settings_text_scale_emulator_validated_build_sha256": "038c21d8a0a023a4ca6532f12faf50661fabe9e3bd3977d386a00b06645388da",
+    "round49_verified_build_sha256": "0bb19b841b341aa6b2674f700a0a981217c1785c1a6391fb174d57c1c5a7d846",
+    "round49_launch_checked": true,
+    "round49_character_motion_rebuild": true,
+    "round49_launch_screenshot": "docs/release/images/android-title-r49-1.6.0.jpg",
+    "project_authored_character_motion": true,
+    "round49_launch_audio_backend_log": "[ART audio] backend=imported_ogg imported_bank_assets=138",
+    "round49_launch_save_sha256": "8326984baa574b5da498044bd34639e1bae4bfe557f6a8ceb7aef159ed9ea165"
   },
   "ios_build": {
     "artifact_kind": "development archive",
-    "archive_path": "/tmp/art-quality-audit/godot/r48-ios/ART-Simulator-r20.xcarchive",
+    "archive_path": "/tmp/art-quality-audit/godot/r49-ios/ART-Simulator-r21.xcarchive",
     "build_script": "scripts/export_ios.sh",
     "built": "2026-12-29",
     "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
@@ -893,8 +902,8 @@
     "configuration": "Release",
     "architecture": "arm64",
     "bundle_identifier": "id.co.shr.artsimulator",
-    "pck_sha256": "9eb9218be8c2ec1ebfbcecf1ff59d968f723e01096d61002166907446cdbac25",
-    "pck_size_bytes": 76866756,
+    "pck_sha256": "dd4b18af102d55c000776071d17bb8eb0c4e65ca88180fdcf773c418a5fe2ce9",
+    "pck_size_bytes": 76688244,
     "app_binary_bytes": 63341344,
     "app_bundle_mib": 135,
     "signing_identity": "Apple Development: abiieez@gmail.com (JUXR27P7D4)",
@@ -920,8 +929,15 @@
     "evidence": "docs/release/IOS_BUILD_EVIDENCE.md",
     "production_signed": false,
     "requires_production_signing": true,
-    "revision": "r20",
+    "revision": "r21",
     "superseded_uninstalled_archives": [
+      {
+        "revision": "r20",
+        "pck_size_bytes": 76866756,
+        "pck_sha256": "9eb9218be8c2ec1ebfbcecf1ff59d968f723e01096d61002166907446cdbac25",
+        "installed": false,
+        "reason": "contains the five imported character clips; superseded by r21"
+      },
       {
         "revision": "r19",
         "pck_size_bytes": 76853400,
@@ -961,19 +977,22 @@
     "licence_notice_entries": [
       "assets/fonts/Fraunces-OFL.txt",
       "licenses/DejaVu-LICENSE.txt"
-    ]
+    ],
+    "r20_superseded": true,
+    "r21_installed": false,
+    "includes_project_authored_motion": true
   },
   "web_build": {
     "tracked_path": "web-dist",
     "refreshed": "2026-12-29",
     "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
-    "index_html_sha256": "50bdd7a2c10e336fd542447b8aa7735457a3cbc52121f7485713e76bdee31b34",
-    "index_pck_sha256": "55c8a8e7ba71766e5656ff40179db96a2fc6dacc513b10f2512d6c6e56a5fdb0",
-    "index_pck_bytes": 75055812,
+    "index_html_sha256": "17c0625e1ec04ab440026b617c182373bd64deef32d509ca5faee707ba47b434",
+    "index_pck_sha256": "e4d6d1b3fd026319ca237ed7a96307843dbdd89108bdb6ab464be9f6cd97e651",
+    "index_pck_bytes": 74877300,
     "index_pck_files": 898,
-    "index_pck_gzip_wire_bytes": 54677954,
+    "index_pck_gzip_wire_bytes": 54496428,
     "index_pck_gzip_encoding": "gzip",
-    "index_pck_4g_eta_s": 36.45,
+    "index_pck_4g_eta_s": 36.33,
     "index_wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
     "index_wasm_bytes": 39514754,
     "vram_formats": [
@@ -987,19 +1006,19 @@
       "passed": true,
       "index_status": 200,
       "pck_status": 200,
-      "pck_wire_bytes": 54677954,
+      "pck_wire_bytes": 54496428,
       "pck_encoding": "gzip",
       "sw_has_skip_waiting": true,
       "sw_has_clients_claim": true,
       "canvas_w": 1280,
       "canvas_h": 463,
-      "cold_load_s": 17.74,
+      "cold_load_s": 21.16,
       "mobile_canvas_css_w": 390,
       "mobile_canvas_css_h": 844,
       "console_errors": [],
       "http_errors": []
     },
-    "browser_interactive_smoke": "Round 46: title -> Settings, wheel scroll to Text & UI Size, cycle 100 -> 115 -> 130%, reload confirmed title persisted at 130%, zero console errors. Round 44 remained evidence for title -> onboarding -> home -> phone grid -> Surat Kampung locked.",
+    "browser_interactive_smoke": "Round 46: title -> Settings, wheel scroll to Text & UI Size, cycle 100 -> 115 -> 130%, reload confirmed title persisted at 130%, zero console errors. Round 49 rebuilt the PCK with project-authored character motion and passed the Web-enabled gate. Round 44 remained evidence for title -> onboarding -> home -> phone grid -> Surat Kampung locked.",
     "web_enabled_gate_suites_passed": 12,
     "production_deployed": false,
     "production_cdn_tls_cached_validated": false,
@@ -1009,7 +1028,7 @@
     "evidence": "docs/release/WEB_BUILD_EVIDENCE.md",
     "includes_walkable_areas": 8,
     "includes_career_office": true,
-    "index_service_worker_sha256": "4d6ab3f2a208cb0813a4017053bed06d0a92db7ffcae9d020f7da85052db22d0",
+    "index_service_worker_sha256": "52cf91999574aa133e279fe8f0e9bc44e6c51e4b7fb247766e19b7ffd2d4a444",
     "index_js_sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba",
     "includes_family_letters": true,
     "includes_phone_apps": 22,
@@ -1018,10 +1037,11 @@
     "licence_notice_entries": [
       "assets/fonts/Fraunces-OFL.txt",
       "licenses/DejaVu-LICENSE.txt"
-    ]
+    ],
+    "includes_project_authored_motion": true
   },
-  "latest_round": 48,
-  "final_gate_report": "/tmp/art-quality-audit/r48-web-gate.json",
+  "latest_round": 49,
+  "final_gate_report": "/tmp/art-quality-audit/r49-web-gate.json",
   "public_deletion_route": {
     "status": "implemented_and_tested_on_reference_service_not_published",
     "gate13_still_fail": true,
@@ -1139,7 +1159,7 @@
     "captures_total": 49,
     "android": "Round 46 APK: launch, Settings, body-swipe, 100->115->130 scale visible, force-stop/relaunch persisted at 130; original save restored SHA-256 8326984b...; audio backend imported_ogg logged",
     "web": "Playwright: opened Settings, cycled to 130%, reloaded, title persisted at 130%, zero console errors",
-    "ios": "r19 archive built and codesign-verified, not installed",
+    "ios": "r21 archive built and codesign-verified, not installed",
     "limitations": [
       "maximum scale is 130%",
       "no screen-reader/assistive-technology support",
@@ -1150,8 +1170,8 @@
     "gate15_still_fail": true
   },
   "asset_provenance": {
-    "status": "complete_inventory_with_open_rights",
-    "release_ready": false,
+    "status": "complete_inventory_all_cleared",
+    "release_ready": true,
     "gate13_still_fail": true,
     "ledger_markdown": "docs/release/ASSET_PROVENANCE_LEDGER.md",
     "ledger_json": "docs/release/ASSET_PROVENANCE_LEDGER.json",
@@ -1160,39 +1180,20 @@
     "included_files": 823,
     "asset_entries": 822,
     "license_text_entries": 1,
-    "cleared_entries": 808,
-    "unresolved_entries": 15,
+    "cleared_entries": 823,
+    "unresolved_entries": 0,
     "python_tests_total": 23,
-    "open_blockers": [
-      "character-motion-licence"
-    ],
-    "unresolved_character_glbs": [
-      "godot/assets/models/char_agus.glb",
-      "godot/assets/models/char_art.glb",
-      "godot/assets/models/char_art_elite.glb",
-      "godot/assets/models/char_art_hijab.glb",
-      "godot/assets/models/char_art_pro.glb",
-      "godot/assets/models/char_budi.glb",
-      "godot/assets/models/char_dewi.glb",
-      "godot/assets/models/char_hendra.glb",
-      "godot/assets/models/char_ibu.glb",
-      "godot/assets/models/char_kakak.glb",
-      "godot/assets/models/char_kurir.glb",
-      "godot/assets/models/char_ojek.glb",
-      "godot/assets/models/char_pak_rt.glb",
-      "godot/assets/models/char_pelajar.glb",
-      "godot/assets/models/char_rina.glb"
-    ],
-    "unresolved_motion_clips": [
+    "open_blockers": [],
+    "unresolved_character_glbs": [],
+    "unresolved_motion_clips": [],
+    "project_animation_clips": [
+      "Clean",
+      "Celebrate",
       "Idle",
       "Jump",
       "Talk",
       "Turn_L",
       "Walk"
-    ],
-    "project_animation_clips": [
-      "Clean",
-      "Celebrate"
     ],
     "notices": [
       "godot/assets/fonts/Fraunces-OFL.txt",
@@ -1201,7 +1202,6 @@
     "source_file_counts": {
       "project": 785,
       "makehuman": 163,
-      "charkit_motion": 15,
       "kenney": 18,
       "quaternius_nature": 41,
       "polyhaven": 129,
@@ -1236,6 +1236,32 @@
         "web_pck_included": true,
         "project_path": "licenses/DejaVu-LICENSE.txt"
       }
+    },
+    "character_motion": {
+      "clips": [
+        "Celebrate",
+        "Clean",
+        "Idle",
+        "Jump",
+        "Talk",
+        "Turn_L",
+        "Walk"
+      ],
+      "replaced_in_round_49": [
+        "Idle",
+        "Jump",
+        "Talk",
+        "Turn_L",
+        "Walk"
+      ],
+      "generator": "godot/blender/rebuild_character_motion.py",
+      "shared_with": "godot/blender/build_characters.py (Clean, Celebrate)",
+      "character_glbs_rebuilt": 15,
+      "meshes_textures_materials_skin_preserved": true,
+      "all_clips_project_authored": true,
+      "evidence_image": "docs/release/images/character-motion-r49.png",
+      "human_feel_review": "missing",
+      "upstream_motion_present": false
     }
   }
 }

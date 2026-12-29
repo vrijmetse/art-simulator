@@ -2,9 +2,9 @@
 
 **Status:** current installable development/test artifact, **not a store release**. It is signed with Godot's generic debug key and must not be distributed to players.
 
-**Validated:** 2026-12-29 on macOS 27.3.1 / arm64 and a cached Android 16 (API 36) arm64 AVD. The current **Round 48** artifact was installed over the previous debug build and launch-checked. It rebuilds the same game code as Round 46 to package the Fraunces OFL and DejaVu licence notices; its launch logged the imported OGG bank with no fatal or script errors, and the saved state matched the original hash. The Round 46 runtime check remains the evidence for the title Settings menu, the Settings body-swipe to **Ukuran Teks & UI**, the 100%→130% cycle and restart persistence. Round 44 remains the evidence for saved-day home, the eight-destination map, Kantor Agensi ART, the Papan Karier board, the phone-grid body-swipe, Surat Kampung and a real reply; Round 40 carries clean-AVD onboarding, Warung Bu Tini, Settings/Buku Warung swipes and audio toggles.
+**Validated:** 2026-12-29 on macOS 27.3.1 / arm64 and a cached Android 16 (API 36) arm64 AVD. The current **Round 49** artifact was installed over the previous debug build and launch-checked. It replaces the five imported character clips with project-authored motion in all 15 character GLBs and keeps the packaged Fraunces OFL and DejaVu notices. Its launch logged the imported OGG bank with no fatal or script errors, the title rendered the new Idle motion, and the saved state matched the original hash. The Round 46 runtime check remains the evidence for the title Settings menu, the Settings body-swipe to **Ukuran Teks & UI**, the 100%→130% cycle and restart persistence. Round 44 remains the evidence for saved-day home, the eight-destination map, Kantor Agensi ART, the Papan Karier board, the phone-grid body-swipe, Surat Kampung and a real reply; Round 40 carries clean-AVD onboarding, Warung Bu Tini, Settings/Buku Warung swipes and audio toggles.
 
-![Round 44 current APK: ART Simulator title screen on the Android 16 emulator](images/android-title-1.6.0.jpg)
+![Round 49 current APK: ART Simulator title screen on the Android 16 emulator](images/android-title-r49-1.6.0.jpg)
 
 ## Artifact
 
@@ -12,8 +12,8 @@ The reproducible local output of `scripts/export_android.sh` is `build/art-simul
 
 | Field | Value |
 |---|---|
-| SHA-256 | `8ca98f018dc542ea75d7f16c81e2e52a1512e6742a56d0cc9f5da095ebd9c3a1` |
-| Size | 134,469,957 bytes (128 MiB) |
+| SHA-256 | `0bb19b841b341aa6b2674f700a0a981217c1785c1a6391fb174d57c1c5a7d846` |
+| Size | 134,289,733 bytes (128 MiB) |
 | Package | `id.co.shr.artsimulator` |
 | Version | `1.6.0` / versionCode `16` |
 | min / target SDK | `24` / `36` |
@@ -24,7 +24,7 @@ The reproducible local output of `scripts/export_android.sh` is `build/art-simul
 | Debug certificate | `CN=Godot, OU=Godot Engine, O=Stichting Godot, C=NL` |
 | Debug certificate SHA-256 | `88e4856966fc7e4473a4905895be8820ab9f62bea927390bdd148a0c361c1bbf` |
 | Audio path | `ArtAudioBank` imported OGG backend; **138** imported streams packed in the APK |
-| New content | Round 48: packages the Fraunces OFL and DejaVu font notices inside the APK; Round 46: Text & UI Size (100/115/130%); earlier: Kantor Agensi ART, Papan Karier and Surat dari Kampung |
+| New content | Round 49: project-authored Idle, Jump, Talk, Turn_L and Walk motion in all 15 character GLBs, with the packaged Fraunces OFL and DejaVu notices retained; Round 46: Text & UI Size (100/115/130%); earlier: Kantor Agensi ART, Papan Karier and Surat dari Kampung |
 
 The export script writes the hash alongside the APK in `build/art-simulator-debug.apk.sha256`. The certificate is the same as the earlier debug builds, so this APK can replace them on a test device.
 
@@ -77,12 +77,13 @@ On the Round 39 build, an `adb shell input swipe` over the Settings list did not
 
 Method, before/after captures and exact gestures are in [android-touch-scroll-evidence-2026-12-29.md](android-touch-scroll-evidence-2026-12-29.md).
 
-## Device/emulator smoke — current Round 48 build
+## Device/emulator smoke — current Round 49 build
 
-- Built with `scripts/export_android.sh`: pre-export **2,817 TDD assertions**; v2/v3 APK signatures verified; SHA-256 `8ca98f01…`, **134,469,957 bytes**.
-- Verified the packaged licence notices are inside the APK: `assets/assets/fonts/Fraunces-OFL.txt` and `assets/licenses/DejaVu-LICENSE.txt` appear in the APK zip listing.
+- Built with `scripts/export_android.sh`: pre-export **2,817 TDD assertions**; v2/v3 APK signatures verified; SHA-256 `0bb19b84…`, **134,289,733 bytes**.
+- Verified the packaged licence notices are still inside the APK: `assets/assets/fonts/Fraunces-OFL.txt` and `assets/licenses/DejaVu-LICENSE.txt` appear in the APK zip listing.
 - Installed with `adb install -r` on the existing cached `art_r38` AVD and launched `id.co.shr.artsimulator/com.godot.game.GodotAppLauncher`. The process stayed alive; startup logged `[ART audio] backend=imported_ogg imported_bank_assets=138`; the log scan found no fatal signal, `FATAL EXCEPTION` or `SCRIPT ERROR`.
-- The device save matched the original SHA-256 `8326984b…` after the launch check. No gameplay or settings gesture was repeated on this artifact; the code is identical to the Round 46 build and its Settings/text-size evidence remains valid.
+- The title screen rendered the rebuilt **Idle** motion from the project-authored clips (screenshot above). The device save matched the original SHA-256 `8326984b…` after the launch check.
+- No gameplay or settings gesture was repeated on this artifact. The changed files are the 15 character GLBs and their animations; Round 46 remains the runtime evidence for Settings, the body-swipe to **Ukuran Teks & UI**, the 100%→130% cycle and restart persistence, and Round 44 remains the evidence for the map, career office, phone-grid swipe, Surat Kampung and the seeded reply.
 
 ### Earlier emulator smoke — Round 46 build
 
@@ -173,7 +174,7 @@ The Round 39 imported-OGG artifact had SHA-256 `559fe8c09f9f66bcc172e3547f3900ab
 - Installation, launch, performance or long-session stability on a physical Android device.
 - A production-signed APK, Android App Bundle, installed/runtime-validated current iOS archive or Play/App Store submission.
 - On-device end-to-end live-ops traffic through the Account & Cloud UI.
-- Store metadata, privacy/terms publication, content rating or legal clearance of the release asset ledger (the inventory is complete; character-motion rights remain open, while the font notices are packaged).
+- Store metadata, privacy/terms publication, content rating or legal clearance of the release asset ledger (the inventory is complete, all 823 assets are cleared for provenance, and the font notices are packaged; legal review is still required).
 - Human playtest validation; use [HUMAN_VALIDATION_KIT.md](HUMAN_VALIDATION_KIT.md) and record results separately.
 
 The debug certificate above is Godot's generic key. A distinct production keystore, release-signing configuration, store account ownership, physical/human audio and touch validation and a signed-release audit remain release blockers.

@@ -2,7 +2,7 @@
 
 **Status:** ready to run, **not yet run**. This kit enables Gate 15; it does not satisfy it. Gate 15 remains **FAIL** until real people complete the sessions, findings are triaged and the results are recorded here or in a successor.
 
-**Prepared:** 2026-12-29, Round 38; refreshed Round 39 for the imported-OGG Android audio build, Round 40 for the touch-scroll fix, Round 41 for the refreshed Web build, Round 42 for the iOS development archive, Round 43 for Kantor Agensi ART, Round 44 for Surat dari Kampung, Round 45 for the reference public deletion page, Round 46 for Text & UI Size plus rebuilt Android/Web/iOS artifacts and Round 47 for the release provenance ledger and Round 48 for packaging the font notices. **Product under test:** the ART Simulator working tree, current Android debug build, current Web build and current (not yet installed) iOS **r19** development archive. **Benchmark boundary:** Warung Life Simulator 2.0 is a comparison floor only; see [PRODUCT_BOUNDARIES.md](../PRODUCT_BOUNDARIES.md).
+**Prepared:** 2026-12-29, Round 38; refreshed Round 39 for the imported-OGG Android audio build, Round 40 for the touch-scroll fix, Round 41 for the refreshed Web build, Round 42 for the iOS development archive, Round 43 for Kantor Agensi ART, Round 44 for Surat dari Kampung, Round 45 for the reference public deletion page, Round 46 for Text & UI Size plus rebuilt Android/Web/iOS artifacts, Round 47 for the release provenance ledger, Round 48 for packaging the font notices and Round 49 for project-authored character motion. **Product under test:** the ART Simulator working tree, current Android debug build, current Web build and current (not yet installed) iOS **r21** development archive. **Benchmark boundary:** Warung Life Simulator 2.0 is a comparison floor only; see [PRODUCT_BOUNDARIES.md](../PRODUCT_BOUNDARIES.md).
 
 ## 1. What the automated gate already covers
 
@@ -22,25 +22,25 @@ It does **not** prove movement feel, camera comfort, readability by a tired huma
 | Android debug APK | `build/art-simulator-debug.apk` |
 | Android version | 1.6.0 / versionCode 16 |
 | Android build date | 2026-12-29 |
-| Android SHA-256 | `8ca98f018dc542ea75d7f16c81e2e52a1512e6742a56d0cc9f5da095ebd9c3a1` |
+| Android SHA-256 | `0bb19b841b341aa6b2674f700a0a981217c1785c1a6391fb174d57c1c5a7d846` |
 | Android signing | Godot debug certificate, same as the earlier test builds — internal testing only, never distribute |
-| Emulator smoke device | Cached AVD `art_r38`, 1280×720, Android 16 (API 36), arm64. Round 48 build: launch, imported-OGG log and licence notices in the APK. Round 46 remains the evidence for Settings, body-swipe, Text & UI Size 100→130% and restart persistence. Round 44 remains map/office/phone-swipe/Surat Kampung evidence and Round 40 the clean-AVD onboarding/settings/touch evidence |
+| Emulator smoke device | Cached AVD `art_r38`, 1280×720, Android 16 (API 36), arm64. Round 49 build: launch, imported-OGG log, project-authored Idle motion and licence notices in the APK. Round 46 remains the evidence for Settings, body-swipe, Text & UI Size 100→130% and restart persistence. Round 44 remains map/office/phone-swipe/Surat Kampung evidence and Round 40 the clean-AVD onboarding/settings/touch evidence |
 | Desktop | Run the working tree with Godot 4.7.2 using the commands in [WORK_HANDOFF.md](../WORK_HANDOFF.md) |
-| iOS (current archive) | r20 development archive built and codesign-verified 29 December from the current tree; packages the licence notices; **not installed or launched**. Simulator blocked by the x86_64-only template slice. After installing on a physical iPhone, use it for current-feature validation; see [IOS_BUILD_EVIDENCE.md](IOS_BUILD_EVIDENCE.md) |
+| iOS (current archive) | r21 development archive built and codesign-verified 29 December from the current tree; includes the project-authored character motion and packages the licence notices; **not installed or launched**. Simulator blocked by the x86_64-only template slice. After installing on a physical iPhone, use it for current-feature validation; see [IOS_BUILD_EVIDENCE.md](IOS_BUILD_EVIDENCE.md) |
 | iOS (installed pack) | The r15 pack (1.6.0/16) on the physical iPhone predates the 28–29 December additions; do not use it for current-feature validation |
-| Web | Tracked `web-dist/` refreshed 29 December from the Round 48 tree (898 files, notices included); final Web-enabled gate 12/12. The Round 46 bundle run opened Settings, cycled Text & UI Size to 130% and confirmed reload persistence with zero console errors. Earlier bundles covered title → onboarding → home → phone grid → Surat Kampung and map → office; not production-deployed. See [WEB_BUILD_EVIDENCE.md](WEB_BUILD_EVIDENCE.md) |
+| Web | Tracked `web-dist/` refreshed 29 December from the Round 49 tree (898 files, project-authored character motion and notices included); final Web-enabled gate 12/12. The Round 46 bundle run opened Settings, cycled Text & UI Size to 130% and confirmed reload persistence with zero console errors. Earlier bundles covered title → onboarding → home → phone grid → Surat Kampung and map → office; not production-deployed. See [WEB_BUILD_EVIDENCE.md](WEB_BUILD_EVIDENCE.md) |
 
 ### Android audio path in this build
 
-Godot 4.7.2 has a confirmed Android crash in generated in-memory WAV playback (AudioTrack/OpenSL SIGSEGV; upstream issue [#126555](https://github.com/godotengine/godot/issues/126555)). ART now routes Android to an imported OGG bank of all 138 streams; the old temporary mute and its Settings lockout are removed. The debug build logs `[ART audio] backend=imported_ogg imported_bank_assets=138`, and the Round 40 clean-AVD run reached home, map, Warung Bu Tini and normal audio toggles with no fatal signal, and the current Round 46 build logged the same imported bank at launch with no fatal/script errors. Android audio is therefore **available to listen to**, but **human listening and physical-device audio validation are still not recorded**. The emulator's active output track does not prove mix quality or audible correctness.
+Godot 4.7.2 has a confirmed Android crash in generated in-memory WAV playback (AudioTrack/OpenSL SIGSEGV; upstream issue [#126555](https://github.com/godotengine/godot/issues/126555)). ART now routes Android to an imported OGG bank of all 138 streams; the old temporary mute and its Settings lockout are removed. The debug build logs `[ART audio] backend=imported_ogg imported_bank_assets=138`, and the Round 40 clean-AVD run reached home, map, Warung Bu Tini and normal audio toggles with no fatal signal, and the Round 46 and Round 49 builds logged the same imported bank at launch with no fatal/script errors. Android audio is therefore **available to listen to**, but **human listening and physical-device audio validation are still not recorded**. The emulator's active output track does not prove mix quality or audible correctness.
 
 ### Other known test-build limitations
 
 - Debug signing only; not a Play Store or production artifact.
 - Emulator uses SwiftShader, so frame rate is not a performance result.
-- The installed iOS pack (r15) is stale; the current r19 archive has not been installed.
+- The installed iOS pack (r15) is stale; the current r21 archive has not been installed.
 - In-game legal entity/contact placeholders, store console and production services remain separate Gate 13/12 work.
-- Android body-swipe list scrolling is fixed; the Round 46 current build and Round 40 clean-AVD runs verified it (30 px deadzone plus drag pass-through). Physical-touch confirmation is still required.
+- Android body-swipe list scrolling is fixed; the Round 46 build and Round 40 clean-AVD runs verified it (30 px deadzone plus drag pass-through). Physical-touch confirmation is still required.
 
 ### Install / reset (Android)
 
@@ -131,6 +131,7 @@ Use `PASS`, `PARTIAL`, `FAIL` or `NOT TESTED`; never leave a blank. Record evide
 | F2 | Onboarding and character creation | Name/style/skin visible and usable; can reach home | |
 | F3 | Start shift and finish two chores | Controls understandable; completion feedback clear | |
 | F4 | Movement and camera | Responsive; no jarring clipping or motion discomfort | |
+| F4b | Project-authored character motion | Idle, Walk, Talk, Jump and Turn_L read naturally at gameplay speed; stride, arm swing and timing are not distractingly robotic, and there is no limb/skirt clipping or abrupt popping | |
 | F5 | Phone and task read | Required next step understood without help | |
 | F6 | Neighborhood map | Eight areas visible; route to Pasar Pagi, Balai Warga, Taman Bibit, Warung Bu Tini and Kantor Agensi ART works | |
 | W1 | Street portal to Warung Bu Tini | Arrives at shop; return portal works | |

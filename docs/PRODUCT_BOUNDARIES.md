@@ -58,4 +58,4 @@ If the answer to 1–3 is weak, cut or reframe the idea. If it starts reading li
 
 ## 6. Provenance
 
-Third-party and generated-asset credits live in [`CREDITS.md`](../CREDITS.md). The [release provenance ledger](release/ASSET_PROVENANCE_LEDGER.md) inventories all release source assets; the font notices are packaged, but the unresolved character-motion rights remain a release blocker. New features must preserve the original-art claim and record any new third-party dependency before distribution.
+Third-party and generated-asset credits live in [`CREDITS.md`](../CREDITS.md). The [release provenance ledger](release/ASSET_PROVENANCE_LEDGER.md) inventories all release source assets; **all 823 are cleared, with zero unresolved entries and no open provenance blockers**, the font notices are packaged, and all seven character clips are project-authored. New features must preserve the original-art claim and record any new third-party dependency before distribution; legal review of the evidence is still required.

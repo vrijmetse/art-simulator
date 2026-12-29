@@ -1,6 +1,6 @@
 # Asset Credits & Licenses
 
-**Release provenance ledger:** the exhaustive per-file inventory is [`docs/release/ASSET_PROVENANCE_LEDGER.md`](docs/release/ASSET_PROVENANCE_LEDGER.md) with SHA-256 hashes in [`docs/release/ASSET_PROVENANCE_LEDGER.json`](docs/release/ASSET_PROVENANCE_LEDGER.json). It covers all 823 non-generated source files under `godot/assets` (822 asset entries plus one licence text), and records **15 unresolved character GLBs** and **one open provenance blocker**. It is not a legal clearance.
+**Release provenance ledger:** the exhaustive per-file inventory is [`docs/release/ASSET_PROVENANCE_LEDGER.md`](docs/release/ASSET_PROVENANCE_LEDGER.md) with SHA-256 hashes in [`docs/release/ASSET_PROVENANCE_LEDGER.json`](docs/release/ASSET_PROVENANCE_LEDGER.json). It covers all 823 non-generated source files under `godot/assets` (822 asset entries plus one licence text). **All 823 entries are cleared, with zero unresolved entries and no open provenance blockers.** It is an evidence inventory, not a legal clearance.
 
 
 ## Kenney CC0 asset packs
@@ -15,8 +15,10 @@
 - **Sources:** [MMWilliams/char-kit](https://github.com/MMWilliams/char-kit), [MakeHuman asset licence](https://static.makehumancommunity.org/about/license.html)
 - **License:** CC0 1.0 for MakeHuman meshes and its bundled assets. The project applies original Indonesian wardrobe, hair, face and skin edits.
 - **Files:** 15 character GLBs, 108 character textures and 40 project-rendered portraits under `godot/assets/` (see the ledger for exact paths).
-- **Open rights — not released:** the embedded **Idle, Jump, Talk, Turn_L and Walk** clips in all 15 GLBs come from the upstream kit's third-party motion capture. The char-kit README explicitly warns that the motion is third-party and that its redistribution licence must be checked; no motion licence evidence is present here. Those clips are **not** covered by the MakeHuman CC0 grant. `Clean` and `Celebrate` were synthesized by the project and are fine.
-- **Needed:** written licence evidence from the motion source, or replacement of the five clips with project-authored motion. Tracked as blocker `character-motion-licence` in the ledger.
+- **Motion — project-authored:** all seven embedded clips in all 15 GLBs are authored by this project. `Clean` and `Celebrate` are synthesized by [`godot/blender/build_characters.py`](godot/blender/build_characters.py); `Idle`, `Jump`, `Talk`, `Turn_L` and `Walk` were replaced with deterministic procedural keyframes by [`godot/blender/rebuild_character_motion.py`](godot/blender/rebuild_character_motion.py) in Round 49. The upstream kit's third-party motion-capture clips are no longer present in any shipped character GLB.
+- **Needed:** none for the character clips. Run the motion generator after any character rebuild, regenerate the provenance ledger, and keep the all-seven-clip guard in [`tests/test_asset_provenance.py`](tests/test_asset_provenance.py).
+
+![Project-authored character motion: front and side views of Idle, Walk, Talk, Jump and Turn_L](docs/release/images/character-motion-r49.png)
 
 ## Quaternius Stylized Nature MegaKit
 - **Author:** Quaternius
@@ -74,4 +76,4 @@
 
 Both notice texts are now included by the export filter in the current Web PCK, Android APK and iOS r20 PCK. The ledger verifies that the tracked Web PCK contains them; keep the export filters in place so every future store, Web and mobile build ships them.
 
-The exhaustive per-file ledger covers every source asset under `godot/assets/`. The **MakeHuman-derived character bases and hair** are credited above, but the third-party motion clips embedded in those character GLBs remain unresolved. Do not release those characters until the motion evidence or replacement is complete.
+The exhaustive per-file ledger covers every source asset under `godot/assets/`. The **MakeHuman-derived character bases and hair** are credited above; every embedded character clip is now project-authored, and all 823 entries are cleared for provenance. This remains an evidence inventory rather than legal clearance, so counsel should review it before distribution.
