@@ -395,6 +395,9 @@ var _modal_title: Label
 var _modal_list: VBoxContainer
 var _btn_modal_close: Button
 var _posyandu_feedback: Dictionary = {}
+var _system_accessibility: Dictionary = {"screen_reader": false, "reduce_motion": false, "reduce_transparency": false, "increase_contrast": false}
+var _narrator_last_text := ""
+var _narrator_last_msec := 0
 var _joy_base: Panel
 var _joy_knob: Panel
 var _joy_touch_idx := -1
@@ -456,6 +459,10 @@ var _captured := false
 
 func _ready() -> void:
 	PadInput.ensure_native_actions()
+	_refresh_system_accessibility()
+	var focus_vp := get_viewport()
+	if focus_vp != null and not focus_vp.gui_focus_changed.is_connected(_on_gui_focus_changed):
+		focus_vp.gui_focus_changed.connect(_on_gui_focus_changed)
 	_input_mode = "keyboard" if _show_keyboard_hints() else "touch"
 	_npcs_root = Node3D.new()
 	_npcs_root.name = "NPCs"
@@ -863,6 +870,8 @@ func _show_toast(msg: String, speaker_id: String = "", mood: String = "happy") -
 			_toast_portrait.visible = false
 	_toast_panel.visible = true
 	_toast_timer = 3.2
+	_toast_lbl.accessibility_name = msg
+	_speak_ui(msg)
 	_play_voice_bark(speaker_id, mood)
 
 func _spawn_float_popup(world_pos: Vector3, text: String, col: Color = Color(0.98, 0.84, 0.28)) -> void:
@@ -3652,6 +3661,12 @@ func _show_modal() -> void:
 		var fb := _find_first_enabled_button(_modal_list)
 		if fb != null:
 			call_deferred("_defer_grab_focus", fb)
+	if _btn_modal_close != null:
+		_btn_modal_close.accessibility_name = _t("Tutup", "Close")
+		_btn_modal_close.accessibility_description = _t("Menutup panel ini.", "Closes this panel.")
+	if _modal_title != null:
+		_modal_title.accessibility_name = _modal_title.text
+		_speak_ui(_modal_title.text)
 	_refresh_tutorial_banner()
 
 func _refresh_call_banner() -> void:
@@ -6053,6 +6068,7 @@ func _add_modal_section(title_txt: String) -> void:
 func _open_settings_modal() -> void:
 	if _is_sleeping:
 		return
+	_refresh_system_accessibility()
 	_title_was_active_before_modal = (_title_wrap != null and _title_wrap.visible)
 	if _title_wrap != null:
 		_title_wrap.visible = false
@@ -6181,15 +6197,23 @@ func _open_settings_modal() -> void:
 	)
 	_modal_list.add_child(btn_ui_scale)
 
-	var rm_on := bool(_save.get("reduce_motion", false))
+	var rm_manual := bool(_save.get("reduce_motion", false))
+	var rm_system := bool(_system_accessibility.get("reduce_motion", false))
+	var rm_on := rm_manual or rm_system
 	var btn_motion := Button.new()
-	btn_motion.text = _t("Kurangi Gerakan Kamera: Aktif" if rm_on else "Kurangi Gerakan Kamera: Mati", "Reduce Camera Motion: On" if rm_on else "Reduce Camera Motion: Off")
+	if rm_system:
+		btn_motion.text = _t("Kurangi Gerakan Kamera: Aktif (Sistem)", "Reduce Camera Motion: On (System)")
+	else:
+		btn_motion.text = _t("Kurangi Gerakan Kamera: Aktif" if rm_on else "Kurangi Gerakan Kamera: Mati", "Reduce Camera Motion: On" if rm_on else "Reduce Camera Motion: Off")
 	btn_motion.icon = Portraits.get_ui_icon("app_guide")
 	btn_motion.expand_icon = true
 	btn_motion.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
+	btn_motion.disabled = rm_system
+	if rm_system:
+		btn_motion.tooltip_text = _t("Mengikuti pengaturan aksesibilitas sistem.", "Following the system accessibility setting.")
 	btn_motion.pressed.connect(func():
 		_play_sfx(_wav_click)
-		var turning_on := not rm_on
+		var turning_on := not rm_manual
 		_save["reduce_motion"] = turning_on
 		SaveStore.save_to_slot(_save, _active_slot)
 		if turning_on:
@@ -6199,6 +6223,29 @@ func _open_settings_modal() -> void:
 		_open_settings_modal()
 	)
 	_modal_list.add_child(btn_motion)
+
+	var read_aloud_on := bool(_save.get("read_aloud", false))
+	var voice_available := ArtAccessibility.speech_available(_loc())
+	var btn_read_aloud := Button.new()
+	if voice_available:
+		btn_read_aloud.text = _t("Bacakan UI: Aktif" if read_aloud_on else "Bacakan UI: Mati", "Read UI Aloud: On" if read_aloud_on else "Read UI Aloud: Off")
+	else:
+		btn_read_aloud.text = _t("Bacakan UI: Suara sistem tidak tersedia", "Read UI Aloud: No system voice")
+		btn_read_aloud.disabled = true
+	btn_read_aloud.icon = Portraits.get_ui_icon("app_chat")
+	btn_read_aloud.expand_icon = true
+	btn_read_aloud.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
+	btn_read_aloud.tooltip_text = _t("Membacakan judul layar, dialog, notifikasi dan kontrol yang sedang fokus.", "Reads screen titles, dialogue, notifications and the focused control aloud.")
+	btn_read_aloud.pressed.connect(func():
+		_play_sfx(_wav_click)
+		var turning_on := not bool(_save.get("read_aloud", false))
+		_save["read_aloud"] = turning_on
+		SaveStore.save_to_slot(_save, _active_slot)
+		if not turning_on:
+			ArtAccessibility.stop_speech()
+		_open_settings_modal()
+	)
+	_modal_list.add_child(btn_read_aloud)
 
 	var btn_sfx := Button.new()
 	btn_sfx.text = _t("Efek Suara: Mati" if _muted else "Efek Suara: Aktif", "Sound SFX: Off" if _muted else "Sound SFX: On")
@@ -7055,6 +7102,7 @@ func _build_hud() -> void:
 	_lbl_energy = Label.new()
 	_shadow_label(_lbl_energy, UiScale.TYPE_CAPTION, Color(0.118, 0.420, 0.231), 0)
 	_bar_energy = ProgressBar.new()
+	_bar_energy.accessibility_name = _t("Energi", "Energy")
 	_bar_energy.custom_minimum_size = Vector2(114, 9)
 	_bar_energy.show_percentage = false
 	_style_bar(_bar_energy, Color(0.176, 0.478, 0.325), Color(0.918, 0.878, 0.816))
@@ -7066,6 +7114,7 @@ func _build_hud() -> void:
 	_lbl_mood = Label.new()
 	_shadow_label(_lbl_mood, UiScale.TYPE_CAPTION, dark_ink, 0)
 	_bar_mood = ProgressBar.new()
+	_bar_mood.accessibility_name = _t("Semangat", "Mood")
 	_bar_mood.custom_minimum_size = Vector2(114, 9)
 	_bar_mood.show_percentage = false
 	_style_bar(_bar_mood, Color(0.851, 0.541, 0.169), Color(0.918, 0.878, 0.816))
@@ -7242,6 +7291,7 @@ func _build_hud() -> void:
 	_toast_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_toast_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_toast_lbl = Label.new()
+	_toast_lbl.accessibility_live = ArtAccessibility.ACCESSIBILITY_LIVE_POLITE
 	_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast_lbl.custom_minimum_size = Vector2(220, 0)
 	_toast_lbl.add_theme_color_override("font_color", dark_ink)
@@ -7411,6 +7461,7 @@ func _build_hud() -> void:
 	var hdr_row := HBoxContainer.new()
 	hdr_row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	_modal_title = Label.new()
+	_modal_title.accessibility_live = ArtAccessibility.ACCESSIBILITY_LIVE_POLITE
 	_modal_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_modal_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -8080,6 +8131,7 @@ func _build_dialogue_bar() -> void:
 	spk_row.add_child(_dlg_speaker)
 	spk_row.add_child(_dlg_phone_badge)
 	_dlg_body = Label.new()
+	_dlg_body.accessibility_live = ArtAccessibility.ACCESSIBILITY_LIVE_POLITE
 	_dlg_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dlg_body.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 	_dlg_body.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
@@ -8094,6 +8146,8 @@ func _build_dialogue_bar() -> void:
 	hbox.add_child(_dlg_portrait_wrap)
 	hbox.add_child(tv)
 	var click_btn := Button.new()
+	click_btn.accessibility_name = _t("Lanjutkan dialog", "Continue dialogue")
+	click_btn.accessibility_description = _t("Membaca dan melanjutkan baris cerita.", "Reads and advances the story line.")
 	click_btn.flat = true
 	click_btn.set_anchors_preset(Control.PRESET_FULL_RECT)
 	click_btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
@@ -8128,6 +8182,8 @@ func _advance_dialogue() -> void:
 	_dlg_portrait.texture = _get_player_portrait_tex("happy") if spk_id == "player" else Portraits.get_portrait(spk_id, "happy")
 	_dlg_speaker.text = String(beat.get("speaker", ""))
 	_dlg_body.text = String(beat.get("text", ""))
+	_dlg_body.accessibility_name = (_dlg_speaker.text + ": " if _dlg_speaker.text != "" else "") + _dlg_body.text
+	_speak_ui(_dlg_body.accessibility_name)
 	_refresh_dialogue_hint()
 	_dialogue_bar.visible = true
 	if is_ph:
@@ -9829,7 +9885,28 @@ func _reset_phone_scroll_top() -> void:
 		sc.scroll_vertical = 0
 
 func _reduce_motion_enabled() -> bool:
-	return bool(_save.get("reduce_motion", false))
+	return bool(_save.get("reduce_motion", false)) or bool(_system_accessibility.get("reduce_motion", false))
+
+func _refresh_system_accessibility() -> void:
+	_system_accessibility = ArtAccessibility.system_preferences()
+
+func _on_gui_focus_changed(control: Control) -> void:
+	if not bool(_save.get("read_aloud", false)) or control == null:
+		return
+	_speak_ui(ArtAccessibility.speech_name_for(control))
+
+func _speak_ui(text_value: String, interrupt: bool = true) -> bool:
+	if not bool(_save.get("read_aloud", false)) or _smoke_mode or _capture_path != "":
+		return false
+	var speech := ArtAccessibility.clean_speech(text_value)
+	if speech == "":
+		return false
+	var now := Time.get_ticks_msec()
+	if speech == _narrator_last_text and now - _narrator_last_msec < 500:
+		return false
+	_narrator_last_text = speech
+	_narrator_last_msec = now
+	return ArtAccessibility.speak(speech, _loc(), interrupt)
 
 func _apply_ui_scale() -> void:
 	Settings.apply_ui_scale(get_window(), _save.get("ui_scale", "100"))

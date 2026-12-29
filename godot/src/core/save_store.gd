@@ -135,6 +135,7 @@ static func sanitize(raw: Variant) -> Dictionary:
 	clean["muted"] = bool(d.get("muted", false))
 	clean["bgm_enabled"] = bool(d.get("bgm_enabled", true))
 	clean["reduce_motion"] = bool(d.get("reduce_motion", false))
+	clean["read_aloud"] = bool(d.get("read_aloud", false))
 
 	var valid_wish: Array = []
 	var raw_wish: Variant = d.get("unlocked_wishlist", [])

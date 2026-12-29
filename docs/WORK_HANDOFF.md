@@ -1,24 +1,54 @@
 # Work handoff — ART Simulator
 
-**Snapshot:** 2026-12-29, after Round 50. **Goal remains active and the objective is not complete.**
+**Snapshot:** 2026-12-29, after Round 52. **Goal remains active and the objective is not complete.**
 
 ## Current verified state
 
-- TDD: **2,860 passed, 0 failed**.
-- Final gate: **11/11 offline suites** plus `suite_7_live_web`, hence **12/12 suites green** in `/tmp/art-quality-audit/r50-web-gate.json`; Vitest 48, **Python 23**, live-ops 25, smoke pass.
-- UI/layout: **1,147 controls**, zero violations at the four standard viewports, plus **574 controls** in two 130% large-text passes with zero violations; contrast **1,012**, worst **4.54**; ID/EN LQA pass.
-- Performance: **ten stages**, **6.7 ms average / 9.3 ms p95** hidden-window in the final 12-suite Web-enabled gate; worst 600 draw calls, 174,728 primitives, 149.4 MB texture VRAM.
+- TDD: **2,890 passed, 0 failed**.
+- Final gate: **11/11 offline suites** plus `suite_7_live_web`, hence **12/12 suites green** in `/tmp/art-quality-audit/r52-web-gate.json`; Vitest 48, **Python 23**, live-ops 25, smoke pass.
+- UI/layout: **1,151 controls**, zero violations at the four standard viewports, plus **576 controls** in two 130% large-text passes with zero violations; contrast **1,013**, worst **4.54**; ID/EN LQA pass.
+- Performance: **ten stages**, **5.6 ms average / 10.7 ms p95** hidden-window in the final 12-suite Web-enabled gate; worst 600 draw calls, 174,968 primitives, 149.4 MB texture VRAM.
 - Captures: **51/51** scenes.
 - Audio audit: **138 generated streams plus 138 imported OGG bank assets**, both green. Android plays the imported bank; desktop/iOS keep the generated synth.
-- Source: **89 production GDScripts / 34,011 lines**; `main_game.gd` 11,382 lines; 617 `_t()` call sites. Character motion: all seven clips project-authored; `Clean`/`Celebrate` from `build_characters.py`, and `Idle`/`Jump`/`Talk`/`Turn_L`/`Walk` rebuilt by `rebuild_character_motion.py` in Round 49.
-- Android test APK: current **Round 50** debug build, **1.6.0 / versionCode 16**, built 29 December, SHA-256 `f8d6df875591270170c843835c2fe37ab20c67a8f5268b7b2cde0b2e70bbf50d`, 134,318,888 bytes, Godot debug certificate. It adds **Posyandu Melati** (ninth walkable area) and its daily growth board, keeping the project-authored character motion in all 15 GLBs and the Fraunces OFL and DejaVu notices. Installed on cached AVD `art_r38`; the saved game opened the nine-place map, entered Posyandu Melati, opened Papan Tumbuh, selected **Naik / Tetap / Turun** for all three children and saved a perfect record (**+4 XP / +3 mood**, records 3). The original save was restored byte-for-byte (SHA-256 `8326984b…`); startup logged `[ART audio] backend=imported_ogg imported_bank_assets=138` with no fatal/script errors. The Round 46 build remains the runtime evidence for Settings, the body-swipe to **Text & UI Size**, the 100%→130% cycle and restart persistence; Round 44 remains evidence for saved-day home, the office, the phone-grid swipe, Surat Kampung and the seeded reply. The Round 40 clean-AVD build retains onboarding, Warung Bu Tini, Settings/Buku Warung swipes and audio-toggle evidence.
-- iOS test archive: current **r22**, built and codesign-verified 29 December with `scripts/export_ios.sh`, Release arm64, Personal Team `TKRZU4477P`, pack 76,716,840 bytes, SHA-256 `a6fcb4cb652dd8a3c24ea10118a948e79ab7b1c7b9730f0590c6990d10a63e45`. It includes Posyandu Melati, the project-authored character motion and the packaged Fraunces/DejaVu notices. **Not installed or launched**; the device still has the stale r15 pack. See [IOS_BUILD_EVIDENCE.md](release/IOS_BUILD_EVIDENCE.md).
-- Web build: tracked `web-dist/` refreshed 29 December from the Round 50 tree; `index.pck` 74,905,896 bytes (54,523,059 bytes gzip wire), 904 PCK files, desktop S3TC/BPTC VRAM set, Android OGG bank excluded, Posyandu Melati, project-authored character motion and Fraunces/DejaVu notices included. Final Web-enabled gate 12/12 in `/tmp/art-quality-audit/r50-web-gate.json`; the Round 46 bundle run opened Settings, cycled **Text & UI Size** to 130% and confirmed persistence after reload with zero console errors. The Round 44 bundle remains the evidence for title → onboarding → home → phone grid → Surat Kampung. **Not production-deployed; no mobile-Web VRAM or human/visual review.** See [WEB_BUILD_EVIDENCE.md](release/WEB_BUILD_EVIDENCE.md).
+- Source: **90 production GDScripts / 34,191 lines**; `main_game.gd` 11,459 lines; 628 `_t()` call sites. Character motion: all seven clips project-authored; `Clean`/`Celebrate` from `build_characters.py`, and `Idle`/`Jump`/`Talk`/`Turn_L`/`Walk` rebuilt by `rebuild_character_motion.py` in Round 49.
+- Android test APK: current **Round 52** debug build, **1.6.0 / versionCode 16**, built 29 December, SHA-256 `a310cdece0e4fc25d5c54436ea54cb44ee7c41ce13aef3a87093ae58c2c267a2`, 134,327,243 bytes, Godot debug certificate. It adds the accessibility/narration slice while keeping **Posyandu Melati**, the project-authored character motion in all 15 GLBs and the Fraunces OFL and DejaVu notices. Installed on cached AVD `art_r38`; Settings showed **Bacakan UI: Mati** enabled with Google TTS, toggled it to **Aktif**, and the saved `"read_aloud": true` survived force-stop; the original save was restored byte-for-byte (SHA-256 `8326984b…`); startup logged `[ART audio] backend=imported_ogg imported_bank_assets=138` with no fatal/script errors. The Round 50 build remains the device evidence for the nine-place map, Posyandu Melati and a saved perfect record; Round 46 remains the runtime evidence for the body-swipe to **Text & UI Size**, the 100%→130% cycle and restart persistence; Round 44 remains evidence for saved-day home, the office, the phone-grid swipe, Surat Kampung and the seeded reply. The Round 40 clean-AVD build retains onboarding, Warung Bu Tini, Settings/Buku Warung swipes and audio-toggle evidence.
+- iOS test archive: current **r23**, built and codesign-verified 29 December with `scripts/export_ios.sh`, Release arm64, Personal Team `TKRZU4477P`, pack 76,724,596 bytes, SHA-256 `445a5f1bab36591009804bd9d6d4599e2a07f0fdb1f8bff8ee2d1b04ef289668`. It includes the accessibility/narration slice, Posyandu Melati, the project-authored character motion and the packaged Fraunces/DejaVu notices. **Not installed or launched**; the device still has the stale r15 pack. See [IOS_BUILD_EVIDENCE.md](release/IOS_BUILD_EVIDENCE.md).
+- Web build: tracked `web-dist/` refreshed 29 December from the Round 52 tree; `index.pck` 74,913,668 bytes (54,531,687 bytes gzip wire), 906 PCK files, desktop S3TC/BPTC VRAM set, Android OGG bank excluded, the accessibility/narration slice, Posyandu Melati, project-authored character motion and Fraunces/DejaVu notices included. Final Web-enabled gate 12/12 in `/tmp/art-quality-audit/r52-web-gate.json`; the Round 46 bundle run opened Settings, cycled **Text & UI Size** to 130% and confirmed persistence after reload with zero console errors. The Round 44 bundle remains the evidence for title → onboarding → home → phone grid → Surat Kampung. **Not production-deployed; no mobile-Web VRAM or human/visual review.** See [WEB_BUILD_EVIDENCE.md](release/WEB_BUILD_EVIDENCE.md).
 - Public deletion route: the reference live-ops service now serves a self-contained bilingual **`GET /delete-account`** page (sign-in → optional JSON export → second password entry → irreversible confirmation → `POST /v1/account/delete`), with a configurable `ART_SUPPORT_CONTACT` and no-store/nosniff/CSP/frame-denial headers. Two new Python tests were added for this route (the suite is now **23** after the Round 47 provenance checks), and a clean local Playwright run covered sign-in, export, checkbox-gated deletion and post-delete login 401; the Python test covers wrong-password 403. **It is reference-only and not published at production HTTPS**, so public deployment, a real contact, policy/store links and a deletion SLA remain Gate 13 work.
-- Release asset provenance: [ASSET_PROVENANCE_LEDGER.md](release/ASSET_PROVENANCE_LEDGER.md) inventories **823** non-generated files under `godot/assets` (822 asset entries + 1 licence text), with SHA-256 hashes in [ASSET_PROVENANCE_LEDGER.json](release/ASSET_PROVENANCE_LEDGER.json). **All 823 are cleared, with zero unresolved entries and no open provenance blockers.** All seven clips in the 15 character GLBs are project-authored: `Clean`/`Celebrate` from `build_characters.py`; `Idle`/`Jump`/`Talk`/`Turn_L`/`Walk` from `rebuild_character_motion.py`, which replaced the upstream third-party capture in Round 49. Both font notice texts are packed in the Web PCK, Android APK and iOS r22 PCK. `python3 scripts/asset_provenance.py --check --release` passes. This is a complete evidence inventory, not legal clearance.
+- Release asset provenance: [ASSET_PROVENANCE_LEDGER.md](release/ASSET_PROVENANCE_LEDGER.md) inventories **823** non-generated files under `godot/assets` (822 asset entries + 1 licence text), with SHA-256 hashes in [ASSET_PROVENANCE_LEDGER.json](release/ASSET_PROVENANCE_LEDGER.json). **All 823 are cleared, with zero unresolved entries and no open provenance blockers.** All seven clips in the 15 character GLBs are project-authored: `Clean`/`Celebrate` from `build_characters.py`; `Idle`/`Jump`/`Talk`/`Turn_L`/`Walk` from `rebuild_character_motion.py`, which replaced the upstream third-party capture in Round 49. Both font notice texts are packed in the Web PCK, Android APK and iOS r23 PCK. `python3 scripts/asset_provenance.py --check --release` passes. This is a complete evidence inventory, not legal clearance.
+- Accessibility: **Read UI Aloud / Bacakan UI** is an opt-in `read_aloud` save setting (default off) that speaks modal titles, dialogue, toasts and the focused control through the OS TTS voice via `ArtAccessibility`; modal titles, toasts and dialogue are polite screen-reader live regions, and the modal close button, dialogue control and HUD energy/mood bars have accessible names. OS reduce-motion is honoured. A windowed macOS probe found 180 voices including Indonesian (chosen `com.apple.voice.super-compact.id-ID.Damayanti`); Android showed the control enabled with Google TTS and persisted `read_aloud=true`. Headless has no TTS feature, so the control is disabled and labelled unavailable there. Human screen-reader, narrator-listening and browser-TTS validation are still missing; colour-vision modes and haptics remain open. See [Settings](release/images/settings-large-text.png) and [Android Settings](release/images/android-accessibility-r52.jpg).
 - Parity scorecard: **6 PASS / 7 PARTIAL / 2 FAIL** across 15 gates. Gates 13 and 15 remain FAIL. The goal is active.
 
-## Latest delivered slice — Posyandu Melati, the ninth walkable area (Round 50)
+## Latest delivered slice — accessibility/narration foundation (Round 52)
+
+Round 52 adds an accessibility layer without changing the story, art direction or single-Godot path. It couples native screen-reader semantics and live regions with an opt-in system-voice narrator and OS reduce-motion support; every behavior is covered by TDD and source guards, while human assistive-technology validation remains required.
+
+### Implementation
+
+- Added `godot/src/core/accessibility.gd` (`ArtAccessibility`, 101 lines): pure helpers for speech cleaning (BBCode and decorative-glyph removal, ` · ` read as a comma, whitespace collapse, exact **280-character** cap with `...`), voice selection by locale with `id` → `en` → any fallback, TTS availability, system-voice speaking/stopping, accessible-name derivation, OS flag parsing and the four OS preferences.
+- Added save field `read_aloud` (default false) in `progression.gd`, sanitized as a boolean in `save_store.gd`.
+- `main_game.gd`: a `_refresh_system_accessibility()` cache; viewport `gui_focus_changed` → `_on_gui_focus_changed`; `_speak_ui()` (requires `read_aloud`, suppressed in smoke/capture, **500 ms** duplicate guard, delegates to `ArtAccessibility.speak`); narration of modal titles, toasts and every dialogue line; accessibility names and polite live regions on `_modal_title`, `_toast_lbl` and `_dlg_body`, localized names/descriptions on the modal close button and dialogue control, and names on the HUD energy and mood bars. `_reduce_motion_enabled()` now honors the OS reduce-motion preference.
+- Settings gained **Bacakan UI / Read UI Aloud** directly after Reduce Motion. With no system voice the button is disabled and reads `Bacakan UI: Suara sistem tidak tersedia` / `Read UI Aloud: No system voice`; otherwise it toggles On/Off, persists `read_aloud`, and turning it off stops speech. Reduce Motion is shown as **On (System)** and locked while the OS requests it.
+- Added TDD block **#113** (**30 new assertions**, total **2,890**) covering speech cleaning/truncation, voice selection, accessible naming, OS flag helpers and preference keys, `read_aloud` defaults/sanitize/roundtrip, a runtime `main_game` OS-reduce-motion toggle test, live regions/bar names, the Settings narrator control, and source assertions for the narrator/OS/accessibility wiring. No prior test was weakened.
+- Updated `README.md`, `AGENTS.md`, release readiness, Web/Android/iOS evidence, the parity report, `METRICS.json` and the [human validation kit](release/HUMAN_VALIDATION_KIT.md). Rebuilt **Web**, **Android** and **iOS r23**. Added `docs/release/images/android-accessibility-r52.jpg` and refreshed `docs/release/images/settings-large-text.png` with the enabled narrator control. No new asset under `godot/assets`; provenance remains **823/823 cleared**.
+
+### Verification
+
+- **Final Web-enabled gate: `/tmp/art-quality-audit/r52-web-gate.json` — 12/12 suites green.** TDD **2,890**; Vitest 48; Python **23**; live-ops 25; smoke pass; UI **1,151 + 576 large-text controls / 0 violations**; contrast **1,013 / worst 4.54**; **ten-stage** performance **5.6 ms avg / 10.7 ms p95**, 600 draw calls, **174,968** primitives, 149.4 MB texture VRAM. Captures **51/51 unique**.
+- Windowed macOS probe: `FEATURE_TEXT_TO_SPEECH=true`, 180 voices, Indonesian **com.apple.voice.super-compact.id-ID.Damayanti** selected, English voices available; headless correctly reports no TTS feature. UI-only audit: 1,151 standard + 576 large-text controls, 0 layout violations, 1,009 contrast checks (the full gate's 1,013 includes the modal states), worst 4.54.
+- Android APK: **134,327,243 bytes**, SHA-256 `a310cdec…`, v2/v3 verified, TDD 2,890; installed and launched on cached AVD `art_r38`. On Settings, **Bacakan UI: Mati** was enabled with Google TTS; tapping it set **Aktif** and the device save recorded `"read_aloud": true`; it survived force-stop with no fatal/script/TextToSpeech errors. The original save was restored byte-for-byte (SHA `8326984b…`). Actual spoken audio was not human-listened.
+- iOS **r23**: archive `/tmp/art-quality-audit/godot/r52-ios/ART-Simulator-r23.xcarchive`; pack **76,724,596 bytes**, SHA-256 `445a5f1b…`; TDD 2,890; codesign verified; both notices present. Not installed; device still has stale r15.
+- Web PCK: **74,913,668 bytes**, **906 files**, SHA-256 `c0612a4e…`, gzip wire **54,531,687 bytes**, 4G ETA 36.35 s, cold load **18.51 s**; `suite_7_live_web` passed with zero console/HTTP errors. `index.html` SHA `293f6d02…`; service worker SHA `bc778c0a…`; wasm/js unchanged.
+- Capture guard: the first Round 52 windowed capture run returned the same title frame for all 51 scenes despite `QA_VIS_SAVED` lines; a second clean run produced **51/51 unique hashes** and the expected Settings frame. Always verify uniqueness after a capture rerun; a hidden-window redraw can fail transiently. The state and windowed probes ruled out a game-state/title regression.
+
+### Limitations and next
+
+- No human has used a screen reader, listened to the narrator or tested the OS reduce-motion preference on any platform. Browser screen-reader exposure and browser TTS availability were not exercised. Colour-vision modes and haptics remain absent. Gate 8 stays **PARTIAL**; Gate 15 stays **FAIL**.
+- The narrator uses the system voice; its quality, pronunciation and latency depend on the device's installed TTS engine. It narrates modal titles, dialogue, toasts and focused controls, not the whole UI or the 3D world. Screen-reader roles are derived from Godot node types; Godot exposes names/descriptions/live regions, not a custom role property.
+- TTS availability differs by context: headless CI shows the narrator disabled, the windowed macOS probe and the Android emulator show it enabled. Validate on physical devices before promising availability.
+- Gate 13 remains **FAIL** for production signing, legal/store metadata, production deployment of the reference deletion page, legal review of the inventory and production-signed mobile builds. Parity remains **6 PASS / 7 PARTIAL / 2 FAIL**; the objective is not complete.
+
+## Previous delivered slice — Posyandu Melati, the ninth walkable area (Round 50)
 
 Round 49 closed the last provenance blocker. Round 50 adds an original neighborhood health post and its daily child-growth recording activity, taking the world from eight to nine walkable areas while keeping the original-art story and all existing tests.
 
@@ -48,7 +78,7 @@ Round 49 closed the last provenance blocker. Round 50 adds an original neighborh
 - The current Android touch-scroll evidence remains Round 46 for Settings, Round 44 for the phone-grid swipe and Round 40 for Buku Warung; Round 50 added the new area path but did not repeat those gestures.
 - Gate 13 remains **FAIL** for production signing, legal/store metadata, production deployment of the reference deletion page, legal review of the inventory and production-signed mobile builds. Gate 15 remains **FAIL** with zero human sessions; Gate 8 remains PARTIAL. Parity remains **6 PASS / 7 PARTIAL / 2 FAIL**; the objective is not complete.
 
-## Previous delivered slice — project-authored character motion; provenance fully cleared (Round 49)
+## Earlier delivered slice — project-authored character motion; provenance fully cleared (Round 49)
 
 Round 48 closed the font-notice packaging blocker. The only remaining provenance blocker was the five third-party motion-capture clips embedded in all 15 character GLBs. No upstream licence evidence exists, so Round 49 replaced them with project-authored procedural motion instead of claiming rights the project does not hold. All 823 release assets are now cleared and `python3 scripts/asset_provenance.py --check --release` returns 0.
 
@@ -103,7 +133,7 @@ Round 47's ledger left two provenance blockers. Round 48 resolved the packaging 
 - The only provenance blocker left is the **third-party motion licence** for Idle, Jump, Talk, Turn_L and Walk in all 15 character GLBs. Obtain written evidence or replace the clips. The MakeHuman geometry itself is CC0.
 - Gate 13 remains **FAIL** for production signing, legal/store metadata, production deployment of the deletion page, the character-motion rights and production-signed builds. Gate 15 remains **FAIL** with zero human sessions; Gate 8 remains PARTIAL. Parity remains **6 PASS / 7 PARTIAL / 2 FAIL**; the objective is not complete.
 
-## Previous delivered slice — Release asset provenance ledger (Round 47)
+## Earlier delivered slice — Release asset provenance ledger (Round 47)
 
 Round 46 added the accessibility setting; the next release blocker that could be advanced without external credentials or human testers was asset provenance. Round 47 built the first exhaustive, hash-checked ledger for the Godot release and made the remaining rights problem explicit instead of leaving it as a generic "credits incomplete" note. No game code or release artifact changed.
 
@@ -132,7 +162,7 @@ Round 46 added the accessibility setting; the next release blocker that could be
 - **Font notices are not yet packed** in the current PCK/APK/IPA. The Fraunces OFL and DejaVu texts exist in the repo and are recorded as blocker `package-third-party-notices`; the release packaging step must ship them.
 - Gate 13 remains **FAIL**. Gate 15 remains **FAIL** with zero human sessions. Gate 8 remains PARTIAL. The parity tally remains **6 PASS / 7 PARTIAL / 2 FAIL** across 15 gates; the objective is not complete.
 
-## Previous delivered slice — Text & UI Size accessibility setting (Round 46)
+## Earlier delivered slice — Text & UI Size accessibility setting (Round 46)
 
 Round 45 advanced release compliance; the next actionable gap was accessibility. Round 46 adds a **Text & UI Size** setting that scales the whole Godot interface without new assets, keeping the ART story, one implementation and original-art boundaries intact.
 
@@ -162,7 +192,7 @@ Round 45 advanced release compliance; the next actionable gap was accessibility.
 - No human validation was added; Gate 15 remains FAIL with zero human sessions. Gate 13 remains FAIL; production signing, legal/contact fields, deletion-page deployment, live operations and production Web deployment remain open.
 - The parity tally remains **6 PASS / 7 PARTIAL / 2 FAIL** across 15 gates.
 
-## Previous delivered slice — public account-deletion route (Round 45, release compliance)
+## Earlier delivered slice — public account-deletion route (Round 45, release compliance)
 
 Round 44 added the family letters; the release blocker that could be advanced without a store account, legal review or a physical device was the missing public web deletion route. Round 45 implemented it on the **reference live-ops service**. No game code or Android/Web/iOS artifact changed this round.
 
@@ -186,7 +216,7 @@ Round 44 added the family letters; the release blocker that could be advanced wi
 - Actual account deletion removes the online account, cloud save, analytics and purchase records; the local device save remains. The page says this explicitly and offers export before deletion.
 - No human validation was added; Gate 15 remains FAIL. Human sessions are still zero.
 
-## Previous delivered slice — Surat dari Kampung family letters (Round 44)
+## Earlier delivered slice — Surat dari Kampung family letters (Round 44)
 
 Round 43 added the career office; the remittance story still had no continuing family life after the first Rp 150.000 goal. Round 44 added **Surat dari Kampung** (Letters Home): a 22nd phone app with twelve authored bilingual letters, reply choices and family responses. It targets the audit's largest content gap — localizable narrative volume — without copying the benchmark.
 
@@ -217,7 +247,7 @@ Round 43 added the career office; the remittance story still had no continuing f
 - Parity remains **6 PASS / 7 PARTIAL / 2 FAIL** across 15 gates. The eight-environment floor is met at its lower bound; localizable volume (now 609 `_t()` sites plus data-authored content) still trails the 8,967-entry benchmark, and world breadth remains 8 walkable areas + 5 tier contexts vs 15.
 - Use the [human validation kit](release/HUMAN_VALIDATION_KIT.md) step 11 to check the letters reader/reply on a physical build.
 
-## Previous delivered slice — Kantor Agensi ART, the eighth walkable area (Round 43)
+## Earlier delivered slice — Kantor Agensi ART, the eighth walkable area (Round 43)
 
 Round 43 added an original ART career-services office, closing the audit's 8–10-environment floor at its lower bound while keeping the benchmark boundary intact. Android, Web and iOS development artifacts were rebuilt so none silently predates the office.
 
@@ -254,7 +284,7 @@ Round 43 added an original ART career-services office, closing the audit's 8–1
 - The current Android build did not re-run onboarding, Warung Bu Tini, audio toggles or body-swipe gestures; those remain evidence for the Round 40 artifact. The current iOS r17 archive is not installed.
 - Production signing/store/legal/licence work, live operations and production Web deployment remain open. Gate 13 remains FAIL; the parity tally remains **6 PASS / 7 PARTIAL / 2 FAIL**.
 
-## Previous delivered slice — Current iOS r16 development archive (Round 42)
+## Earlier delivered slice — Current iOS r16 development archive (Round 42)
 
 Round 41's Web build is current and the Android debug build is current, but the last installed iPhone pack was the 28 December r15 build, which predates the post-r15 gameplay, touch and audio work. Round 42 built a current **r16** development archive and made the process reproducible.
 
@@ -285,7 +315,7 @@ Round 41's Web build is current and the Android debug build is current, but the 
 - Updated: `README.md`, `AGENTS.md`, `docs/WORK_HANDOFF.md`, `docs/release/RELEASE_READINESS.md`, `docs/release/HUMAN_VALIDATION_KIT.md`, the parity `REPORT.md` and `METRICS.json`.
 - `godot/export_presets.cfg` was temporarily changed for the export and restored byte-for-byte; `application/app_store_team_id` is empty in source.
 
-## Previous delivered slice — Web export refresh and live-web QA (Round 41)
+## Earlier delivered slice — Web export refresh and live-web QA (Round 41)
 
 The tracked `web-dist/` export was stale (27 December, 768 PCK files) and `suite_7_live_web` had been skipped in recent gates. Round 41 refreshed the bundle with the current project and actually ran the live-web suite.
 
@@ -317,7 +347,7 @@ The tracked `web-dist/` export was stale (27 December, 768 PCK files) and `suite
 - New: `docs/release/WEB_BUILD_EVIDENCE.md`; new Web evidence images.
 - Updated: README, AGENTS, release readiness, human validation kit, the parity `REPORT.md` and `METRICS.json`, this handoff.
 
-## Previous delivered slice — Android touch scrolling fixed (Round 40)
+## Earlier delivered slice — Android touch scrolling fixed (Round 40)
 
 ### Defect reproduced
 
@@ -351,7 +381,7 @@ The Round 39 build showed the in-game Menu/Settings list staying at the top afte
 - Updated: `docs/release/ANDROID_BUILD_EVIDENCE.md`, `docs/release/android-audio-bank-emulator-2026-12-29.md`, `docs/release/HUMAN_VALIDATION_KIT.md`, `docs/release/HUMAN_VALIDATION_RESULTS_TEMPLATE.md`, `docs/release/RELEASE_READINESS.md`, `docs/release/IOS_BUILD_EVIDENCE.md`, `README.md`, `AGENTS.md`, this handoff, the parity `REPORT.md` and `METRICS.json`.
 - Removed: unused `docs/release/images/android-audio-sfx-off-1.6.0.jpg`.
 
-## Previous delivered slice — mobile-safe imported OGG audio bank (Round 39)
+## Earlier delivered slice — mobile-safe imported OGG audio bank (Round 39)
 
 Godot 4.7.2 can SIGSEGV in the Android OpenSL/AudioTrack path while generated in-memory `AudioStreamWAV` cues play ([godotengine/godot#126555](https://github.com/godotengine/godot/issues/126555)). Round 38 found it on a clean AVD during onboarding and shipped a temporary mute guard. Round 39 replaced the guard:
 
@@ -361,13 +391,13 @@ Godot 4.7.2 can SIGSEGV in the Android OpenSL/AudioTrack path while generated in
 - The temporary mute, Settings lockout and guard note were removed. Debug builds print `[ART audio] backend=imported_ogg imported_bank_assets=138`.
 - The Round 39 APK (`559fe8c0…`) is superseded by the current Round 40 build above. Human listening and physical-device audio remain open.
 
-## Previous delivered slice — Android playable-build rescue and human validation kit (Round 38)
+## Earlier delivered slice — Android playable-build rescue and human validation kit (Round 38)
 
 - Found the release-critical generated-WAV crash when onboarding first completed on a clean AVD; identified the matching Godot issue #126555.
 - Shipped the temporary Android mute guard and current APK; Round 39 removed that guard and restored Android audio via the imported bank.
 - Wrote `docs/release/HUMAN_VALIDATION_KIT.md` and `HUMAN_VALIDATION_RESULTS_TEMPLATE.md`: session plans, task IDs, severity rules, physical-device/controller/audio/blind-review matrix and Gate 15 exit criteria. **Sessions completed: 0. Gate 15 still FAIL.** The kit now includes task A5 for physical body-swipe list scrolling.
 
-## Previous delivered slice — Warung Bu Tini, seventh walkable area (Rounds 35–37)
+## Earlier delivered slice — Warung Bu Tini, seventh walkable area (Rounds 35–37)
 
 Original ART customer-side errand; **not** a Warung Life Simulator clone and **not** shop management. See [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md).
 
@@ -393,15 +423,15 @@ Code: `godot/src/core/warung_bu_tini.gd`, `godot/src/scenes/warung_bu_tini_stage
 
 ## Next recommended work
 
-1. **Run human validation (Gate 15).** Use the [kit](release/HUMAN_VALIDATION_KIT.md): at least three first-time testers, a physical Android phone, physical controller, desktop/iOS/Android audio listening, physical-touch list scrolling (A5), the Kantor Agensi ART consultation, the Posyandu Melati growth record, the Surat Kampung reply step and blind visual review. Record every session with the template. Do not mark Gate 15 pass from emulator evidence.
+1. **Run human validation (Gate 15).** Use the [kit](release/HUMAN_VALIDATION_KIT.md): at least three first-time testers, a physical Android phone, physical controller, desktop/iOS/Android audio listening, physical-touch list scrolling (A5), the Kantor Agensi ART consultation, the Posyandu Melati growth record, the Surat Kampung reply step, screen-reader/narrator checks and blind visual review. Record every session with the template. Do not mark Gate 15 pass from emulator evidence.
 2. **Physical Android validation.** Install the current APK on physical low/mid-range devices; listen to music/ambience/SFX/voice, toggle SFX/BGM, stress rapid cues and app lifecycle transitions; confirm body-swipe list scrolling and scrollbars with real touch; record device models. The emulator is not physical-device validation.
-3. **Physical iOS validation.** When the iPhone is available, install and launch the current **r22** archive, confirm Posyandu Melati, the project-authored character motion, packaged notices, Text & UI Size setting, Surat Kampung/the office and the rest of the content are present, listen to audio and check touch/performance, then record the device/runtime evidence. r22 is built and codesign-verified but not installed; r15 on the device is stale. The iOS 27 simulator remains blocked by the template's x86_64-only slice.
-4. **Release/compliance (Gate 13):** production signing, legal/contact fields, **publishing the reference `/delete-account` page at production HTTPS** with a real support contact, policy/store links and deletion SLA, store metadata, legal review of the asset inventory, production-signed mobile builds. The inventory is complete and fully cleared in [ASSET_PROVENANCE_LEDGER.md](release/ASSET_PROVENANCE_LEDGER.md); the font notices are packed and every character clip is project-authored. Current Android debug and iOS r22 development artifacts exist, but no production-signed build does.
+3. **Physical iOS validation.** When the iPhone is available, install and launch the current **r23** archive, confirm the accessibility/narration slice (Settings narrator, VoiceOver reading modal titles/dialogue), Posyandu Melati, the project-authored character motion, packaged notices, Text & UI Size setting, Surat Kampung/the office and the rest of the content are present, listen to audio and check touch/performance, then record the device/runtime evidence. r23 is built and codesign-verified but not installed; r15 on the device is stale. The iOS 27 simulator remains blocked by the template's x86_64-only slice.
+4. **Release/compliance (Gate 13):** production signing, legal/contact fields, **publishing the reference `/delete-account` page at production HTTPS** with a real support contact, policy/store links and deletion SLA, store metadata, legal review of the asset inventory, production-signed mobile builds. The inventory is complete and fully cleared in [ASSET_PROVENANCE_LEDGER.md](release/ASSET_PROVENANCE_LEDGER.md); the font notices are packed and every character clip is project-authored. Current Android debug and iOS r23 development artifacts exist, but no production-signed build does.
 5. **Production Web delivery:** deploy the refreshed `web-dist`, verify CDN/TLS/cache headers and compression, mobile-browser VRAM compatibility, service-worker update/offline behavior, and visual/human review. The local Web build is green but not hosted.
 6. **Production live operations (Gate 12):** real ads/billing, production TLS/backends, distributed limits, anti-cheat, crash reporting, production device E2E.
 7. **ART-original depth:** deepen homekeeper story, employer relationships and household systems. Warung Bu Tini scope is closed — no restocking, serving, shop profit or business-sim expansion.
 8. **Content floors still open:** localization volume, world breadth beyond the current 9 areas, facial rig/blend shapes, human retention measurement. Re-check the practice overlay's scroll behavior on smaller screens; its drag boards were intentionally left interactive.
-9. **Accessibility beyond text scaling (Gate 8):** assess screen-reader/assistive-technology support, color-vision options and human accessibility review; verify the 130% large-text layout on physical devices. The current setting is capped at 130% and is not a full accessibility solution.
+9. **Accessibility validation (Gate 8):** exercise the Round 52 screen-reader names/live regions, narrator and OS reduce-motion support with TalkBack, VoiceOver and a desktop screen reader; have humans listen to the narrator; verify the 130% large-text layout on physical devices; add colour-vision options and haptics. The current scale cap is 130% and these are not a complete accessibility solution.
 10. **Character motion feel review:** the five replaced clips are project-authored procedural motion, not the old capture. Have human testers watch idle, walk, talk, jump and turn at gameplay speed and record whether the stride, arm swing and timing feel natural; adjust `godot/blender/rebuild_character_motion.py` and rebuild only if a concrete finding is recorded. `python3 scripts/asset_provenance.py --check --release` now passes for the character assets.
 11. **Posyandu health-content review:** have Indonesian testers and, if available, a community-health reviewer read the five notes and the growth board; confirm the weight-change labels, rewards, tone and "not medical advice" framing are clear and culturally appropriate. The data are illustrative project-authored records, not real child data; do not add clinical diagnosis or treatment without qualified review.
 
@@ -440,14 +470,14 @@ ART_CHROMIUM_BIN=/path/to/chromium python3 scripts/qa_live_web.py \
 # Web-enabled gate (12 suites, includes suite_7_live_web)
 python3 scripts/qa_gate.py --godot-bin "$BIN" \
   --url http://127.0.0.1:8787 --skip-vision --perf-strict \
-  --report /tmp/art-quality-audit/r50-web-gate.json
+  --report /tmp/art-quality-audit/r52-web-gate.json
 
 # Current iOS development archive (report this run's exact hash)
 GODOT_BIN="$BIN" \
 GODOT_HOME=/tmp/art-quality-audit/godot/r42-ios \
 IOS_TEAM_ID=<team-id> \
-IOS_OUTPUT_DIR=/tmp/art-quality-audit/godot/r50-ios \
-IOS_ARCHIVE_NAME=ART-Simulator-r22.xcarchive \
+IOS_OUTPUT_DIR=/tmp/art-quality-audit/godot/r52-ios \
+IOS_ARCHIVE_NAME=ART-Simulator-r23.xcarchive \
 bash scripts/export_ios.sh
 
 # Captures
@@ -460,7 +490,7 @@ python3 scripts/quiet_render.py --timeout 420 --cwd "$PWD" -- \
 python3 scripts/build_audio_bank.py --godot-bin "$BIN"
 ```
 
-Use an isolated `HOME` and `TMPDIR`; on macOS confirm Low Power Mode is 0. For the local Web suite, set `HERMES_REAL_HOME` to the real user home when the QA process has an isolated HOME (Chrome needs it), and point `ART_CHROMIUM_BIN` at a Chromium/Chrome-for-Testing executable when `chromium` is not on PATH. The current Android test APK is at `build/art-simulator-debug.apk` (git-ignored; rebuild with `scripts/export_android.sh` using the cached 4.7.2 templates and a stable debug keystore). The refreshed Web export is tracked in `web-dist/` (rebuilt to 75,042,456 bytes with Text & UI Size plus the Round 44 content); see [WEB_BUILD_EVIDENCE.md](release/WEB_BUILD_EVIDENCE.md). The current iOS archive is local/untracked at `/tmp/art-quality-audit/godot/r48-ios/ART-Simulator-r20.xcarchive`; `GODOT_HOME` in the iOS command is the cached home containing the 4.7.2 iOS template, while Xcode signing uses the real HOME. See [IOS_BUILD_EVIDENCE.md](release/IOS_BUILD_EVIDENCE.md). Do not reset the working tree; any uncommitted changes are in-progress work and must be preserved. The raw competitor benchmark extraction under `.rea-warung-life/` is intentionally local and git-ignored; only the written analysis is tracked.
+Use an isolated `HOME` and `TMPDIR`; on macOS confirm Low Power Mode is 0. For the local Web suite, set `HERMES_REAL_HOME` to the real user home when the QA process has an isolated HOME (Chrome needs it), and point `ART_CHROMIUM_BIN` at a Chromium/Chrome-for-Testing executable when `chromium` is not on PATH. The current Android test APK is at `build/art-simulator-debug.apk` (git-ignored; rebuild with `scripts/export_android.sh` using the cached 4.7.2 templates and a stable debug keystore). The refreshed Web export is tracked in `web-dist/` (Round 52: 74,913,668 bytes, 906 files); see [WEB_BUILD_EVIDENCE.md](release/WEB_BUILD_EVIDENCE.md). The current iOS archive is local/untracked at `/tmp/art-quality-audit/godot/r52-ios/ART-Simulator-r23.xcarchive`; `GODOT_HOME` in the iOS command is the cached home containing the 4.7.2 iOS template, while Xcode signing uses the real HOME. See [IOS_BUILD_EVIDENCE.md](release/IOS_BUILD_EVIDENCE.md). Do not reset the working tree; any uncommitted changes are in-progress work and must be preserved. The raw competitor benchmark extraction under `.rea-warung-life/` is intentionally local and git-ignored; only the written analysis is tracked.
 
 ## Handoff hygiene
 

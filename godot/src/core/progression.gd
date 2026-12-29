@@ -256,6 +256,7 @@ static func create_player_save() -> Dictionary:
 		"muted": false,
 		"bgm_enabled": true,
 		"reduce_motion": false,
+		"read_aloud": false,
 		"unlocked_wishlist": [],
 		"unlocked_investments": [],
 		"unlocked_clues": [],

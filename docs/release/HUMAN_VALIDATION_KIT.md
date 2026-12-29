@@ -2,14 +2,14 @@
 
 **Status:** ready to run, **not yet run**. This kit enables Gate 15; it does not satisfy it. Gate 15 remains **FAIL** until real people complete the sessions, findings are triaged and the results are recorded here or in a successor.
 
-**Prepared:** 2026-12-29, Round 38; refreshed Round 39 for the imported-OGG Android audio build, Round 40 for the touch-scroll fix, Round 41 for the refreshed Web build, Round 42 for the iOS development archive, Round 43 for Kantor Agensi ART, Round 44 for Surat dari Kampung, Round 45 for the reference public deletion page, Round 46 for Text & UI Size plus rebuilt Android/Web/iOS artifacts, Round 47 for the release provenance ledger, Round 48 for packaging the font notices Round 49 for project-authored character motion and Round 50 for Posyandu Melati. **Product under test:** the ART Simulator working tree, current Android debug build, current Web build and current (not yet installed) iOS **r22** development archive. **Benchmark boundary:** Warung Life Simulator 2.0 is a comparison floor only; see [PRODUCT_BOUNDARIES.md](../PRODUCT_BOUNDARIES.md).
+**Prepared:** 2026-12-29, Round 38; refreshed Round 39 for the imported-OGG Android audio build, Round 40 for the touch-scroll fix, Round 41 for the refreshed Web build, Round 42 for the iOS development archive, Round 43 for Kantor Agensi ART, Round 44 for Surat dari Kampung, Round 45 for the reference public deletion page, Round 46 for Text & UI Size plus rebuilt Android/Web/iOS artifacts, Round 47 for the release provenance ledger, Round 48 for packaging the font notices, Round 49 for project-authored character motion, Round 50 for Posyandu Melati and Round 52 for screen-reader semantics, the opt-in narrator and OS reduce-motion support. **Product under test:** the ART Simulator working tree, current Android debug build, current Web build and current (not yet installed) iOS **r23** development archive. **Benchmark boundary:** Warung Life Simulator 2.0 is a comparison floor only; see [PRODUCT_BOUNDARIES.md](../PRODUCT_BOUNDARIES.md).
 
 ## 1. What the automated gate already covers
 
 The offline gate proves deterministic engineering facts, not felt quality:
 
-- 2,860 Godot assertions, 11/11 offline suites and 12/12 with the final local Web-enabled run, Vitest 48, Python 23, live-ops 25 and headless smoke.
-- UI layout, WCAG contrast and ID/EN LQA across four viewports, plus two 130% large-text layout passes (574 controls) at desktop and portrait.
+- 2,890 Godot assertions, 11/11 offline suites and 12/12 with the final local Web-enabled run, Vitest 48, Python 23, live-ops 25 and headless smoke.
+- UI layout, WCAG contrast and ID/EN LQA across four viewports, plus two 130% large-text layout passes (576 controls) at desktop and portrait, and the accessibility/narration TDD block.
 - Ten staged performance measurements, 51 deterministic captures, a 138-stream generated-audio audit and 138 imported OGG bank assets.
 - Current parity scorecard: **6 PASS / 7 PARTIAL / 2 FAIL** across 15 gates. Gates 13 and 15 remain open.
 
@@ -22,13 +22,13 @@ It does **not** prove movement feel, camera comfort, readability by a tired huma
 | Android debug APK | `build/art-simulator-debug.apk` |
 | Android version | 1.6.0 / versionCode 16 |
 | Android build date | 2026-12-29 |
-| Android SHA-256 | `f8d6df875591270170c843835c2fe37ab20c67a8f5268b7b2cde0b2e70bbf50d` |
+| Android SHA-256 | `a310cdece0e4fc25d5c54436ea54cb44ee7c41ce13aef3a87093ae58c2c267a2` |
 | Android signing | Godot debug certificate, same as the earlier test builds — internal testing only, never distribute |
-| Emulator smoke device | Cached AVD `art_r38`, 1280×720, Android 16 (API 36), arm64. Round 50 build: launch, imported-OGG log, nine-place map, Posyandu Melati, the Papan Tumbuh board and a saved perfect record (+4 XP / +3 mood); the original save was restored. Round 49 remains the evidence for project-authored Idle motion, and Round 46 remains the evidence for Settings, body-swipe, Text & UI Size 100→130% and restart persistence. Round 44 remains map/office/phone-swipe/Surat Kampung evidence and Round 40 the clean-AVD onboarding/settings/touch evidence |
+| Emulator smoke device | Cached AVD `art_r38`, 1280×720, Android 16 (API 36), arm64. Round 52 build: launch, imported-OGG log, Settings, **Bacakan UI: Mati** enabled with Google TTS, toggled to **Aktif**, saved `read_aloud=true` survived force-stop, original save restored. Round 50 remains the evidence for the nine-place map, Posyandu Melati, the Papan Tumbuh board and a saved perfect record (+4 XP / +3 mood); Round 49 for project-authored Idle motion; Round 46 for body-swipe, Text & UI Size 100→130% and restart persistence. Round 44 remains map/office/phone-swipe/Surat Kampung evidence and Round 40 the clean-AVD onboarding/settings/touch evidence |
 | Desktop | Run the working tree with Godot 4.7.2 using the commands in [WORK_HANDOFF.md](../WORK_HANDOFF.md) |
-| iOS (current archive) | r22 development archive built and codesign-verified 29 December from the current tree; includes Posyandu Melati, the project-authored character motion and the packaged licence notices; **not installed or launched**. Simulator blocked by the x86_64-only template slice. After installing on a physical iPhone, use it for current-feature validation; see [IOS_BUILD_EVIDENCE.md](IOS_BUILD_EVIDENCE.md) |
+| iOS (current archive) | r23 development archive built and codesign-verified 29 December from the current tree; includes the accessibility/narration slice, Posyandu Melati, the project-authored character motion and the packaged licence notices; **not installed or launched**. Simulator blocked by the x86_64-only template slice. After installing on a physical iPhone, use it for current-feature validation; see [IOS_BUILD_EVIDENCE.md](IOS_BUILD_EVIDENCE.md) |
 | iOS (installed pack) | The r15 pack (1.6.0/16) on the physical iPhone predates the 28–29 December additions; do not use it for current-feature validation |
-| Web | Tracked `web-dist/` refreshed 29 December from the Round 50 tree (904 files, Posyandu Melati, project-authored character motion and notices included); final Web-enabled gate 12/12. The Round 46 bundle run opened Settings, cycled Text & UI Size to 130% and confirmed reload persistence with zero console errors. Earlier bundles covered title → onboarding → home → phone grid → Surat Kampung and map → office; not production-deployed. See [WEB_BUILD_EVIDENCE.md](WEB_BUILD_EVIDENCE.md) |
+| Web | Tracked `web-dist/` refreshed 29 December from the Round 52 tree (906 files, accessibility/narration, Posyandu Melati, project-authored character motion and notices included); final Web-enabled gate 12/12. Browser screen-reader exposure and browser TTS were not validated; treat TTS availability there as NOT TESTED until a real browser is checked. The Round 46 bundle run opened Settings, cycled Text & UI Size to 130% and confirmed reload persistence with zero console errors. Earlier bundles covered title → onboarding → home → phone grid → Surat Kampung and map → office; not production-deployed. See [WEB_BUILD_EVIDENCE.md](WEB_BUILD_EVIDENCE.md) |
 
 ### Android audio path in this build
 
@@ -38,7 +38,7 @@ Godot 4.7.2 has a confirmed Android crash in generated in-memory WAV playback (A
 
 - Debug signing only; not a Play Store or production artifact.
 - Emulator uses SwiftShader, so frame rate is not a performance result.
-- The installed iOS pack (r15) is stale; the current r22 archive has not been installed.
+- The installed iOS pack (r15) is stale; the current r23 archive has not been installed.
 - In-game legal entity/contact placeholders, store console and production services remain separate Gate 13/12 work.
 - Android body-swipe list scrolling is fixed; the Round 46 build and Round 40 clean-AVD runs verified it (30 px deadzone plus drag pass-through). Physical-touch confirmation is still required.
 
@@ -99,7 +99,7 @@ The participant is allowed to use their own save or continue after Session A. A 
 - Keyboard-only desktop: complete onboarding, reach all nine areas by keyboard, open/close modals and use board actions.
 - ID/EN: switch language mid-session; check labels in HUD, modals, phone, practice and the warung ledger.
 - Reduce Camera Motion and Photo Mode: check comfort and exit paths.
-- TalkBack/app-level assistive-technology is not claimed; record separately if tested.
+- Round 52 adds screen-reader names/live regions and **Bacakan UI / Read UI Aloud** (system-voice narration of modal titles, dialogue, toasts and the focused control, opt-in in Settings). Turn on TalkBack (Android), VoiceOver (iOS) or a desktop screen reader and record what is actually announced: modal titles, dialogue, toasts, the focused control, the close-button name, dialogue control and HUD energy/mood bars. Then enable **Read UI Aloud** and listen with speakers and headphones; check volume, pronunciation, latency, the duplicate guard and turning narration off. Do not mark screen-reader support passed from code inspection alone.
 
 ### Session D — Human audio listening (20–30 minutes, desktop/iOS and current Android build)
 
@@ -113,7 +113,7 @@ Use laptop speakers and headphones. The 29 December Android debug build now uses
 
 ### Session E — Blind visual review (30–45 minutes)
 
-The reviewer sees the 48 captures without developer labels in a shuffled order, or plays a session and then reviews stills. Check:
+The reviewer sees the 51 captures without developer labels in a shuffled order, or plays a session and then reviews stills. Check:
 
 - ART identity: homekeeper fantasy and Indonesian domestic setting, not a shop-management game or another game's UI.
 - Visual hierarchy and text readability at 1280×720, plus the 390×844/844×390/1024×768 QA fallbacks where available.
@@ -148,9 +148,11 @@ Use `PASS`, `PARTIAL`, `FAIL` or `NOT TESTED`; never leave a blank. Record evide
 | A1 | Touch controls | Joystick/action/back usable on physical Android | |
 | A2 | Controller | Movement/action/back/emote work; focus visible | |
 | A3 | Language switch | Both locales remain readable and correct | |
-| A4 | Reduce Motion | Option visible and changes camera behavior | |
+| A4 | Reduce Motion | Option visible and changes camera behavior; when the OS reduce-motion preference is on, the control reads **On (System)** and is locked while the OS requests it | |
 | A5 | List scrolling | Body drags scroll long Settings, Buku Warung and phone lists; short taps still activate; scrollbars still work | |
 | A6 | Text & UI Size | 100/115/130% cycle is discoverable; text and controls enlarge without clipping or missing content; choice persists after restart | |
+| A7 | Screen reader | With TalkBack/VoiceOver/desktop screen reader on, modal titles, dialogue, toasts and focused controls are announced; the modal close button, dialogue control and HUD energy/mood bars have useful localized names; live regions do not read excessively | |
+| A8 | Read UI Aloud | The narrator control is discoverable and shows unavailable when no system voice exists; when on, modal titles, dialogue, toasts and focused controls are spoken by the system voice; it persists after restart, does not double-speak, and stops when turned off; judge pronunciation/volume/latency with human ears | |
 | AU1 | Speaker listening | No harshness/clipping; music/ambience/foley balanced | |
 | AU2 | Headphone listening | No fatigue, left/right issues or abrupt cuts | |
 | V1 | Blind visual review | Identity, staging, readability and no clone confusion assessed | |
@@ -164,7 +166,7 @@ Use `PASS`, `PARTIAL`, `FAIL` or `NOT TESTED`; never leave a blank. Record evide
 
 **Gate 15 may move to PASS only when all of the following are true:**
 
-1. Recorded human sessions cover onboarding, a full shift, all nine areas, the warung errand, the career-office consultation, the Posyandu growth record, the letters reply if available, touch including body-swipe list scrolling, physical controller, audio listening (desktop/iOS and Android), reduce-motion/language checks and a blind visual review.
+1. Recorded human sessions cover onboarding, a full shift, all nine areas, the warung errand, the career-office consultation, the Posyandu growth record, the letters reply if available, touch including body-swipe list scrolling, physical controller, audio listening (desktop/iOS and Android), reduce-motion/language checks, screen-reader and narrator validation and a blind visual review.
 2. Physical low/mid-range Android device evidence exists; an emulator alone is not enough.
 3. No unresolved S1 blocker remains and every S2 has either been fixed or explicitly accepted with a reason.
 4. The evidence names the build, device(s), participant counts, dates and result for each task.

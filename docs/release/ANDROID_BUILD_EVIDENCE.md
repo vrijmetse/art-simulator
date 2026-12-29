@@ -2,11 +2,9 @@
 
 **Status:** current installable development/test artifact, **not a store release**. It is signed with Godot's generic debug key and must not be distributed to players.
 
-**Validated:** 2026-12-29 on macOS 27.3.1 / arm64 and a cached Android 16 (API 36) arm64 AVD. The current **Round 50** artifact was installed over the previous debug build and runtime-checked. It adds **Posyandu Melati**, the ninth walkable area, while keeping the project-authored character motion in all 15 GLBs and the packaged Fraunces OFL and DejaVu notices. On the saved game the check opened the nine-place map, entered Posyandu Melati, opened the Papan Tumbuh board, selected **Naik / Tetap / Turun** for all three children and saved a perfect record (**+4 XP / +3 mood**, records 3); the original save was then restored byte-for-byte. Launch logged the imported OGG bank with no fatal or script errors. The Round 46 runtime check remains the evidence for the title Settings menu, the Settings body-swipe to **Ukuran Teks & UI**, the 100%→130% cycle and restart persistence. Round 44 remains the evidence for saved-day home, Kantor Agensi ART, the Papan Karier board, the phone-grid body-swipe, Surat Kampung and a real reply; Round 40 carries clean-AVD onboarding, Warung Bu Tini, Settings/Buku Warung swipes and audio toggles.
+**Validated:** 2026-12-29 on macOS 27.3.1 / arm64 and a cached Android 16 (API 36) arm64 AVD. The current **Round 52** artifact was installed over the previous debug build and runtime-checked. It adds the **accessibility and narration slice** while keeping Posyandu Melati, the project-authored character motion in all 15 GLBs and the packaged Fraunces OFL and DejaVu notices. The run opened Settings from the title, scrolled to the accessibility controls, saw **Bacakan UI: Mati** enabled with Google TTS, toggled it to **Aktif**, and confirmed the saved `"read_aloud": true` survived a force-stop; the original save was restored byte-for-byte afterward. Launch logged the imported OGG bank with no fatal or script errors. Round 50 remains the runtime evidence for the nine-place map, Posyandu Melati and the saved perfect growth record. Round 46 remains the evidence for the Settings body-swipe to **Ukuran Teks & UI**, the 100%→130% cycle and restart persistence; Round 44 covers saved-day home, Kantor Agensi ART, the Papan Karier board, the phone-grid body-swipe, Surat Kampung and a real reply; Round 40 carries clean-AVD onboarding, Warung Bu Tini, Settings/Buku Warung swipes and audio toggles.
 
-![Round 50 current APK: Posyandu Melati growth board after a saved perfect record](images/android-posyandu-r50.jpg)
-
-![Round 50 current APK: the nine-place Neighborhood map including Posyandu Melati](images/android-map-nine-areas-r50.jpg)
+![Round 52 current APK: Android Settings with Bacakan UI enabled and persisted](images/android-accessibility-r52.jpg)
 
 ## Artifact
 
@@ -14,8 +12,8 @@ The reproducible local output of `scripts/export_android.sh` is `build/art-simul
 
 | Field | Value |
 |---|---|
-| SHA-256 | `f8d6df875591270170c843835c2fe37ab20c67a8f5268b7b2cde0b2e70bbf50d` |
-| Size | 134,318,888 bytes (128 MiB) |
+| SHA-256 | `a310cdece0e4fc25d5c54436ea54cb44ee7c41ce13aef3a87093ae58c2c267a2` |
+| Size | 134,327,243 bytes (128 MiB) |
 | Package | `id.co.shr.artsimulator` |
 | Version | `1.6.0` / versionCode `16` |
 | min / target SDK | `24` / `36` |
@@ -26,11 +24,11 @@ The reproducible local output of `scripts/export_android.sh` is `build/art-simul
 | Debug certificate | `CN=Godot, OU=Godot Engine, O=Stichting Godot, C=NL` |
 | Debug certificate SHA-256 | `88e4856966fc7e4473a4905895be8820ab9f62bea927390bdd148a0c361c1bbf` |
 | Audio path | `ArtAudioBank` imported OGG backend; **138** imported streams packed in the APK |
-| New content | Round 50: Posyandu Melati, the ninth walkable area, with its stage and daily Papan Tumbuh growth board; Round 49: project-authored Idle, Jump, Talk, Turn_L and Walk motion in all 15 character GLBs; Round 46: Text & UI Size (100/115/130%); earlier: Kantor Agensi ART, Papan Karier and Surat dari Kampung |
+| New content | Round 52: native screen-reader semantics, live announcements, opt-in Read UI Aloud narration and OS reduce-motion support; Round 50: Posyandu Melati, the ninth walkable area, with its stage and daily Papan Tumbuh growth board; Round 49: project-authored Idle, Jump, Talk, Turn_L and Walk motion in all 15 character GLBs; Round 46: Text & UI Size (100/115/130%); earlier: Kantor Agensi ART, Papan Karier and Surat dari Kampung |
 
 The export script writes the hash alongside the APK in `build/art-simulator-debug.apk.sha256`. The certificate is the same as the earlier debug builds, so this APK can replace them on a test device.
 
-The pre-export TDD run on the final build reported: **GODOT TDD RESULT: 2860 passed, 0 failed.**
+The pre-export TDD run on the final build reported: **GODOT TDD RESULT: 2890 passed, 0 failed.**
 
 ## Toolchain provenance
 
@@ -79,15 +77,18 @@ On the Round 39 build, an `adb shell input swipe` over the Settings list did not
 
 Method, before/after captures and exact gestures are in [android-touch-scroll-evidence-2026-12-29.md](android-touch-scroll-evidence-2026-12-29.md).
 
-## Device/emulator smoke — current Round 50 build
+## Device/emulator smoke — current Round 52 build
 
-- Built with `scripts/export_android.sh`: pre-export **2,860 TDD assertions**; v2/v3 APK signatures verified; SHA-256 `f8d6df87…`, **134,318,888 bytes**.
+- Built with `scripts/export_android.sh`: pre-export **2,890 TDD assertions**; v2/v3 APK signatures verified; SHA-256 `a310cdec…`, **134,327,243 bytes**.
 - Verified the packaged licence notices are still inside the APK: `assets/assets/fonts/Fraunces-OFL.txt` and `assets/licenses/DejaVu-LICENSE.txt` appear in the APK zip listing.
-- Installed with `adb install -r` on the existing cached `art_r38` AVD and launched `id.co.shr.artsimulator/com.godot.game.GodotAppLauncher`. The process stayed alive; startup logged `[ART audio] backend=imported_ogg imported_bank_assets=138`; the log scan found no fatal signal, `FATAL EXCEPTION` or `SCRIPT ERROR`.
-- Continued the saved game from the title, opened **Peta** and confirmed the map lists **nine places**, including **Posyandu Melati**. Tapped the new destination; the original health-post stage loaded with the banner, KARTU TUMBUH board, scale, records desk, hand-washing station, toy corner and low bench.
-- Tapped **Papan Tumbuh** and the board opened day 1 with the three children Rafi, Salsa and Arya. Cycle controls showed the selected **Naik / Tetap / Turun** statuses. Tapping **Simpan Catatan** produced the toast and card **“Tepat 3 dari 3 · +4 XP · +3 semangat”**, the HUD mood rose from **68 to 71**, and the board showed **“Catatan tumbuh tersimpan: 3”** with the correct trends and answers.
-- The device save changed only as expected for the interaction; the original save was restored byte-for-byte afterward and matched SHA-256 `8326984b…`. No fatal/script errors appeared in the log scan.
-- Screenshots: [the saved growth board](images/android-posyandu-r50.jpg) and [the nine-place map](images/android-map-nine-areas-r50.jpg). The area, board and interactions were also covered by the deterministic desktop captures, TDD and the strict gate; physical-device touch/readability and human health-copy/feel review remain open.
+- Installed with `adb install -r` on the existing cached `art_r38` AVD and launched `id.co.shr.artsimulator/com.godot.game.GodotAppLauncher`. The process stayed alive; startup logged `[ART audio] backend=imported_ogg imported_bank_assets=138`; no fatal signal, `FATAL EXCEPTION` or `SCRIPT ERROR` appeared.
+- Opened Settings from the title screen and body-dragged the modal to the System Settings section. The new **Bacakan UI: Mati** control was present and enabled, confirming the emulator exposes a system TTS voice through Google TTS (package `com.google.android.tts`). The **Read UI Aloud** setting uses the system TTS voice; native screen-reader names and live regions are independent of it.
+- Tapped **Bacakan UI**. The rebuilt Settings screen showed **Bacakan UI: Aktif**; the device save recorded `"read_aloud": true`; the setting survived a force-stop. No fatal, script or TextToSpeech errors appeared in the log scan. **Actual spoken output was not human-listened to in this run**; screen-reader navigation and speech quality remain human validation work.
+- Restored the original save byte-for-byte afterward; it matched SHA-256 `8326984b…`. Screenshot: [Android Settings with narration enabled](images/android-accessibility-r52.jpg).
+
+### Earlier emulator smoke — Round 50 build
+
+- Round 50 was the Posyandu Melati runtime check: built with pre-export **2,860 TDD assertions**, v2/v3 verified, SHA-256 `f8d6df87…`, **134,318,888 bytes**. It opened the nine-place map, entered **Posyandu Melati**, opened **Papan Tumbuh**, selected **Naik / Tetap / Turun** for Rafi, Salsa and Arya, saved a perfect record (**+4 XP / +3 mood**, records 3), then restored the original save byte-for-byte. Screenshots: [the saved growth board](images/android-posyandu-r50.jpg) and [the nine-place map](images/android-map-nine-areas-r50.jpg).
 
 ### Earlier emulator smoke — Round 46 build
 

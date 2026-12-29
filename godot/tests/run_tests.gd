@@ -6491,5 +6491,80 @@ func _initialize() -> void:
 	_assert_true("_enter_posyandu_mode" in posy_qa_src and "\"posyandu\": game._open_posyandu_modal()" in posy_qa_src, "Posyandu Melati is in the ten-stage performance sweep and modal audits")
 	_assert_true("posyandu_day" in FileAccess.get_file_as_string("res://src/core/save_store.gd") and "posyandu_records" in FileAccess.get_file_as_string("res://src/core/progression.gd"), "Posyandu day and record count persist through the save schema and sanitizer")
 
+	# 113. Accessibility: self-voicing narration, screen-reader semantics and OS reduce-motion support
+	_assert_eq(ArtAccessibility.clean_speech("  ★  Papan Rezeki\n  & Misi  "), "Papan Rezeki & Misi", "Narrator text strips decorative glyphs and excess whitespace")
+	_assert_eq(ArtAccessibility.clean_speech("[b]Halo[/b] [color=red]dunia[/color]"), "Halo dunia", "Narrator text strips BBCode markup")
+	_assert_eq(ArtAccessibility.clean_speech(null), "", "Narrator text handles a missing value")
+	var a11y_long := "A".repeat(400)
+	_assert_true(ArtAccessibility.clean_speech(a11y_long).length() <= ArtAccessibility.SPEECH_MAX_CHARS, "Narrator text keeps a bounded length")
+	var a11y_voices := [
+		{"id": "en-voice", "name": "English", "language": "en-US"},
+		{"id": "id-voice", "name": "Indonesian", "language": "id-ID"},
+		{"id": "fr-voice", "name": "French", "language": "fr-FR"},
+	]
+	_assert_eq(ArtAccessibility.choose_voice(a11y_voices, "id"), "id-voice", "The narrator prefers an Indonesian system voice for Indonesian")
+	_assert_eq(ArtAccessibility.choose_voice(a11y_voices, "en"), "en-voice", "The narrator prefers an English system voice for English")
+	_assert_eq(ArtAccessibility.choose_voice([{"id": "fr-voice", "language": "fr-FR"}], "id"), "fr-voice", "The narrator falls back to any system voice when the preferred language is missing")
+	_assert_eq(ArtAccessibility.choose_voice([], "id"), "", "No system voice yields no narrator voice")
+	_assert_true(ArtAccessibility.os_flag_is_on(1) and not ArtAccessibility.os_flag_is_on(0) and not ArtAccessibility.os_flag_is_on(-1), "OS accessibility flags resolve correctly")
+	var a11y_button := Button.new()
+	a11y_button.text = "★ Bacakan UI"
+	_assert_eq(ArtAccessibility.speech_name_for(a11y_button), "Bacakan UI", "Button text becomes a clean narrator label")
+	a11y_button.accessibility_name = "Mulai sesi"
+	_assert_eq(ArtAccessibility.speech_name_for(a11y_button), "Mulai sesi", "An explicit accessibility name overrides visible button text")
+	var a11y_tooltip_control := Control.new()
+	a11y_tooltip_control.tooltip_text = "Petunjuk kontrol"
+	_assert_eq(ArtAccessibility.speech_name_for(a11y_tooltip_control), "Petunjuk kontrol", "A tooltip names a textless control for the narrator")
+	a11y_button.free()
+	a11y_tooltip_control.free()
+	var a11y_prefs: Dictionary = ArtAccessibility.system_preferences()
+	_assert_true(a11y_prefs.has("screen_reader") and a11y_prefs.has("reduce_motion") and a11y_prefs.has("reduce_transparency") and a11y_prefs.has("increase_contrast"), "System accessibility preferences expose all four platform signals")
+
+	var a11y_save: Dictionary = Progression.create_player_save()
+	_assert_true(a11y_save.has("read_aloud") and not bool(a11y_save["read_aloud"]), "New saves start with narration off")
+	var a11y_saved: Dictionary = SaveStore.sanitize({"read_aloud": true})
+	_assert_true(bool(a11y_saved.get("read_aloud", false)), "SaveStore preserves read_aloud")
+	var a11y_default: Dictionary = SaveStore.sanitize({})
+	_assert_true(not bool(a11y_default.get("read_aloud", true)), "SaveStore defaults read_aloud off")
+	var a11y_round: Dictionary = SaveStore.deserialize(SaveStore.serialize(a11y_saved))
+	_assert_true(bool(a11y_round.get("read_aloud", false)), "read_aloud survives a save round-trip")
+
+	var a11y_game = (load("res://scenes/main_game.tscn") as PackedScene).instantiate()
+	a11y_game._skip_onboarding = true
+	root.add_child(a11y_game)
+	for _a11y_frame in range(3):
+		await process_frame
+	a11y_game._save["reduce_motion"] = false
+	a11y_game._system_accessibility["reduce_motion"] = true
+	_assert_true(a11y_game._reduce_motion_enabled(), "An OS reduce-motion preference enables reduced camera motion")
+	a11y_game._system_accessibility["reduce_motion"] = false
+	_assert_true(not a11y_game._reduce_motion_enabled(), "Manual reduce-motion stays off when the OS preference clears")
+	a11y_game._save["reduce_motion"] = true
+	_assert_true(a11y_game._reduce_motion_enabled(), "The manual reduce-motion setting still enables reduced camera motion")
+	a11y_game._save["reduce_motion"] = false
+	_assert_true(a11y_game._toast_lbl.accessibility_live == ArtAccessibility.ACCESSIBILITY_LIVE_POLITE, "The toast label is a polite accessibility live region")
+	_assert_true(a11y_game._modal_title.accessibility_live == ArtAccessibility.ACCESSIBILITY_LIVE_POLITE, "The modal title is a polite accessibility live region")
+	_assert_true(a11y_game._dlg_body.accessibility_live == ArtAccessibility.ACCESSIBILITY_LIVE_POLITE, "Dialogue text is a polite accessibility live region")
+	_assert_true(String(a11y_game._bar_energy.accessibility_name) != "" and String(a11y_game._bar_mood.accessibility_name) != "", "HUD energy and mood bars carry accessible names")
+	a11y_game._open_settings_modal()
+	await process_frame
+	_assert_true(not String(a11y_game._btn_modal_close.accessibility_name).is_empty(), "The modal close control has an accessible name")
+	var a11y_settings_button: Button = null
+	for raw_a11y_setting in a11y_game._modal_card.find_children("*", "Button", true, false):
+		var a11y_setting := raw_a11y_setting as Button
+		if a11y_setting.text.begins_with("Bacakan UI"):
+			a11y_settings_button = a11y_setting
+			break
+	_assert_true(a11y_settings_button != null, "Settings exposes the Bacakan UI narrator control")
+	if a11y_settings_button != null:
+		_assert_true("Bacakan UI:" in a11y_settings_button.text, "The narrator control reports its state or system-voice availability")
+	a11y_game.queue_free()
+	await process_frame
+
+	var a11y_mg_src := FileAccess.get_file_as_string("res://src/scenes/main_game.gd")
+	_assert_true("func _speak_ui" in a11y_mg_src and "ArtAccessibility.speak" in a11y_mg_src and "gui_focus_changed.connect" in a11y_mg_src and "ArtAccessibility.system_preferences" in a11y_mg_src, "Main game wires narration, focus announcements and OS accessibility preferences")
+	_assert_true("\"Read UI Aloud: On\"" in a11y_mg_src and "\"Read UI Aloud: Off\"" in a11y_mg_src and "No system voice" in a11y_mg_src, "Settings exposes the narrator toggle and its system-voice availability state")
+	_assert_true("_modal_title.accessibility_live = ArtAccessibility.ACCESSIBILITY_LIVE_POLITE" in a11y_mg_src and "_toast_lbl.accessibility_live = ArtAccessibility.ACCESSIBILITY_LIVE_POLITE" in a11y_mg_src and "_dlg_body.accessibility_live = ArtAccessibility.ACCESSIBILITY_LIVE_POLITE" in a11y_mg_src, "Modal titles, toasts and dialogue are live regions for screen readers")
+
 	print("GODOT TDD RESULT: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)

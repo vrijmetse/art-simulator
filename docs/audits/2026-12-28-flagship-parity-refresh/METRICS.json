@@ -30,23 +30,23 @@
   "art": {
     "canonical_stack": "Godot 4.7.2",
     "legacy_typescript_prototype_present": true,
-    "production_gd_scripts": 89,
-    "production_gd_lines": 34011,
-    "main_game_gd_lines": 11382,
-    "localization_call_sites": 617,
-    "godot_assertions": 2860,
+    "production_gd_scripts": 90,
+    "production_gd_lines": 34191,
+    "main_game_gd_lines": 11459,
+    "localization_call_sites": 628,
+    "godot_assertions": 2890,
     "vitest_tests": 48,
     "python_tests": 23,
     "live_ops_checks": 25,
     "qa_offline_suites_passed": 11,
     "qa_offline_suites_total": 11,
-    "ui_controls_checked": 1147,
-    "contrast_controls_checked": 1012,
+    "ui_controls_checked": 1151,
+    "contrast_controls_checked": 1013,
     "worst_contrast_ratio": 4.54,
-    "perf_avg_ms": 6.7,
-    "perf_p95_ms": 9.3,
+    "perf_avg_ms": 5.6,
+    "perf_p95_ms": 10.7,
     "max_draw_calls": 600,
-    "max_primitives": 174728,
+    "max_primitives": 174968,
     "texture_vram_mb": 149.4,
     "audio_streams_audited": 138,
     "audio_cues": 126,
@@ -726,15 +726,92 @@
         "desktop_1280x720",
         "portrait_390x844"
       ],
-      "large_text_controls_checked": 574,
+      "large_text_controls_checked": 576,
       "large_text_violations": 0,
-      "standard_controls_checked": 1147,
+      "standard_controls_checked": 1151,
       "capture": "docs/release/images/settings-large-text.png",
       "human_accessibility_review": false,
-      "assistive_technology_support": false,
-      "max_scale_percent": 130
+      "assistive_technology_support": "screen_reader_semantics_and_live_regions_implemented_not_human_validated",
+      "max_scale_percent": 130,
+      "screen_reader_semantics_implemented": true,
+      "narrator_implemented": true,
+      "assistive_technology_validated": false
     },
-    "character_motion": "project-authored: Clean/Celebrate from build_characters.py; Idle/Jump/Talk/Turn_L/Walk rebuilt by rebuild_character_motion.py in Round 49"
+    "character_motion": "project-authored: Clean/Celebrate from build_characters.py; Idle/Jump/Talk/Turn_L/Walk rebuilt by rebuild_character_motion.py in Round 49",
+    "accessibility_narration": {
+      "status": "implemented_tested_and_rebuilt_in_all_current_artifacts",
+      "round": 52,
+      "settings": "Settings -> System Settings -> Read UI Aloud / Bacakan UI",
+      "save_field": "read_aloud",
+      "default": false,
+      "save_sanitizer": "SaveStore.sanitize boolean default false",
+      "helper": "godot/src/core/accessibility.gd",
+      "narrated": [
+        "modal titles",
+        "dialogue lines",
+        "toasts",
+        "focused controls"
+      ],
+      "speech_rules": [
+        "opt-in only",
+        "no speech during smoke or capture runs",
+        "500 ms duplicate guard",
+        "max 280 characters",
+        "explicit unavailable-voice state when the OS has no TTS voice"
+      ],
+      "screen_reader": {
+        "live_regions": [
+          "modal title",
+          "toast",
+          "dialogue body"
+        ],
+        "accessible_names": [
+          "modal close button",
+          "dialogue control",
+          "HUD energy bar",
+          "HUD mood bar"
+        ]
+      },
+      "os_preferences": [
+        "reduce_motion",
+        "reduce_transparency",
+        "increase_contrast",
+        "screen_reader_active"
+      ],
+      "tts": {
+        "macos_windowed_probe": {
+          "feature_text_to_speech": true,
+          "voices": 180,
+          "indonesian_voices": 1,
+          "english_voices": 41,
+          "chosen_indonesian_voice": "com.apple.voice.super-compact.id-ID.Damayanti"
+        },
+        "android": "settings narrator control shown enabled with Google TTS; toggled to Aktif; read_aloud true persisted across force-stop",
+        "headless": "TEXT_TO_SPEECH feature absent; control disabled and labelled unavailable",
+        "browser": "not validated"
+      },
+      "tdd": {
+        "new_assertions": 30,
+        "total_assertions": 2890,
+        "block": 113
+      },
+      "captures": "51/51 unique after rerun; windowed Settings frame shows Read UI Aloud: Off enabled",
+      "human_validation": {
+        "screen_reader": "missing",
+        "narrator_listening": "missing",
+        "os_reduce_motion": "missing",
+        "browser_tts": "missing"
+      },
+      "colour_vision_modes": false,
+      "haptics": false,
+      "gate8_status": "PARTIAL",
+      "evidence": [
+        "docs/release/images/settings-large-text.png",
+        "docs/release/images/android-accessibility-r52.jpg",
+        "docs/release/ANDROID_BUILD_EVIDENCE.md",
+        "docs/release/IOS_BUILD_EVIDENCE.md"
+      ]
+    }
   },
   "quality_gates": {
     "1_core_loop": "PASS",
@@ -776,29 +853,30 @@
     "android_audio_physical_device": "missing",
     "physical_touch_list_scrolling": "missing",
     "career_office_copy_staging_review": "missing",
-    "family_letter_tone_copy_cultural_review": "missing"
+    "family_letter_tone_copy_cultural_review": "missing",
+    "accessibility_human_review": "missing",
+    "screen_reader_validation": "missing",
+    "narrator_listening_review": "missing"
   },
   "latest_update_date": "2026-12-29",
   "android_debug_build": {
     "artifact": "build/art-simulator-debug.apk",
-    "sha256": "f8d6df875591270170c843835c2fe37ab20c67a8f5268b7b2cde0b2e70bbf50d",
-    "size_bytes": 134318888,
+    "sha256": "a310cdece0e4fc25d5c54436ea54cb44ee7c41ce13aef3a87093ae58c2c267a2",
+    "size_bytes": 134327243,
     "version": "1.6.0",
     "version_code": 16,
     "built": "2026-12-29",
-    "pre_export_tdd_assertions": 2860,
+    "pre_export_tdd_assertions": 2890,
     "device": "cached AVD art_r38, Android 16 / API 36, arm64, 1280x720 (existing Day 1 save restored byte-for-byte)",
     "verified_path": [
       "launch",
-      "continue_save",
-      "home",
-      "nine_place_map",
-      "posyandu_melati",
-      "papan_tumbuh_board",
-      "select_naik_tetap_turun",
-      "save_record",
-      "perfect_score_4xp_3mood",
-      "records_3",
+      "open_settings",
+      "scroll_to_accessibility",
+      "bacakan_ui_enabled_google_tts",
+      "toggle_narrator_on",
+      "read_aloud_true",
+      "force_stop",
+      "read_aloud_persisted",
       "original_save_restored"
     ],
     "audio_backend": "imported_ogg",
@@ -939,11 +1017,37 @@
     "round50_audio_backend_log": "[ART audio] backend=imported_ogg imported_bank_assets=138",
     "posyandu_emulator_verified": true,
     "posyandu_verified_in_round": 50,
-    "includes_posyandu_melati": true
+    "includes_posyandu_melati": true,
+    "includes_accessibility_narrator": true,
+    "round52_verified_build_sha256": "a310cdece0e4fc25d5c54436ea54cb44ee7c41ce13aef3a87093ae58c2c267a2",
+    "round52_launch_checked": true,
+    "round52_accessibility_emulator_verified": true,
+    "round52_verified_path": [
+      "launch",
+      "open_settings",
+      "scroll_to_accessibility",
+      "bacakan_ui_enabled_google_tts",
+      "toggle_narrator_on",
+      "read_aloud_true",
+      "force_stop",
+      "read_aloud_persisted",
+      "original_save_restored"
+    ],
+    "round52_screenshot": "docs/release/images/android-accessibility-r52.jpg",
+    "round52_narrator_control_before": "Bacakan UI: Mati (enabled)",
+    "round52_narrator_control_after": "Bacakan UI: Aktif",
+    "round52_save_read_aloud_true": true,
+    "round52_read_aloud_persisted_after_force_stop": true,
+    "round52_save_restored_sha256": "8326984baa574b5da498044bd34639e1bae4bfe557f6a8ceb7aef159ed9ea165",
+    "round52_tts_default_synth": "null (Google TTS package installed; narrator control still enabled)",
+    "round52_audio_backend_log": "[ART audio] backend=imported_ogg imported_bank_assets=138",
+    "round52_fatal_or_script_errors": false,
+    "narrator_audio_human_validated": false,
+    "screen_reader_human_validated": false
   },
   "ios_build": {
     "artifact_kind": "development archive",
-    "archive_path": "/tmp/art-quality-audit/godot/r50-ios/ART-Simulator-r22.xcarchive",
+    "archive_path": "/tmp/art-quality-audit/godot/r52-ios/ART-Simulator-r23.xcarchive",
     "build_script": "scripts/export_ios.sh",
     "built": "2026-12-29",
     "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
@@ -953,14 +1057,14 @@
     "configuration": "Release",
     "architecture": "arm64",
     "bundle_identifier": "id.co.shr.artsimulator",
-    "pck_sha256": "a6fcb4cb652dd8a3c24ea10118a948e79ab7b1c7b9730f0590c6990d10a63e45",
-    "pck_size_bytes": 76716840,
+    "pck_sha256": "445a5f1bab36591009804bd9d6d4599e2a07f0fdb1f8bff8ee2d1b04ef289668",
+    "pck_size_bytes": 76724596,
     "app_binary_bytes": 63341344,
     "app_bundle_mib": 135,
     "signing_identity": "Apple Development: abiieez@gmail.com (JUXR27P7D4)",
     "team_id": "TKRZU4477P",
     "personal_team": true,
-    "pre_export_tdd_assertions": 2860,
+    "pre_export_tdd_assertions": 2890,
     "codesign_verified": true,
     "archive_pck_matches_export": true,
     "preset_restored_team_id_empty": true,
@@ -980,8 +1084,16 @@
     "evidence": "docs/release/IOS_BUILD_EVIDENCE.md",
     "production_signed": false,
     "requires_production_signing": true,
-    "revision": "r22",
+    "revision": "r23",
     "superseded_uninstalled_archives": [
+      {
+        "revision": "r22",
+        "pck_size_bytes": 76716840,
+        "pck_sha256": "a6fcb4cb652dd8a3c24ea10118a948e79ab7b1c7b9730f0590c6990d10a63e45",
+        "installed": false,
+        "reason": "superseded by r23; predates the accessibility/narration slice",
+        "archive_path": "/tmp/art-quality-audit/godot/r50-ios/ART-Simulator-r22.xcarchive"
+      },
       {
         "revision": "r21",
         "pck_size_bytes": 76688244,
@@ -1041,17 +1153,21 @@
     "includes_project_authored_motion": true,
     "includes_posyandu_melati": true,
     "r21_superseded": true,
-    "r22_installed": false
+    "r22_installed": false,
+    "includes_accessibility_narration": true,
+    "r23_installed": false,
+    "r23_superseded": false,
+    "r22_superseded": true
   },
   "web_build": {
     "tracked_path": "web-dist",
     "refreshed": "2026-12-29",
     "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
-    "index_html_sha256": "9e289e0c3ba24f55502d253a6a47fa06d468412819dfb50a76f5931de88e5408",
-    "index_pck_sha256": "a84fb807b82a2e1360d2692baa14b90d0f26e97859282b858b3d2ea3144bd2d9",
-    "index_pck_bytes": 74905896,
-    "index_pck_files": 904,
-    "index_pck_gzip_wire_bytes": 54523059,
+    "index_html_sha256": "293f6d02ef236e7332df6d2d41eba1db1f7378899d6408b869bcfb75c74eee27",
+    "index_pck_sha256": "c0612a4eb745b94677d24803abb1e8432a0bf7e7d7f1d12fff48f30227e6f714",
+    "index_pck_bytes": 74913668,
+    "index_pck_files": 906,
+    "index_pck_gzip_wire_bytes": 54531687,
     "index_pck_gzip_encoding": "gzip",
     "index_pck_4g_eta_s": 36.35,
     "index_wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
@@ -1067,19 +1183,19 @@
       "passed": true,
       "index_status": 200,
       "pck_status": 200,
-      "pck_wire_bytes": 54523059,
+      "pck_wire_bytes": 54531687,
       "pck_encoding": "gzip",
       "sw_has_skip_waiting": true,
       "sw_has_clients_claim": true,
       "canvas_w": 1280,
       "canvas_h": 463,
-      "cold_load_s": 17.58,
+      "cold_load_s": 18.51,
       "mobile_canvas_css_w": 390,
       "mobile_canvas_css_h": 844,
       "console_errors": [],
       "http_errors": []
     },
-    "browser_interactive_smoke": "Round 46: title -> Settings, wheel scroll to Text & UI Size, cycle 100 -> 115 -> 130%, reload confirmed title persisted at 130%, zero console errors. Round 50 rebuilt the PCK with Posyandu Melati and passed the Web-enabled gate. Round 44 remained evidence for title -> onboarding -> home -> phone grid -> Surat Kampung locked.",
+    "browser_interactive_smoke": "Round 46: title -> Settings, wheel scroll to Text & UI Size, cycle 100 -> 115 -> 130%, reload confirmed title persisted at 130%, zero console errors. Round 52 rebuilt the PCK with the accessibility/narration slice, Posyandu Melati and the other content and passed the Web-enabled gate. Round 44 remained evidence for title -> onboarding -> home -> phone grid -> Surat Kampung locked. Browser screen-reader exposure and browser TTS were not exercised.",
     "web_enabled_gate_suites_passed": 12,
     "production_deployed": false,
     "production_cdn_tls_cached_validated": false,
@@ -1089,7 +1205,7 @@
     "evidence": "docs/release/WEB_BUILD_EVIDENCE.md",
     "includes_walkable_areas": 8,
     "includes_career_office": true,
-    "index_service_worker_sha256": "0d2c7f87f95182fe65172b36420f4bcc08f1378fb2f3066f361f0dd54487ade2",
+    "index_service_worker_sha256": "bc778c0ab3117c08bd616a0481aea3764be5ca15c2de4636ffe9b058000be885",
     "index_js_sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba",
     "includes_family_letters": true,
     "includes_phone_apps": 22,
@@ -1100,10 +1216,11 @@
       "licenses/DejaVu-LICENSE.txt"
     ],
     "includes_project_authored_motion": true,
-    "includes_posyandu_melati": true
+    "includes_posyandu_melati": true,
+    "includes_accessibility_narration": true
   },
-  "latest_round": 50,
-  "final_gate_report": "/tmp/art-quality-audit/r50-web-gate.json",
+  "latest_round": 52,
+  "final_gate_report": "/tmp/art-quality-audit/r52-web-gate.json",
   "public_deletion_route": {
     "status": "implemented_and_tested_on_reference_service_not_published",
     "gate13_still_fail": true,
@@ -1205,27 +1322,27 @@
     "apply": "Window.content_scale_factor = percent / 100; applied at boot, on change and after Reset Career Save",
     "tdd": {
       "new_assertions": 18,
-      "total_assertions": 2860,
+      "total_assertions": 2890,
       "block": 111
     },
     "qa": {
-      "standard_controls_checked": 1147,
+      "standard_controls_checked": 1151,
       "large_text_scale": 130,
       "large_text_viewports": 2,
-      "large_text_controls_checked": 574,
+      "large_text_controls_checked": 576,
       "layout_violations": 0,
-      "contrast_controls_checked": 1012,
+      "contrast_controls_checked": 1013,
       "worst_contrast_ratio": 4.54
     },
     "capture": "docs/release/images/settings-large-text.png",
     "captures_total": 51,
     "android": "Round 46 APK: launch, Settings, body-swipe, 100->115->130 scale visible, force-stop/relaunch persisted at 130; original save restored SHA-256 8326984b...; audio backend imported_ogg logged",
     "web": "Playwright: opened Settings, cycled to 130%, reloaded, title persisted at 130%, zero console errors",
-    "ios": "r22 archive built and codesign-verified, not installed",
+    "ios": "r23 archive built and codesign-verified, not installed",
     "limitations": [
       "maximum scale is 130%",
-      "no screen-reader/assistive-technology support",
-      "no color-vision options or haptics",
+      "screen-reader semantics/live regions and an opt-in narrator exist but await human assistive-technology validation",
+      "no colour-vision options or haptics",
       "no human accessibility review; Gate 8 remains PARTIAL"
     ],
     "gate8_status": "PARTIAL",
@@ -1365,5 +1482,79 @@
     ],
     "human_health_copy_review": "missing",
     "medical_advice": false
+  },
+  "accessibility_narration": {
+    "status": "implemented_tested_and_rebuilt_in_all_current_artifacts",
+    "round": 52,
+    "settings": "Settings -> System Settings -> Read UI Aloud / Bacakan UI",
+    "save_field": "read_aloud",
+    "default": false,
+    "save_sanitizer": "SaveStore.sanitize boolean default false",
+    "helper": "godot/src/core/accessibility.gd",
+    "narrated": [
+      "modal titles",
+      "dialogue lines",
+      "toasts",
+      "focused controls"
+    ],
+    "speech_rules": [
+      "opt-in only",
+      "no speech during smoke or capture runs",
+      "500 ms duplicate guard",
+      "max 280 characters",
+      "explicit unavailable-voice state when the OS has no TTS voice"
+    ],
+    "screen_reader": {
+      "live_regions": [
+        "modal title",
+        "toast",
+        "dialogue body"
+      ],
+      "accessible_names": [
+        "modal close button",
+        "dialogue control",
+        "HUD energy bar",
+        "HUD mood bar"
+      ]
+    },
+    "os_preferences": [
+      "reduce_motion",
+      "reduce_transparency",
+      "increase_contrast",
+      "screen_reader_active"
+    ],
+    "tts": {
+      "macos_windowed_probe": {
+        "feature_text_to_speech": true,
+        "voices": 180,
+        "indonesian_voices": 1,
+        "english_voices": 41,
+        "chosen_indonesian_voice": "com.apple.voice.super-compact.id-ID.Damayanti"
+      },
+      "android": "settings narrator control shown enabled with Google TTS; toggled to Aktif; read_aloud true persisted across force-stop",
+      "headless": "TEXT_TO_SPEECH feature absent; control disabled and labelled unavailable",
+      "browser": "not validated"
+    },
+    "tdd": {
+      "new_assertions": 30,
+      "total_assertions": 2890,
+      "block": 113
+    },
+    "captures": "51/51 unique after rerun; windowed Settings frame shows Read UI Aloud: Off enabled",
+    "human_validation": {
+      "screen_reader": "missing",
+      "narrator_listening": "missing",
+      "os_reduce_motion": "missing",
+      "browser_tts": "missing"
+    },
+    "colour_vision_modes": false,
+    "haptics": false,
+    "gate8_status": "PARTIAL",
+    "evidence": [
+      "docs/release/images/settings-large-text.png",
+      "docs/release/images/android-accessibility-r52.jpg",
+      "docs/release/ANDROID_BUILD_EVIDENCE.md",
+      "docs/release/IOS_BUILD_EVIDENCE.md"
+    ]
   }
 }
