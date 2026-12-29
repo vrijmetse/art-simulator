@@ -1,5 +1,7 @@
 # Warung Life Simulator 1.2 — APK Teardown & Gap Analysis vs ART Simulator
 
+> **Superseded baseline (27 December 2026):** This teardown covers Warung **1.2** and its gap-closure labels are not current proof against Warung **2.0**. Use the [28 December ART parity refresh](../audits/2026-12-28-flagship-parity-refresh/REPORT.md) for current ART counts and gaps; the [27 December quality audit](../audits/2026-12-27-quality-parity/REPORT.md) remains the independent Warung 2.0 baseline.
+
 Date: 2026-11-30 · Analyst: Hermes (REA workflow) · Evidence root (local, NOT committed): `/home/ubuntu/uploads/warung/extract/warung_xapk/`
 
 > Clean-room note: this document records *observations and mechanic patterns* only. No proprietary code, art, audio, story text, or data tables are vendored into this repo. Short quotes appear only as identifying evidence. Re-implementations must be original.

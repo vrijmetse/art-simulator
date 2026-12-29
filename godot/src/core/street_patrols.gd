@@ -1,6 +1,7 @@
 class_name ArtStreetPatrols
 extends RefCounted
 
+const CharacterMotion := preload("res://src/core/character_motion.gd")
 const PATROL_IDS := ["pak_rt", "kurir_paket", "anak_sekolah", "bang_ojek"]
 const PLAYER_PAUSE_DIST := 1.8
 const WALK_MARGIN_X := 0.35
@@ -62,6 +63,7 @@ static func step_patrols(runtime_npcs: Array, street_cfg: Dictionary, player_pos
 			continue
 		var npc: Dictionary = item
 		if not bool(npc.get("patrol", false)):
+			_finish_static_reaction(npc)
 			continue
 
 		var pos: Vector3 = npc.get("pos", Vector3.ZERO)
@@ -72,8 +74,12 @@ static func step_patrols(runtime_npcs: Array, street_cfg: Dictionary, player_pos
 		if dir == 0:
 			dir = 1
 
-		var walking := dist >= PLAYER_PAUSE_DIST
+		var reacting := Time.get_ticks_msec() < int(npc.get("reaction_until_msec", 0))
+		var walking := dist >= PLAYER_PAUSE_DIST and not reacting
+		var gesture_active := Time.get_ticks_msec() < int(npc.get("gesture_until_msec", 0))
 		if walking:
+			npc["gesture_until_msec"] = 0
+			gesture_active = false
 			var speed := float(npc.get("speed", 0.95))
 			pos.x += float(dir) * speed * delta
 			if pos.x <= safe_min_x:
@@ -101,9 +107,27 @@ static func step_patrols(runtime_npcs: Array, street_cfg: Dictionary, player_pos
 			sync_player_umbrella(node3d, is_raining)
 
 		var ap_val: Variant = npc.get("anim_player", null)
-		if ap_val is AnimationPlayer and is_instance_valid(ap_val):
+		if ap_val is AnimationPlayer and is_instance_valid(ap_val) and not gesture_active:
 			var ap := ap_val as AnimationPlayer
 			_play_matching_anim(ap, "walk" if walking else "idle")
+			ap.speed_scale = CharacterMotion.walk_animation_rate(float(npc.get("speed", 0.95))) if walking else 1.0
+
+
+static func _finish_static_reaction(npc: Dictionary) -> void:
+	var now := Time.get_ticks_msec()
+	var until := int(npc.get("reaction_until_msec", 0))
+	if until <= 0 or now < until:
+		return
+	npc["reaction_until_msec"] = 0
+	if int(npc.get("gesture_until_msec", 0)) <= now:
+		npc["gesture_until_msec"] = 0
+	var ap_val: Variant = npc.get("anim_player", null)
+	if not (ap_val is AnimationPlayer) or not is_instance_valid(ap_val):
+		return
+	var ap := ap_val as AnimationPlayer
+	var current := String(ap.current_animation)
+	if current == "" or current in ["Wave", "Talk", "Jump", "Celebrate"]:
+		_play_matching_anim(ap, String(npc.get("anim", "Idle")).to_lower())
 
 
 static func _play_matching_anim(ap: AnimationPlayer, target_lower: String) -> void:

@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-GODOT="${GODOT_BIN:-/home/ubuntu/.local/bin/godot4}"
+GODOT="${GODOT_BIN:-}"
+if [ -z "$GODOT" ]; then
+  GODOT="$(command -v godot4 || command -v godot || true)"
+fi
+if [ -z "$GODOT" ]; then
+  echo "Godot 4.7.2 not found. Set GODOT_BIN or put godot4/godot on PATH." >&2
+  exit 1
+fi
 mkdir -p "$ROOT_DIR/web-dist"
 "$GODOT" --headless --path "$ROOT_DIR/godot" --import
 "$GODOT" --headless --path "$ROOT_DIR/godot" -s res://tests/run_tests.gd

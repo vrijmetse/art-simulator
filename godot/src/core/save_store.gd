@@ -10,6 +10,9 @@ const HouseholdClues := preload("res://src/core/household_clues.gd")
 const HouseholdDilemmas := preload("res://src/core/household_dilemmas.gd")
 const KosDecor := preload("res://src/core/kos_decor.gd")
 const AgencyOps := preload("res://src/core/agency_ops.gd")
+const HomeActivities := preload("res://src/core/home_activities.gd")
+const Certifications := preload("res://src/core/certifications.gd")
+const VillageLetters := preload("res://src/core/village_letters.gd")
 
 const DEFAULT_PATH := "user://save_v1.json"
 const SLOT_COUNT := 3
@@ -109,11 +112,29 @@ static func sanitize(raw: Variant) -> Dictionary:
 		for k in Progression.SKILL_KEYS:
 			clean_sk[k] = _safe_int(raw_sk.get(k, 0), 0, 0)
 	clean["skill_xp"] = clean_sk
+	var clean_practice_ids: Array = []
+	var clean_practice_date := ""
+	var raw_practice: Variant = d.get("practice_log", {})
+	if typeof(raw_practice) == TYPE_DICTIONARY:
+		var practice_d: Dictionary = raw_practice
+		clean_practice_date = String(practice_d.get("date", "")).left(10)
+		var raw_practice_ids: Variant = practice_d.get("ids", [])
+		if typeof(raw_practice_ids) == TYPE_ARRAY:
+			for raw_pid in raw_practice_ids:
+				var pid := String(raw_pid)
+				if HomeActivities.ACTIVITIES.has(pid) and not (pid in clean_practice_ids):
+					clean_practice_ids.append(pid)
+	if clean_practice_ids.is_empty():
+		clean["practice_log"] = {}
+	else:
+		clean["practice_log"] = {"date": clean_practice_date, "ids": clean_practice_ids}
 
 	clean["gfx_quality"] = SettingsStore.sanitize_gfx_quality(d.get("gfx_quality", "high"))
+	clean["ui_scale"] = SettingsStore.sanitize_ui_scale(d.get("ui_scale", "100"))
 	clean["weather_fx"] = bool(d.get("weather_fx", true))
 	clean["muted"] = bool(d.get("muted", false))
 	clean["bgm_enabled"] = bool(d.get("bgm_enabled", true))
+	clean["reduce_motion"] = bool(d.get("reduce_motion", false))
 
 	var valid_wish: Array = []
 	var raw_wish: Variant = d.get("unlocked_wishlist", [])
@@ -181,8 +202,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 	clean["hired_agency_arts"] = valid_ag
 
 	var valid_ch_ids := {}
-	for tid in WishlistStory.STORY_CHAPTERS.keys():
-		valid_ch_ids[String(WishlistStory.STORY_CHAPTERS[tid]["id"])] = true
+	for ch in WishlistStory.get_all_story_chapters():
+		valid_ch_ids[String(ch["id"])] = true
 	valid_ch_ids[String(WishlistStory.STORY_EPILOGUE["id"])] = true
 	var valid_seen: Array = []
 	var raw_seen: Variant = d.get("seen_chapters", [])
@@ -192,6 +213,37 @@ static func sanitize(raw: Variant) -> Dictionary:
 			if valid_ch_ids.has(s_ch) and not (s_ch in valid_seen):
 				valid_seen.append(s_ch)
 	clean["seen_chapters"] = valid_seen
+	var valid_choice_ids := {}
+	for ch in WishlistStory.get_all_story_chapters():
+		var ch_id := String(ch["id"])
+		var ch_ids := {}
+		for choice in WishlistStory.get_chapter_choices(ch_id):
+			ch_ids[String(choice["id"])] = true
+		valid_choice_ids[ch_id] = ch_ids
+	var clean_choices := {}
+	var raw_choices: Variant = d.get("chapter_choices", {})
+	if typeof(raw_choices) == TYPE_DICTIONARY:
+		for raw_ch_id in (raw_choices as Dictionary).keys():
+			var ch_id := String(raw_ch_id)
+			if not valid_choice_ids.has(ch_id):
+				continue
+			var choice_id := String((raw_choices as Dictionary)[raw_ch_id])
+			if (valid_choice_ids[ch_id] as Dictionary).has(choice_id):
+				clean_choices[ch_id] = choice_id
+	clean["chapter_choices"] = clean_choices
+	var clean_certs: Array = []
+	var raw_certs: Variant = d.get("claimed_certifications", [])
+	if typeof(raw_certs) == TYPE_ARRAY:
+		for raw_cert in raw_certs:
+			var cert_id := String(raw_cert)
+			var valid_cert := false
+			for cert in Certifications.CERTIFICATIONS:
+				if String(cert.get("id", "")) == cert_id:
+					valid_cert = true
+					break
+			if valid_cert and not (cert_id in clean_certs):
+				clean_certs.append(cert_id)
+	clean["claimed_certifications"] = clean_certs
 
 	if d.has("tutorial_step"):
 		clean["tutorial_step"] = clampi(_safe_int(d.get("tutorial_step", 0), 0, 0), 0, 4)
@@ -203,6 +255,20 @@ static func sanitize(raw: Variant) -> Dictionary:
 	clean["login_streak"] = clampi(_safe_int(d.get("login_streak", 0), 0, 0), 0, 7)
 	clean["last_login_date"] = String(d.get("last_login_date", "")).left(16)
 	clean["streak_claimed_date"] = String(d.get("streak_claimed_date", "")).left(16)
+	clean["board_day"] = clampi(_safe_int(d.get("board_day", 1), 1, 0), 1, 30)
+	clean["board_cycles"] = maxi(0, _safe_int(d.get("board_cycles", 0), 0, 0))
+	clean["board_claimed_date"] = String(d.get("board_claimed_date", "")).left(16)
+	var raw_board_track := String(d.get("board_track", ""))
+	clean["board_track"] = raw_board_track if (raw_board_track == "hemat" or raw_board_track == "tenang") else ""
+	var raw_board_marks := String(d.get("board_marks", ""))
+	var clean_board_marks := ""
+	for mark_i in range(mini(raw_board_marks.length(), 30)):
+		var mark_ch := raw_board_marks.substr(mark_i, 1)
+		if mark_ch == "h" or mark_ch == "t":
+			clean_board_marks += mark_ch
+	if int(clean["board_day"]) <= 1:
+		clean_board_marks = ""
+	clean["board_marks"] = clean_board_marks
 	var raw_dm: Variant = d.get("daily_missions", {})
 	if typeof(raw_dm) == TYPE_DICTIONARY:
 		var dm_d: Dictionary = raw_dm
@@ -329,6 +395,32 @@ static func sanitize(raw: Variant) -> Dictionary:
 	clean["takjil_claimed_day"] = _safe_int(d.get("takjil_claimed_day", 0), 0, 0)
 	clean["remittance_sent_rp"] = _safe_int(d.get("remittance_sent_rp", 0), 0, 0)
 	clean["remittance_deadline_day"] = _safe_int(d.get("remittance_deadline_day", 10), 10, 1)
+	var remittance_completed := "kirim_kampung" in valid_wish
+	var remittance_day := _safe_int(d.get("remittance_completed_day", 0), 0, 0)
+	if remittance_completed:
+		if remittance_day <= 0:
+			remittance_day = maxi(1, int(clean["day"]))
+		remittance_day = clampi(remittance_day, 1, maxi(1, int(clean["day"])))
+	else:
+		remittance_day = 0
+	clean["remittance_completed_day"] = remittance_day
+	var seen_letter_count := _safe_int(d.get("letters_seen_count", 0), 0, 0)
+	if not remittance_completed:
+		seen_letter_count = 0
+	clean["letters_seen_count"] = clampi(seen_letter_count, 0, VillageLetters.LETTERS.size())
+	var clean_letter_replies := {}
+	var raw_letter_replies: Variant = d.get("letters_replied", {})
+	if typeof(raw_letter_replies) == TYPE_DICTIONARY and remittance_completed:
+		for raw_lid in (raw_letter_replies as Dictionary).keys():
+			var letter_id := String(raw_lid)
+			var letter := VillageLetters.get_letter_by_id(letter_id)
+			if letter.is_empty():
+				continue
+			var reply_index := _safe_int((raw_letter_replies as Dictionary)[raw_lid], -1, -1)
+			var letter_replies: Array = letter.get("replies", [])
+			if reply_index >= 0 and reply_index < letter_replies.size():
+				clean_letter_replies[letter_id] = reply_index
+	clean["letters_replied"] = clean_letter_replies
 	var clean_orders: Array = []
 	var raw_orders: Variant = d.get("courier_orders", [])
 	if typeof(raw_orders) == TYPE_ARRAY:
@@ -347,6 +439,41 @@ static func sanitize(raw: Variant) -> Dictionary:
 					"label_en": String(od.get("label_en", "Package")).left(48),
 				})
 	clean["courier_orders"] = clean_orders
+	clean["market_day"] = _safe_int(d.get("market_day", 0), 0, 0)
+	var clean_market: Dictionary = {}
+	var raw_market: Variant = d.get("market_purchases", {})
+	if typeof(raw_market) == TYPE_DICTIONARY:
+		for raw_mk in (raw_market as Dictionary).keys():
+			var mk := String(raw_mk).left(64)
+			var raw_mv: Variant = (raw_market as Dictionary)[raw_mk]
+			if mk.is_empty() or not (":" in mk):
+				continue
+			if typeof(raw_mv) != TYPE_INT and typeof(raw_mv) != TYPE_FLOAT:
+				continue
+			var mv := clampi(int(raw_mv), 0, 2)
+			if mv > 0:
+				clean_market[mk] = mv
+	clean["market_purchases"] = clean_market
+	if int(clean["market_day"]) != int(clean["day"]):
+		clean["market_purchases"] = {}
+	clean["community_fund_rp"] = clampi(_safe_int(d.get("community_fund_rp", 0), 0, 0), 0, 250000)
+	clean["community_donated_day"] = _safe_int(d.get("community_donated_day", 0), 0, 0)
+	clean["community_notice_day"] = _safe_int(d.get("community_notice_day", 0), 0, 0)
+	clean["community_tier_awarded"] = clampi(_safe_int(d.get("community_tier_awarded", 0), 0, 0), 0, 3)
+	clean["seasonal_event_day"] = _safe_int(d.get("seasonal_event_day", 0), 0, 0)
+	var garden_crop_ids := ["kangkung", "cabai", "tomat", "jahe"]
+	var clean_garden: Array = []
+	var raw_garden: Variant = d.get("garden_plots", [])
+	for gi in range(4):
+		var garden_plot := {"crop_id": "", "water": 0, "watered_day": 0}
+		if raw_garden is Array and gi < (raw_garden as Array).size() and typeof((raw_garden as Array)[gi]) == TYPE_DICTIONARY:
+			var raw_plot: Dictionary = (raw_garden as Array)[gi]
+			if String(raw_plot.get("crop_id", "")) == String(garden_crop_ids[gi]):
+				garden_plot["crop_id"] = String(garden_crop_ids[gi])
+				garden_plot["water"] = clampi(_safe_int(raw_plot.get("water", 0), 0, 0), 0, int(2 if String(garden_crop_ids[gi]) == "kangkung" else 3))
+				garden_plot["watered_day"] = _safe_int(raw_plot.get("watered_day", 0), 0, 0)
+		clean_garden.append(garden_plot)
+	clean["garden_plots"] = clean_garden
 	var clean_debts: Array = []
 	var raw_debts: Variant = d.get("debt_book", [])
 	if typeof(raw_debts) == TYPE_ARRAY:
@@ -365,6 +492,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 				})
 	clean["debt_book"] = clean_debts
 	clean["kasbon_xp_day"] = _safe_int(d.get("kasbon_xp_day", 0), 0, 0)
+	clean["warung_kasbon_day"] = _safe_int(d.get("warung_kasbon_day", 0), 0, 0)
+	clean["career_office_day"] = _safe_int(d.get("career_office_day", 0), 0, 0)
 	clean["cycle_shifts_worked"] = _safe_int(d.get("cycle_shifts_worked", 0), 0, 0)
 	clean["rest_only_streak"] = _safe_int(d.get("rest_only_streak", 0), 0, 0)
 	var raw_prof := String(d.get("active_profile_id", clean.get("active_profile_id", "ibu_kos_melati")))

@@ -12,6 +12,7 @@ import socket
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -222,9 +223,14 @@ def audit_live_web(base_url: str, timeout_s: float = 85.0) -> dict[str, Any]:
         violations.append(f"GET /index.service.worker.js failed: {exc}")
 
     # 2. Snap-safe Headless Chromium CDP check
-    chromium_bin = shutil.which("chromium") or shutil.which("chromium-browser") or "/snap/bin/chromium"
+    chromium_bin = (
+        os.environ.get("ART_CHROMIUM_BIN")
+        or shutil.which("chromium")
+        or shutil.which("chromium-browser")
+        or "/snap/bin/chromium"
+    )
     real_home = Path(os.environ.get("HERMES_REAL_HOME") or os.path.expanduser("~"))
-    profile_dir = real_home / f"qa_chromium_profile_{os.getpid()}"
+    profile_dir = Path(tempfile.gettempdir()) / f"qa_chromium_profile_{os.getpid()}"
     profile_dir.mkdir(parents=True, exist_ok=True)
     port = _pick_free_port()
     proc: subprocess.Popen[bytes] | None = None
@@ -239,6 +245,7 @@ def audit_live_web(base_url: str, timeout_s: float = 85.0) -> dict[str, Any]:
                 "--disable-gpu-sandbox",
                 "--use-gl=angle",
                 "--use-angle=swiftshader",
+                "--enable-unsafe-swiftshader",
                 "--enable-webgl",
                 "--ignore-gpu-blocklist",
                 f"--remote-debugging-port={port}",
@@ -248,6 +255,10 @@ def audit_live_web(base_url: str, timeout_s: float = 85.0) -> dict[str, Any]:
             ],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            # Chrome's Crashpad/network services need the real user home on
+            # macOS. The QA process can still run with an isolated HOME; set
+            # HERMES_REAL_HOME when doing so.
+            env=dict(os.environ, HOME=str(real_home)),
         )
         ws_url = ""
         for _ in range(40):
@@ -255,9 +266,17 @@ def audit_live_web(base_url: str, timeout_s: float = 85.0) -> dict[str, Any]:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=2) as r:
                     targets = json.loads(r.read().decode("utf-8"))
                 for t in targets:
-                    if t.get("type") == "page" and t.get("webSocketDebuggerUrl"):
-                        ws_url = t["webSocketDebuggerUrl"]
-                        break
+                    if t.get("type") != "page" or not t.get("webSocketDebuggerUrl"):
+                        continue
+                    target_url = str(t.get("url", ""))
+                    # Chrome can briefly expose a blank/new-tab page before the
+                    # real game target navigates. Never attach to that blank page.
+                    if not target_url or target_url in ("about:blank", "chrome://newtab/"):
+                        continue
+                    if target_url.startswith(("chrome://", "chrome-extension://", "devtools://")):
+                        continue
+                    ws_url = t["webSocketDebuggerUrl"]
+                    break
                 if ws_url:
                     break
             except Exception:

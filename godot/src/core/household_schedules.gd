@@ -65,8 +65,9 @@ static func step_shift_npcs(runtime_npcs: Array, player_pos: Vector3, delta: flo
 		var pos: Vector3 = npc.get("pos", Vector3.ZERO)
 		var dist_p := Vector2(pos.x - player_pos.x, pos.z - player_pos.z).length()
 		var walking := false
+		var reacting := Time.get_ticks_msec() < int(npc.get("reaction_until_msec", 0))
 
-		if paused or dist_p < PLAYER_PAUSE_DIST:
+		if paused or dist_p < PLAYER_PAUSE_DIST or reacting:
 			walking = false
 		else:
 			var w_wait := float(npc.get("wait_s", 0.0))
@@ -93,6 +94,10 @@ static func step_shift_npcs(runtime_npcs: Array, player_pos: Vector3, delta: flo
 
 		npc["is_walking"] = walking
 		npc["anim"] = "Walk" if walking else "Idle"
+		var gesture_active := Time.get_ticks_msec() < int(npc.get("gesture_until_msec", 0))
+		if walking:
+			npc["gesture_until_msec"] = 0
+			gesture_active = false
 
 		var node_val: Variant = npc.get("node", null)
 		if node_val is Node3D and is_instance_valid(node_val):
@@ -105,5 +110,5 @@ static func step_shift_npcs(runtime_npcs: Array, player_pos: Vector3, delta: flo
 				n3.rotation.y = lerp_angle(n3.rotation.y, to_p, minf(1.0, delta * 6.0))
 
 		var ap_val: Variant = npc.get("anim_player", null)
-		if ap_val is AnimationPlayer and is_instance_valid(ap_val):
+		if ap_val is AnimationPlayer and is_instance_valid(ap_val) and not gesture_active:
 			StreetPatrols._play_matching_anim(ap_val as AnimationPlayer, "walk" if walking else "idle")

@@ -8,3 +8,7 @@ godot/.godot/
 godot/assets/raw/unpacked/
 godot/assets/raw/charkit/
 build/
+services/live_ops/data/
+
+# Local benchmark extraction (third-party assets and recovered code); never publish.
+.rea-warung-life/

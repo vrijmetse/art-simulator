@@ -27,6 +27,16 @@ const INCIDENTS := {
 				"reward_rp": 0,
 				"affinity_npc": "pak_rt",
 				"affinity_delta": 2,
+			},
+			{
+				"id": "share_candles",
+				"label_id": "Bagikan Lilin ke Tetangga & Bertahan",
+				"label_en": "Share Candles with Neighbors & Ride It Out",
+				"energy_cost": 2,
+				"mood_delta": 4,
+				"reward_rp": 0,
+				"affinity_npc": "pak_rt",
+				"affinity_delta": 6,
 			}
 		]
 	},
@@ -137,13 +147,233 @@ const INCIDENTS := {
 				"affinity_delta": 2,
 			}
 		]
+	},
+	"banjir_gang": {
+		"id": "banjir_gang",
+		"name_id": "Gang Tergenang Sehabis Hujan",
+		"name_en": "Alley Flooded After Rain",
+		"trigger_window": [390, 630], # 06:30 - 10:30
+		"counterplay_upgrade": "",
+		"wa_post": {
+			"sender": "Pak RT",
+			"text_id": "Info warga: selokan Gang Melati meluap semalam. Mohon jangan lewat jalur itu dulu dan bantu jaga anak-anak kecil.",
+			"text_en": "Neighborhood notice: the Melati alley drain overflowed overnight. Please avoid that path and help keep an eye on little ones."
+		},
+		"desc_id": "Air setinggi mata kaki menggenangi mulut gang. Daun dan plastik menyumbat jeruji selokan.",
+		"desc_en": "Ankle-deep water covers the alley mouth. Leaves and plastic choke the drain grate.",
+		"choices": [
+			{
+				"id": "clear_drain",
+				"label_id": "Bantu Dorong Air & Angkat Barang",
+				"label_en": "Help Push Water & Lift Belongings",
+				"energy_cost": 7,
+				"mood_delta": 7,
+				"reward_rp": 12000,
+				"affinity_npc": "pak_rt",
+				"affinity_delta": 8,
+			},
+			{
+				"id": "warn_neighbors",
+				"label_id": "Ingatkan Warga & Arahkan ke Jalur Kering",
+				"label_en": "Warn Neighbors & Point Out the Dry Route",
+				"energy_cost": 0,
+				"mood_delta": 3,
+				"reward_rp": 0,
+				"affinity_npc": "pak_rt",
+				"affinity_delta": 4,
+			}
+		]
+	},
+	"kucing_atap": {
+		"id": "kucing_atap",
+		"name_id": "Kucing Terjebak di Atap",
+		"name_en": "Cat Stuck on the Roof",
+		"trigger_window": [900, 1140], # 15:00 - 19:00
+		"counterplay_upgrade": "",
+		"wa_post": {
+			"sender": "Ibu Melati",
+			"text_id": "Ada kucing oranye mengeong terus di atap gudang belakang kos. Kasihan, sudah sejak siang belum turun.",
+			"text_en": "A ginger cat has been meowing on the back storehouse roof since midday. The poor thing won't come down."
+		},
+		"desc_id": "Kucing itu berjalan bolak-balik di atap seng. Beberapa warga berkumpul dan mencoba memancingnya turun.",
+		"desc_en": "The cat paces across the tin roof. A few neighbors have gathered and are trying to coax it down.",
+		"choices": [
+			{
+				"id": "climb_safely",
+				"label_id": "Bantu Pasang Tangga & Turunkan Kucing",
+				"label_en": "Help Set a Ladder & Bring the Cat Down",
+				"energy_cost": 6,
+				"mood_delta": 9,
+				"reward_rp": 0,
+				"affinity_npc": "ibu_melati",
+				"affinity_delta": 8,
+			},
+			{
+				"id": "guide_kids",
+				"label_id": "Jaga Anak-Anak Jauh dari Tangga & Siapkan Mangkuk Air",
+				"label_en": "Keep the Children Clear & Set Out a Water Bowl",
+				"energy_cost": 1,
+				"mood_delta": 5,
+				"reward_rp": 0,
+				"affinity_npc": "ibu_melati",
+				"affinity_delta": 5,
+			}
+		]
+	},
+	"bakso_keliling": {
+		"id": "bakso_keliling",
+		"name_id": "Gerobak Bakso Mogok",
+		"name_en": "The Meatball Cart Breaks Down",
+		"trigger_window": [1020, 1260], # 17:00 - 21:00
+		"counterplay_upgrade": "",
+		"wa_post": {
+			"sender": "Bang Ojek",
+			"text_id": "Gerobak bakso Mas Joko mogok di tanjakan dekat pos ronda. Dia butuh tenaga tambahan sebelum kuahnya dingin!",
+			"text_en": "Mas Joko's meatball cart stalled on the slope by the guard post. He needs an extra hand before the broth goes cold!"
+		},
+		"desc_id": "Roda gerobak bakso nyangkut di batu tepi jalan. Uap kuah masih mengepul dan beberapa pembeli menunggu.",
+		"desc_en": "The meatball cart's wheel is wedged against a roadside stone. Steam still rises from the broth and a few customers wait hopefully.",
+		"choices": [
+			{
+				"id": "push_cart",
+				"label_id": "Bantu Dorong Gerobak ke Tempat Teduh",
+				"label_en": "Help Push the Cart to a Shaded Spot",
+				"energy_cost": 6,
+				"mood_delta": 7,
+				"reward_rp": 8000,
+				"affinity_npc": "bang_ojek",
+				"affinity_delta": 8,
+			},
+			{
+				"id": "serve_customers",
+				"label_id": "Bantu Tahan Pelanggan & Susun Mangkuk",
+				"label_en": "Keep Customers Company & Stack Bowls",
+				"energy_cost": 3,
+				"mood_delta": 5,
+				"reward_rp": 0,
+				"affinity_npc": "bang_ojek",
+				"affinity_delta": 5,
+			}
+		]
+	},
+	"tabung_gas": {
+		"id": "tabung_gas",
+		"name_id": "Bau Gas di Dapur Bu Tini",
+		"name_en": "Gas Smell at Bu Tini's Kitchen",
+		"trigger_window": [660, 840], # 11:00 - 14:00
+		"counterplay_upgrade": "",
+		"wa_post": {
+			"sender": "Pak RT",
+			"text_id": "Ada bau gas menyengat dari dapur warung Bu Tini. Mohon warga tidak menyalakan api atau korek di sekitar situ.",
+			"text_en": "There is a strong gas smell coming from Bu Tini's kitchen. Please keep flames and lighters away from the area."
+		},
+		"desc_id": "Warga berdiri cemas di depan warung. Bu Tini tampak panik dan belum berani menyentuh regulator.",
+		"desc_en": "Neighbors wait anxiously outside the warung. Bu Tini looks flustered and has not dared touch the regulator.",
+		"choices": [
+			{
+				"id": "ventilate",
+				"label_id": "Bantu Buka Jendela & Tutup Katup dengan Handuk",
+				"label_en": "Help Open Windows & Close the Valve with a Cloth",
+				"energy_cost": 5,
+				"mood_delta": 6,
+				"reward_rp": 10000,
+				"affinity_npc": "ibu_tini",
+				"affinity_delta": 10,
+			},
+			{
+				"id": "call_service",
+				"label_id": "Telepon Layanan Gas & Jaga Jarak Warga",
+				"label_en": "Call the Gas Service & Keep People Back",
+				"energy_cost": 0,
+				"mood_delta": 3,
+				"reward_rp": 0,
+				"affinity_npc": "pak_rt",
+				"affinity_delta": 5,
+			}
+		]
+	},
+	"paket_tertukar": {
+		"id": "paket_tertukar",
+		"name_id": "Paket Tertukar di Pos Ronda",
+		"name_en": "Swapped Parcels at the Guard Post",
+		"trigger_window": [780, 960], # 13:00 - 16:00
+		"counterplay_upgrade": "",
+		"wa_post": {
+			"sender": "Kurir Paket",
+			"text_id": "Mohon maaf, dua paket warga satu komplek tertukar. Saya sudah tinggalkan catatannya di pos ronda, ada yang bisa bantu antar?",
+			"text_en": "So sorry, two parcels for the same block got swapped. I left a note at the guard post; could someone help deliver them?"
+		},
+		"desc_id": "Dua kardus dengan nama penerima berbeda duduk di meja pos ronda. Satu alamat hanya berjarak beberapa rumah.",
+		"desc_en": "Two boxes addressed to different people sit on the guard post table. One address is just a few houses away.",
+		"choices": [
+			{
+				"id": "deliver_both",
+				"label_id": "Antar Paket ke Alamat yang Benar",
+				"label_en": "Deliver the Parcels to the Right Doors",
+				"energy_cost": 5,
+				"mood_delta": 6,
+				"reward_rp": 8000,
+				"affinity_npc": "kurir_paket",
+				"affinity_delta": 8,
+			},
+			{
+				"id": "match_names",
+				"label_id": "Bantu Cocokkan Nama di Papan Pos",
+				"label_en": "Help Match Names at the Guard Post Board",
+				"energy_cost": 2,
+				"mood_delta": 3,
+				"reward_rp": 0,
+				"affinity_npc": "kurir_paket",
+				"affinity_delta": 4,
+			}
+		]
+	},
+	"lampu_gang": {
+		"id": "lampu_gang",
+		"name_id": "Lampu Gang Mati",
+		"name_en": "Alley Lights Are Out",
+		"trigger_window": [1020, 1200], # 17:00 - 20:00
+		"counterplay_upgrade": "",
+		"wa_post": {
+			"sender": "Pak RT",
+			"text_id": "Lampu Gang Melati mati sejak sore, padahal jalur pulang anak sekolah lewat situ. Siapa punya bohlam cadangan?",
+			"text_en": "The Melati alley lights have been out since afternoon, and the schoolchildren walk home that way. Does anyone have a spare bulb?"
+		},
+		"desc_id": "Gang Melati gelap menjelang magrib. Warga menyalakan lampu ponsel masing-masing sambil menunggu pengurus datang.",
+		"desc_en": "Melati alley darkens toward dusk. Neighbors shine their phone lights while waiting for the committee to arrive.",
+		"choices": [
+			{
+				"id": "replace_bulb",
+				"label_id": "Bantu Ganti Bohlam Lampu Gang",
+				"label_en": "Help Replace the Alley Light Bulb",
+				"energy_cost": 5,
+				"mood_delta": 6,
+				"reward_rp": 7000,
+				"affinity_npc": "pak_rt",
+				"affinity_delta": 8,
+			},
+			{
+				"id": "light_path",
+				"label_id": "Laporkan ke Pengurus & Terangi Jalur Sementara",
+				"label_en": "Report to the Committee & Light the Path for Now",
+				"energy_cost": 1,
+				"mood_delta": 3,
+				"reward_rp": 0,
+				"affinity_npc": "pak_rt",
+				"affinity_delta": 4,
+			}
+		]
 	}
 }
 
 static func get_daily_incident(day: int, _weather: String = "cerah") -> Dictionary:
 	if day < 2:
 		return {}
-	var keys := ["pemadaman_pln", "kerja_bakti", "gerobak_sayur", "arisan_pkk"]
+	var keys := [
+		"pemadaman_pln", "kerja_bakti", "gerobak_sayur", "arisan_pkk",
+		"banjir_gang", "kucing_atap", "bakso_keliling", "tabung_gas",
+		"paket_tertukar", "lampu_gang",
+	]
 	var pick_key: String = keys[day % keys.size()]
 	return INCIDENTS.get(pick_key, {}).duplicate(true)
 

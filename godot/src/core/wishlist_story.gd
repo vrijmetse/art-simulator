@@ -3,6 +3,7 @@ extends RefCounted
 
 const CareerTiers := preload("res://src/core/career_tiers.gd")
 const I18n := preload("res://src/core/i18n.gd")
+const Neighborhood := preload("res://src/core/neighborhood.gd")
 
 const WISHLIST_ITEMS := {
 	"kirim_kampung": {
@@ -59,34 +60,77 @@ const STORY_CHAPTERS := {
 	"kampung": {
 		"id": "ch_kampung",
 		"tier_id": "kampung",
-		"title_id": "Bab 2: Dipercaya di Gang Kampung",
-		"title_en": "Chapter 2: Trusted in Gang Kampung",
+		"title_id": "Bab 3: Dipercaya di Gang Kampung",
+		"title_en": "Chapter 3: Trusted in Gang Kampung",
 		"body_id": "Kerja kerasmu mulai dikenal warga gang. Kini kamu dipercaya membantu rumah keluarga Pak Agus di lingkungan kampung yang ramah.",
 		"body_en": "Your reliability is getting noticed. You are now trusted to care for Pak Agus's home in the friendly kampung.",
 	},
 	"perumahan_36": {
 		"id": "ch_perumahan_36",
 		"tier_id": "perumahan_36",
-		"title_id": "Bab 3: Hangatnya Perumahan Tipe 36",
-		"title_en": "Chapter 3: Warmth of Tipe 36 Housing",
+		"title_id": "Bab 5: Hangatnya Perumahan Tipe 36",
+		"title_en": "Chapter 5: Warmth of Tipe 36 Housing",
 		"body_id": "Masuk ke komplek perumahan rapi dengan dapur ramai dan cucian harian. Kecekatanmu membuat keluarga Ibu Sari nyaman.",
 		"body_en": "Moving up to a neat residential street with a busy kitchen and laundry. Your skill keeps Ibu Sari's household running smoothly.",
 	},
 	"perumahan_45": {
 		"id": "ch_perumahan_45",
 		"tier_id": "perumahan_45",
-		"title_id": "Bab 4: Menginap di Rumah Tipe 45",
-		"title_en": "Chapter 4: Live-In at Tipe 45 Home",
+		"title_id": "Bab 7: Menginap di Rumah Tipe 45",
+		"title_en": "Chapter 7: Live-In at Tipe 45 Home",
 		"body_id": "Kini kamu mendapat kamar ART sendiri bebas biaya sewa kos! Standar kerja lebih tinggi dengan gaji jauh lebih besar.",
 		"body_en": "You now have your own live-in ART room with zero kos rent! Higher expectations come with much higher pay.",
 	},
 	"cluster_elite": {
 		"id": "ch_cluster_elite",
 		"tier_id": "cluster_elite",
-		"title_id": "Bab 5: Puncak Karier di Cluster Elite",
-		"title_en": "Chapter 5: Peak Career at Cluster Elite",
+		"title_id": "Bab 9: Puncak Karier di Cluster Elite",
+		"title_en": "Chapter 9: Peak Career at Cluster Elite",
 		"body_id": "Dari kamar kos sederhana hingga rumah mewah Cluster Elite—semua berkat ketekunanmu. Kamu resmi menjadi ART profesional terbaik!",
 		"body_en": "From a simple kos room to an Elite Cluster mansion—all thanks to your dedication. You are now a top-tier professional!",
+	},
+}
+
+const STORY_CHAPTERS_PART2 := {
+	"kamar_kos": {
+		"id": "ch_kamar_kos_2",
+		"tier_id": "kamar_kos",
+		"title_id": "Bab 2: Nasi Hangat untuk Dua Orang",
+		"title_en": "Chapter 2: Warm Rice for Two",
+		"body_id": "Malam pertama di kamar kos, Bu Melati menyisipkan sebungkus nasi hangat ke depan pintu. Sari memakan setengahnya dan menyimpan sisanya untuk bekal besok. Di telepon, adiknya bercerita tentang sekolah barunya; Sari tersenyum, yakin setiap tetes keringatnya berarti.",
+		"body_en": "On her first night in the kos room, Bu Melati leaves a warm packet of rice by the door. Sari eats half and saves the rest for tomorrow's lunch. On the phone, her younger sibling talks about their new school; Sari smiles, certain every drop of sweat matters.",
+	},
+	"kampung": {
+		"id": "ch_kampung_2",
+		"tier_id": "kampung",
+		"title_id": "Bab 4: Payung di Gang Sempit",
+		"title_en": "Chapter 4: An Umbrella in the Narrow Alley",
+		"body_id": "Hujan deras membuat gang kampung tergenang. Sari berbagi payung dengan Bu Tini yang baru pulang belanja, lalu membantu mengangkat tasnya sampai depan rumah. Sejak hari itu, warga gang tak lagi memandangnya sebagai orang baru; ia sudah punya tempat untuk pulang.",
+		"body_en": "A sudden downpour floods the kampung alley. Sari shares her umbrella with Bu Tini, who is carrying groceries home, and helps her bring the bags to the door. From that day, the neighbors no longer see her as a newcomer; she has a place to come home to.",
+	},
+	"perumahan_36": {
+		"id": "ch_perumahan_36_2",
+		"tier_id": "perumahan_36",
+		"title_id": "Bab 6: Dapur yang Tak Pernah Sepi",
+		"title_en": "Chapter 6: The Kitchen That Is Never Quiet",
+		"body_id": "Di rumah tipe 36, dapur selalu ramai oleh suara wajan dan tawa anak-anak. Sari belajar resep sambal keluarga dari majikannya, lalu menuliskan belanja dengan rapi agar sebagian gaji bisa disisihkan. Ia mulai paham: pekerjaan rumah tangga bukan sekadar membersihkan, tetapi merawat kehidupan.",
+		"body_en": "In the type-36 house, the kitchen is always alive with sizzling pans and children's laughter. Sari learns the family's sambal recipe from her employer and writes the groceries down carefully so part of her pay can be saved. She begins to understand that housework is not only cleaning; it is caring for a life.",
+	},
+	"perumahan_45": {
+		"id": "ch_perumahan_45_2",
+		"tier_id": "perumahan_45",
+		"title_id": "Bab 8: Kamar Kecil, Hati Besar",
+		"title_en": "Chapter 8: A Small Room, a Big Heart",
+		"body_id": "Malam di kamar ART yang kecil, Sari menempelkan foto keluarga di dinding dan merapikan seragam kerjanya. Bu Ratna memang keras soal standar, tetapi gajinya membuat Sari bisa menabung untuk kontrakan sendiri. Ia memandang langit-langit, lalu berbisik, \"Satu langkah lagi.\"",
+		"body_en": "In the small ART room at night, Sari pins a family photo to the wall and smooths her work uniform. Bu Ratna is strict about standards, but the pay lets Sari save for a place of her own. She looks at the ceiling and whispers, \"One more step.\"",
+	},
+	"cluster_elite": {
+		"id": "ch_cluster_elite_2",
+		"tier_id": "cluster_elite",
+		"title_id": "Bab 10: Lampu yang Menyala untuk Pulang",
+		"title_en": "Chapter 10: A Light Left On for Home",
+		"body_id": "Di rumah Keluarga Wijaya, lampu beranda selalu menyala saat Sari pulang. Ia mengingat malam pertama di kamar kos yang sempit, lalu tersenyum melihat kunci kamar ART-nya sendiri. Bukan sekadar naik kelas; ia telah menemukan cara merawat orang lain tanpa melupakan dirinya.",
+		"body_en": "At the Wijaya family's home, the porch light is always on when Sari returns. She remembers her first night in the tiny kos room, then smiles at the key to her own ART room. This is not only a promotion; she has learned to care for others without forgetting herself.",
 	},
 }
 
@@ -97,6 +141,192 @@ const STORY_EPILOGUE := {
 	"title_en": "Epilogue: Story of a Model Homekeeper",
 	"body_id": "Cluster Elite sudah dipercaya padamu dan semua Impian ART telah terwujud—uang kiriman kampung, HP baru, tabungan kontrakan, hingga motor sendiri! Perjalananmu dari kamar kos sederhana kini menjadi inspirasi seluruh lingkungan.",
 	"body_en": "You mastered the Elite Cluster and achieved every ART Dream—supporting family back home, a new phone, rental savings, and your own scooter! Your journey from a humble kos room now inspires the entire neighborhood.",
+}
+
+const CHAPTER_CHOICES := {
+	"ch_kamar_kos": [
+		{
+			"id": "ch1_call_home",
+			"label_id": "Telepon adik dulu sebelum tidur",
+			"label_en": "Call your sibling before bed",
+			"xp": 0, "mood": 6,
+			"outcome_id": "Suara adiknya yang riang membuat kamar kos terasa sedikit lebih hangat. Sari tidur dengan senyum.",
+			"outcome_en": "Her younger sibling's cheerful voice makes the little kos room feel warmer. Sari falls asleep smiling.",
+		},
+		{
+			"id": "ch1_save_energy",
+			"label_id": "Simpan tenaga untuk shift besok",
+			"label_en": "Save your strength for tomorrow's shift",
+			"xp": 10, "mood": 0,
+			"outcome_id": "Sari mencatat pengeluaran hari ini lalu meregangkan punggung. Besok ia ingin bekerja lebih cekatan.",
+			"outcome_en": "Sari writes down today's expenses and stretches her back. Tomorrow she wants to work with a steadier hand.",
+		},
+	],
+	"ch_kamar_kos_2": [
+		{
+			"id": "ch2_share_dewi",
+			"label_id": "Bagikan nasi hangat ke Mbak Dewi",
+			"label_en": "Share the warm rice with Mbak Dewi",
+			"xp": 0, "mood": 5,
+			"affinity_npc": "mbak_dewi", "affinity_delta": 4,
+			"outcome_id": "Mbak Dewi tersenyum malu-malu dan menawarkan teh hangat. Malam itu mereka jadi lebih akrab.",
+			"outcome_en": "Mbak Dewi smiles shyly and offers warm tea. That night, the two become closer.",
+		},
+		{
+			"id": "ch2_keep_lunch",
+			"label_id": "Simpan untuk bekal shift besok",
+			"label_en": "Save it for tomorrow's shift lunch",
+			"xp": 8, "mood": 0,
+			"outcome_id": "Sari mengikat bungkusan rapi. Besok ia tak perlu membeli makan siang.",
+			"outcome_en": "Sari ties the packet neatly. Tomorrow she will not need to buy lunch.",
+		},
+	],
+	"ch_kampung": [
+		{
+			"id": "ch3_help_tini",
+			"label_id": "Bantu Bu Tini angkat belanjaan",
+			"label_en": "Help Bu Tini carry the groceries",
+			"xp": 5, "mood": 4,
+			"affinity_npc": "ibu_tini", "affinity_delta": 4,
+			"outcome_id": "Bu Tini menawarkan sepotong tempe hangat sebagai terima kasih. Sari merasa diterima di gang itu.",
+			"outcome_en": "Bu Tini offers a warm piece of tempeh as thanks. Sari feels accepted in the alley.",
+		},
+		{
+			"id": "ch3_prepare_shift",
+			"label_id": "Siapkan diri untuk shift berikutnya",
+			"label_en": "Prepare for the next shift",
+			"xp": 10, "mood": 0,
+			"outcome_id": "Sari memeriksa seragam dan bekalnya. Ia datang lebih awal dan majikan menyukai ketelitiannya.",
+			"outcome_en": "Sari checks her uniform and packed lunch. She arrives early, and her employer appreciates the care.",
+		},
+	],
+	"ch_kampung_2": [
+		{
+			"id": "ch4_walk_tini",
+			"label_id": "Antar Bu Tini sampai depan rumah",
+			"label_en": "Walk Bu Tini to her door",
+			"xp": 0, "mood": 6,
+			"affinity_npc": "ibu_tini", "affinity_delta": 3,
+			"outcome_id": "Setelah payung terlipat, Bu Tini bercerita tentang resep tempe keluarganya. Gang sempit itu terasa lapang.",
+			"outcome_en": "Once the umbrella is folded, Bu Tini tells a story about her family's tempeh recipe. The narrow alley feels wider.",
+		},
+		{
+			"id": "ch4_lend_umbrella",
+			"label_id": "Pinjamkan payung lalu bergegas pulang",
+			"label_en": "Lend her the umbrella and hurry home",
+			"xp": 8, "mood": 2,
+			"outcome_id": "Sari pulang dengan bahu basah, tetapi sempat menyelesaikan catatan belanja sebelum tidur.",
+			"outcome_en": "Sari gets home with damp shoulders, but she still finishes her expense notes before bed.",
+		},
+	],
+	"ch_perumahan_36": [
+		{
+			"id": "ch5_learn_recipe",
+			"label_id": "Belajar resep sambal keluarga",
+			"label_en": "Learn the family's sambal recipe",
+			"xp": 12, "mood": 2,
+			"outcome_id": "Sari mencatat takaran cabai, bawang, dan terasi di buku kecilnya. Dapurnya kini terasa lebih akrab.",
+			"outcome_en": "Sari notes the amounts of chili, onion, and shrimp paste in a little book. The kitchen feels more familiar now.",
+		},
+		{
+			"id": "ch5_save_budget",
+			"label_id": "Tulis daftar belanja & sisihkan tabungan",
+			"label_en": "Write the shopping list & set savings aside",
+			"xp": 4, "mood": 5,
+			"outcome_id": "Sari menyisihkan sebagian gaji di amplop bertuliskan 'kontrakan'. Angka itu masih kecil, tetapi nyata.",
+			"outcome_en": "Sari sets part of her pay in an envelope marked 'rental'. The amount is small, but it is real.",
+		},
+	],
+	"ch_perumahan_36_2": [
+		{
+			"id": "ch6_join_dinner",
+			"label_id": "Ikut makan malam bersama keluarga",
+			"label_en": "Join the family for dinner",
+			"xp": 0, "mood": 6,
+			"outcome_id": "Ibu Sari menyodorkan kursi. Untuk pertama kalinya Sari tidak makan sendirian di dapur.",
+			"outcome_en": "Ibu Sari pulls out a chair. For the first time, Sari does not eat alone in the kitchen.",
+		},
+		{
+			"id": "ch6_clean_first",
+			"label_id": "Bersihkan dapur dulu, lalu makan sendiri",
+			"label_en": "Finish the kitchen first, then eat alone",
+			"xp": 10, "mood": 0,
+			"outcome_id": "Dapur berkilau saat keluarga selesai makan. Sari menyantap nasinya dengan tenang, meski meja sudah kosong.",
+			"outcome_en": "The kitchen gleams by the time the family finishes. Sari eats calmly, even though the table is already empty.",
+		},
+	],
+	"ch_perumahan_45": [
+		{
+			"id": "ch7_accept_key",
+			"label_id": "Terima kunci kamar dengan hangat",
+			"label_en": "Accept the room key warmly",
+			"xp": 0, "mood": 5,
+			"outcome_id": "Kunci kecil itu terasa berat di genggaman. Sari menggantung foto keluarganya sebelum memulai shift.",
+			"outcome_en": "The little key feels heavy in her hand. Sari hangs her family photo before starting the shift.",
+		},
+		{
+			"id": "ch7_ask_schedule",
+			"label_id": "Tanyakan jadwal & aturan rumah baik-baik",
+			"label_en": "Ask about the schedule & house rules",
+			"xp": 8, "mood": 2,
+			"outcome_id": "Bu Ratna menjelaskan jadwal dengan rinci. Sari mencatatnya, lalu bekerja dengan lebih percaya diri.",
+			"outcome_en": "Bu Ratna explains the schedule in detail. Sari writes it down and works with new confidence.",
+		},
+	],
+	"ch_perumahan_45_2": [
+		{
+			"id": "ch8_save_room",
+			"label_id": "Sisihkan gaji untuk kontrakan sendiri",
+			"label_en": "Set aside pay for your own rental",
+			"xp": 4, "mood": 5,
+			"outcome_id": "Sari menempelkan foto rumah impian di dinding kamar. Setiap shift kini punya tujuan.",
+			"outcome_en": "Sari pins a picture of her dream room to the wall. Every shift now has a purpose.",
+		},
+		{
+			"id": "ch8_take_course",
+			"label_id": "Ikuti kursus keterampilan ART",
+			"label_en": "Take a housekeeping skills course",
+			"xp": 12, "mood": 2,
+			"outcome_id": "Sari belajar merapikan kain dan menyetel meja makan. Bu Ratna mengangkat alis kagum saat melihat hasilnya.",
+			"outcome_en": "Sari learns to press cloth and set a table properly. Bu Ratna raises an eyebrow in surprise at the result.",
+		},
+	],
+	"ch_cluster_elite": [
+		{
+			"id": "ch9_thank_wijaya",
+			"label_id": "Berterima kasih pada keluarga Wijaya",
+			"label_en": "Thank the Wijaya family",
+			"xp": 0, "mood": 6,
+			"outcome_id": "Ibu Citra tersenyum dan menjawab, 'Kami yang berterima kasih.' Lampu beranda malam itu terasa lebih hangat.",
+			"outcome_en": "Ibu Citra smiles and answers, 'We are the ones who should thank you.' The porch light feels warmer that night.",
+		},
+		{
+			"id": "ch9_keep_standard",
+			"label_id": "Fokus menjaga standar kerja tinggi",
+			"label_en": "Focus on keeping your high standards",
+			"xp": 12, "mood": 2,
+			"outcome_id": "Sari memeriksa daftar tugasnya dua kali. Keluarga Wijaya menghargai ketelitian yang tak berubah.",
+			"outcome_en": "Sari checks her task list twice. The Wijaya family values a care that never slips.",
+		},
+	],
+	"ch_cluster_elite_2": [
+		{
+			"id": "ch10_call_home",
+			"label_id": "Telepon keluarga membawa kabar baik",
+			"label_en": "Call home with the good news",
+			"xp": 0, "mood": 6,
+			"outcome_id": "Di ujung telepon, ibunya terdiam lalu menangis bahagia. Sari menyeka matanya sendiri, lalu tersenyum lebar.",
+			"outcome_en": "On the other end of the line, her mother falls silent, then cries with joy. Sari wipes her own eyes and smiles widely.",
+		},
+		{
+			"id": "ch10_plan_business",
+			"label_id": "Tulis rencana usaha masa depan",
+			"label_en": "Write a plan for your future business",
+			"xp": 12, "mood": 2,
+			"outcome_id": "Di halaman belakang buku catatannya, Sari menulis 'Toko Kelontong Sari'. Ia tersenyum, lalu menutup buku dengan mantap.",
+			"outcome_en": "On the back page of her notebook, Sari writes 'Sari's Grocery Shop'. She smiles, then closes the book firmly.",
+		},
+	],
 }
 
 const CORE_WISHLIST_IDS := ["kirim_kampung", "hp_baru", "tabung_kontrakan", "motor_matic"]
@@ -119,6 +349,51 @@ const FUTURE_INVESTMENTS := {
 		"label_en": "Own Boarding House (Juragan)",
 		"desc_id": "Miliki kamar kos sendiri — hasil pasif +Rp 50.000/hari saat tidur!",
 		"desc_en": "Own rental kos rooms — earns +Rp 50.000/day passive income on rest!",
+	},
+	"invest_kebun": {
+		"id": "invest_kebun",
+		"cost_rp": 4000000,
+		"daily_income_rp": 35000,
+		"label_id": "Kebun Sayur Rumahan",
+		"label_en": "Home Vegetable Garden",
+		"desc_id": "Kebun kecil di belakang rumah; hasil panennya menambah pemasukan harian.",
+		"desc_en": "A small backyard garden; its harvest adds daily income.",
+	},
+	"invest_laundry": {
+		"id": "invest_laundry",
+		"cost_rp": 8000000,
+		"daily_income_rp": 70000,
+		"label_id": "Usaha Laundry Kampung",
+		"label_en": "Neighborhood Laundry Business",
+		"desc_id": "Mesin cuci dan setrika baru membuka peluang usaha warga.",
+		"desc_en": "New washers and irons open a steady local business.",
+	},
+	"invest_katering": {
+		"id": "invest_katering",
+		"cost_rp": 12000000,
+		"daily_income_rp": 100000,
+		"label_id": "Katering Rumahan",
+		"label_en": "Home Catering Kitchen",
+		"desc_id": "Masakan rumahan yang laris untuk acara warga.",
+		"desc_en": "Home-cooked meals in demand for neighborhood gatherings.",
+	},
+	"invest_koperasi": {
+		"id": "invest_koperasi",
+		"cost_rp": 20000000,
+		"daily_income_rp": 165000,
+		"label_id": "Koperasi Warga",
+		"label_en": "Residents' Cooperative",
+		"desc_id": "Modal koperasi untuk kebutuhan sehari-hari kampung.",
+		"desc_en": "Community capital for the neighborhood's daily needs.",
+	},
+	"invest_kontrakan_art": {
+		"id": "invest_kontrakan_art",
+		"cost_rp": 35000000,
+		"daily_income_rp": 280000,
+		"label_id": "Kontrakan ART",
+		"label_en": "ART Boarding Rooms",
+		"desc_id": "Kamar sewa untuk pekerja rumah tangga baru di kota.",
+		"desc_en": "Rental rooms for new domestic workers in the city.",
 	},
 }
 
@@ -168,24 +443,76 @@ static func get_unseen_epilogue(save: Dictionary) -> Dictionary:
 		return {}
 	return STORY_EPILOGUE
 
+static func get_all_story_chapters() -> Array:
+	var out: Array = []
+	for tid in STORY_CHAPTERS:
+		out.append(STORY_CHAPTERS[tid])
+	for tid in STORY_CHAPTERS_PART2:
+		out.append(STORY_CHAPTERS_PART2[tid])
+	return out
+
+static func get_chapter_by_id(chapter_id: String) -> Dictionary:
+	for ch in get_all_story_chapters():
+		if String(ch.get("id", "")) == chapter_id:
+			return ch
+	if String(STORY_EPILOGUE.get("id", "")) == chapter_id:
+		return STORY_EPILOGUE
+	return {}
+
+static func get_chapter_choices(chapter_id: String) -> Array:
+	return CHAPTER_CHOICES.get(chapter_id, [])
+
+static func resolve_chapter_choice(save: Dictionary, chapter_id: String, choice_idx: int) -> Dictionary:
+	if get_chapter_by_id(chapter_id).is_empty():
+		return {"ok": false, "reason": "unknown_chapter", "save": save}
+	var choices: Array = get_chapter_choices(chapter_id)
+	if choice_idx < 0 or choice_idx >= choices.size():
+		return {"ok": false, "reason": "invalid_choice", "save": save}
+	var chosen: Dictionary = save.get("chapter_choices", {})
+	if chosen.has(chapter_id):
+		return {"ok": false, "reason": "already_chosen", "save": save}
+	var choice: Dictionary = choices[choice_idx]
+	var nxt := save.duplicate(true)
+	var reward_xp := int(choice.get("xp", 0))
+	var reward_mood := int(choice.get("mood", 0))
+	nxt["xp"] = int(nxt.get("xp", 0)) + reward_xp
+	nxt["mood"] = clampi(int(nxt.get("mood", 65)) + reward_mood, 0, 100)
+	var affinity_npc := String(choice.get("affinity_npc", ""))
+	var affinity_delta := int(choice.get("affinity_delta", 0))
+	if affinity_npc != "" and affinity_delta != 0:
+		nxt = Neighborhood.add_affinity(nxt, affinity_npc, affinity_delta)
+	var saved_choices: Dictionary = nxt.get("chapter_choices", {}).duplicate()
+	saved_choices[chapter_id] = String(choice.get("id", ""))
+	nxt["chapter_choices"] = saved_choices
+	return {
+		"ok": true,
+		"save": nxt,
+		"choice_id": String(choice.get("id", "")),
+		"outcome_id": String(choice.get("outcome_id", "")),
+		"outcome_en": String(choice.get("outcome_en", "")),
+		"reward_xp": reward_xp,
+		"reward_mood": reward_mood,
+	}
+
 static func get_storybook_entries(save: Dictionary, locale: String = "id") -> Array:
 	var out: Array = []
 	var xp := int(save.get("xp", 0))
 	for t in CareerTiers.TIERS:
 		var tid := String(t["id"])
-		var ch: Dictionary = STORY_CHAPTERS.get(tid, {})
-		if ch.is_empty():
-			continue
 		var unlocked := CareerTiers.can_access_tier(tid, xp)
-		out.append({
-			"id": String(ch["id"]),
-			"tier_id": tid,
-			"unlocked": unlocked,
-			"min_xp": int(t["min_xp"]),
-			"title": String(ch["title_en"] if locale == "en" else ch["title_id"]),
-			"body": String(ch["body_en"] if locale == "en" else ch["body_id"]),
-			"chapter": ch,
-		})
+		for source in [STORY_CHAPTERS, STORY_CHAPTERS_PART2]:
+			var ch: Dictionary = source.get(tid, {})
+			if ch.is_empty():
+				continue
+			out.append({
+				"id": String(ch["id"]),
+				"tier_id": tid,
+				"unlocked": unlocked,
+				"min_xp": int(t["min_xp"]),
+				"title": String(ch["title_en"] if locale == "en" else ch["title_id"]),
+				"body": String(ch["body_en"] if locale == "en" else ch["body_id"]),
+				"chapter": ch,
+			})
 	out.append({
 		"id": String(STORY_EPILOGUE["id"]),
 		"tier_id": "epilogue",
@@ -231,12 +558,14 @@ static func get_unseen_chapter(save: Dictionary, tier_id: String = "") -> Dictio
 	var tid := tier_id if not tier_id.is_empty() else String(save.get("active_tier_id", "kamar_kos"))
 	if not STORY_CHAPTERS.has(tid):
 		return {}
-	var ch: Dictionary = STORY_CHAPTERS[tid]
-	var ch_id := String(ch["id"])
 	var seen: Array = save.get("seen_chapters", [])
-	if ch_id in seen:
-		return {}
-	return ch
+	for source in [STORY_CHAPTERS, STORY_CHAPTERS_PART2]:
+		var ch: Dictionary = source.get(tid, {})
+		if ch.is_empty():
+			continue
+		if not (String(ch["id"]) in seen):
+			return ch
+	return {}
 
 static func mark_chapter_seen(save: Dictionary, chapter_id: String) -> Dictionary:
 	var nxt := save.duplicate(true)
@@ -351,6 +680,7 @@ static func send_remittance(save: Dictionary, amount_rp: int) -> Dictionary:
 	nxt["remittance_sent_rp"] = new_sent
 	var goal_completed := new_sent >= target_rp
 	if goal_completed:
+		nxt["remittance_completed_day"] = maxi(1, int(save.get("day", 1)))
 		var nxt_unlocked: Array = nxt.get("unlocked_wishlist", []).duplicate()
 		if not ("kirim_kampung" in nxt_unlocked):
 			nxt_unlocked.append("kirim_kampung")

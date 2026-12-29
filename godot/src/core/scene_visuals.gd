@@ -4,6 +4,37 @@ extends RefCounted
 static var _contact_tex: ImageTexture = null
 static var _default_outline_mat: ShaderMaterial = null
 
+static func readable_shirt_color(model_path: String) -> Color:
+	# Warm street lighting washed these two garments into their wearers' skin
+	# tones. Keep each character's identity while making the clothing read at
+	# gameplay distance: school blue for the student, deeper coral for Mbak Dewi.
+	if "char_pelajar.glb" in model_path:
+		return Color(0.74, 0.85, 0.97, 1.0)
+	if "char_dewi.glb" in model_path:
+		return Color(0.78, 0.23, 0.18, 1.0)
+	return Color(0.0, 0.0, 0.0, 0.0)
+
+static func apply_readable_clothing(node: Node, model_path: String) -> void:
+	var shirt_color := readable_shirt_color(model_path)
+	if shirt_color.a <= 0.0:
+		return
+	_apply_shirt_color(node, shirt_color)
+
+static func _apply_shirt_color(node: Node, shirt_color: Color) -> void:
+	# The garment shells are near-white or pale in the source GLBs. Render the
+	# chosen shirt color double-sided so it stays legible from steep angles.
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		for s in range(mi.mesh.get_surface_count()):
+			var mat: Material = mi.get_active_material(s)
+			if mat is StandardMaterial3D and (mat as StandardMaterial3D).resource_name == "Shirt":
+				var sm := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+				sm.albedo_color = shirt_color
+				mi.set_surface_override_material(s, sm)
+	for child in node.get_children():
+		_apply_shirt_color(child, shirt_color)
+
 static func ensure_detail_outline_material() -> ShaderMaterial:
 	if _default_outline_mat == null:
 		var sh := load("res://shaders/hd_detail.gdshader") as Shader

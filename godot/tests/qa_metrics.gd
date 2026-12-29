@@ -8,6 +8,9 @@ const WishlistStory := preload("res://src/core/wishlist_story.gd")
 const MajikanCall := preload("res://src/core/majikan_call.gd")
 const CareerTiers := preload("res://src/core/career_tiers.gd")
 const MajikanProfiles := preload("res://src/core/majikan_profiles.gd")
+const HomeActivities := preload("res://src/core/home_activities.gd")
+const AudioSynth := preload("res://src/core/audio_synth.gd")
+const AudioBank := preload("res://src/core/audio_bank.gd")
 
 const EN_WHITELIST := [
 	"art", "rp", "xp", "lv", "hp", "kos", "majikan", "daster", "batik",
@@ -41,6 +44,13 @@ func compute_contrast_ratio(fg: Color, bg: Color) -> float:
 	var hi := maxf(l1, l2)
 	var lo := minf(l1, l2)
 	return (hi + 0.05) / (lo + 0.05)
+
+const WCAG_LARGE_TEXT_PX := 24.0
+
+func _min_text_contrast(font_size: int) -> float:
+	# WCAG AA: 4.5:1 for normal text; 3:1 only for large text.
+	# 24 px is the 18 pt large-text threshold at the standard 96 dpi mapping.
+	return 3.0 if float(font_size) >= WCAG_LARGE_TEXT_PX else 4.5
 
 func _resolve_bg_color(node: Control) -> Color:
 	var stack: Array[Color] = []
@@ -90,7 +100,7 @@ func audit_contrast_tree(root_ctrl: Node, screen_name: String) -> Dictionary:
 				if not txt.is_empty():
 					var bg := _resolve_bg_color(b)
 					var fg := b.get_theme_color("font_disabled_color" if b.disabled else "font_color")
-					var min_r := 3.0
+					var min_r := _min_text_contrast(b.get_theme_font_size("font_size"))
 					if bg.a < 0.99:
 						var r_dark := compute_contrast_ratio(fg, _blend_over(bg, Color(0.122, 0.227, 0.180)))
 						var r_light := compute_contrast_ratio(fg, _blend_over(bg, Color(0.910, 0.878, 0.835)))
@@ -116,7 +126,7 @@ func audit_contrast_tree(root_ctrl: Node, screen_name: String) -> Dictionary:
 					var bg := _resolve_bg_color(lbl)
 					var fg := lbl.get_theme_color("font_color")
 					var fsize := lbl.get_theme_font_size("font_size")
-					var req := 3.0 if fsize >= 16 else 4.2
+					var req := _min_text_contrast(fsize)
 					var r := compute_contrast_ratio(fg, _blend_over(bg, Color(0.95, 0.92, 0.88)) if bg.a < 0.99 else bg)
 					checked += 1
 					if r < worst_ratio:
@@ -220,11 +230,13 @@ func audit_lqa_texts(entries: Array, locale: String) -> Array:
 					violations.append("[en] Indonesian phrase '%s' leaked into EN surface: '%s'" % [ip, txt.left(40)])
 	return violations
 
-func _collect_visible_texts(root_ctrl: Node, ctx: String) -> Array:
+func _collect_visible_texts(root_ctrl: Node, ctx: String, excluded: Array = []) -> Array:
 	var out: Array = []
 	var q: Array[Node] = [root_ctrl]
 	while q.size() > 0:
 		var n: Node = q.pop_back()
+		if n in excluded:
+			continue
 		if n is Control and (n as Control).is_visible_in_tree():
 			if n is Label:
 				out.append({"text": (n as Label).text, "ctx": ctx})
@@ -336,63 +348,177 @@ func run_economy_monte_carlo() -> Dictionary:
 		"violations": violations,
 	}
 
+func _audio_wav_peak(wav: AudioStreamWAV) -> int:
+	var bytes: PackedByteArray = wav.data
+	var peak := 0
+	var i := 0
+	while i + 1 < bytes.size():
+		var sample := int(bytes[i]) | (int(bytes[i + 1]) << 8)
+		if sample >= 32768:
+			sample -= 65536
+		peak = maxi(peak, absi(sample))
+		i += 2
+	return peak
+
 func audit_audio_streams(game: Node) -> Dictionary:
 	var violations: Array = []
-	var wav_props := [
-		"_wav_coin", "_wav_ring", "_wav_sweep", "_wav_fanfare", "_wav_buzz",
-		"_wav_bgm", "_wav_rain", "_wav_click", "_wav_door", "_wav_chore_tick",
-		"_wav_step", "_wav_prayer", "_wav_sleep", "_wav_dish", "_wav_sizzle",
-		"_wav_cloth", "_wav_thunder"
-	]
 	var checked := 0
-	for p in wav_props:
-		var stream = game.get(p)
+	# Mobile-safe imported bank: every runtime stream must exist as an imported
+	# OGG. Desktop playback stays on the generated path; Android loads these.
+	var bank_paths: Array = AudioBank.imported_asset_paths()
+	var bank_checked := 0
+	var bank_bad: Array = []
+	for bank_path in bank_paths:
+		var bank_path_s := String(bank_path)
+		if not ResourceLoader.exists(bank_path_s):
+			bank_bad.append(bank_path_s)
+			continue
+		var bank_resource: Resource = load(bank_path_s)
+		if not (bank_resource is AudioStreamOggVorbis) or (bank_resource as AudioStreamOggVorbis).get_length() <= 0.0:
+			bank_bad.append(bank_path_s)
+			continue
+		bank_checked += 1
+	if bank_paths.size() != 138:
+		violations.append("Imported audio bank path count is %d, expected 138" % bank_paths.size())
+	if not bank_bad.is_empty():
+		violations.append("Imported audio bank has missing/invalid OGG assets: %s" % str(bank_bad.slice(0, 5)))
+	var bank_manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/audio/bank/manifest.json"))
+	if not (bank_manifest is Dictionary) or int((bank_manifest as Dictionary).get("stream_count", 0)) != bank_paths.size():
+		violations.append("Imported audio bank manifest is missing or does not match the runtime catalog")
+	# 18 legacy foley/world streams already held by MainScene.
+	for p in AudioSynth.get_legacy_foley_ids():
+		var stream = game.get(String(p))
 		if stream == null or not (stream is AudioStreamWAV):
-			violations.append("Missing or invalid AudioStreamWAV property: %s" % p)
+			violations.append("Missing or invalid AudioStreamWAV property: %s" % String(p))
 			continue
 		var wav := stream as AudioStreamWAV
-		var bytes: PackedByteArray = wav.data
-		if bytes.size() < 200:
-			violations.append("Audio stream %s too short (%d bytes)" % [p, bytes.size()])
+		if wav.data.size() < 200:
+			violations.append("Audio stream %s too short (%d bytes)" % [String(p), wav.data.size()])
 			continue
-		var peak := 0
-		var i := 0
-		while i + 1 < bytes.size():
-			var sample := int(bytes[i]) | (int(bytes[i + 1]) << 8)
-			if sample >= 32768:
-				sample -= 65536
-			peak = maxi(peak, absi(sample))
-			i += 2
-		if peak <= 0:
-			violations.append("Audio stream %s is pure silence (peak=0)" % p)
+		if _audio_wav_peak(wav) <= 0:
+			violations.append("Audio stream %s is pure silence (peak=0)" % String(p))
 		checked += 1
 
+	# 6 music themes + 8 layered ambience beds held by MainScene.
+	var music_streams: Dictionary = game.get("_music_streams")
+	var ambience_streams: Dictionary = game.get("_ambience_streams")
+	if music_streams.size() != AudioSynth.get_music_theme_ids().size():
+		violations.append("Music theme catalog is incomplete: %d" % music_streams.size())
+	for theme_id in AudioSynth.get_music_theme_ids():
+		var m_stream = music_streams.get(String(theme_id), null)
+		if m_stream == null or not (m_stream is AudioStreamWAV) or (m_stream as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_FORWARD or _audio_wav_peak(m_stream) <= 0:
+			violations.append("Missing or silent music theme: %s" % String(theme_id))
+		else:
+			checked += 1
+	var music_director: Variant = game.get("_music")
+	if music_director == null or not music_director.has_method("get_sync_streams"):
+		violations.append("Adaptive music director is missing")
+	else:
+		var sync_map: Dictionary = music_director.get_sync_streams()
+		var layer_ids_for_qa: Array = AudioSynth.get_music_layer_ids()
+		for theme_id in AudioSynth.get_music_theme_ids():
+			var sync_value: Variant = sync_map.get(String(theme_id), null)
+			if not (sync_value is AudioStreamSynchronized):
+				violations.append("Missing synchronized music stream: %s" % String(theme_id))
+				continue
+			var sync_stream := sync_value as AudioStreamSynchronized
+			if sync_stream.stream_count != 1 + layer_ids_for_qa.size():
+				violations.append("Adaptive music layer count mismatch: %s" % String(theme_id))
+				continue
+			var base_for_layer: Variant = music_streams.get(String(theme_id), null)
+			for layer_i in range(layer_ids_for_qa.size()):
+				var layer_value: Variant = sync_stream.get_sync_stream(1 + layer_i)
+				var layer_wav := layer_value as AudioStreamWAV
+				if layer_wav == null or layer_wav.data.size() < 200 or _audio_wav_peak(layer_wav) <= 0 or layer_wav.loop_mode != AudioStreamWAV.LOOP_FORWARD:
+					violations.append("Missing or silent music layer: %s:%s" % [String(theme_id), String(layer_ids_for_qa[layer_i])])
+				elif base_for_layer is AudioStreamWAV and layer_wav.data.size() != (base_for_layer as AudioStreamWAV).data.size():
+					violations.append("Misaligned music layer: %s:%s" % [String(theme_id), String(layer_ids_for_qa[layer_i])])
+				else:
+					checked += 1
+	if ambience_streams.size() != AudioSynth.get_ambience_ids().size():
+		violations.append("Ambience bed catalog is incomplete: %d" % ambience_streams.size())
+	for bed_id in AudioSynth.get_ambience_ids():
+		var a_stream = ambience_streams.get(String(bed_id), null)
+		if a_stream == null or not (a_stream is AudioStreamWAV) or (a_stream as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_FORWARD or _audio_wav_peak(a_stream) <= 0:
+			violations.append("Missing or silent ambience bed: %s" % String(bed_id))
+		else:
+			checked += 1
+
+	# 46 new foley/UI cues and 48 character reaction barks are generated eagerly for validation.
+	for cue_id in AudioSynth.get_foley_cue_ids():
+		var f_stream := AudioSynth.make_foley(String(cue_id))
+		if f_stream == null or f_stream.data.size() < 200 or _audio_wav_peak(f_stream) <= 0:
+			violations.append("Invalid generated foley cue: %s" % String(cue_id))
+		else:
+			checked += 1
+	for voice_id in AudioSynth.get_voice_ids():
+		var parts := String(voice_id).split("|")
+		var v_stream := AudioSynth.make_voice_bark(String(parts[0]), String(parts[1]))
+		if v_stream == null or v_stream.data.size() < 200 or _audio_wav_peak(v_stream) <= 0:
+			violations.append("Invalid character bark: %s" % String(voice_id))
+		else:
+			checked += 1
+
+	# Playback, layering and mute regressions.
 	var prev_smoke := bool(game.get("_smoke_mode"))
 	var prev_muted := bool(game.get("_muted"))
+	var prev_title_vis := false
+	var prev_onboarding_vis := false
+	if game.get("_title_wrap") != null:
+		prev_title_vis = bool((game.get("_title_wrap") as Control).visible)
+		(game.get("_title_wrap") as Control).visible = false
+	if game.get("_onboarding_wrap") != null:
+		prev_onboarding_vis = bool((game.get("_onboarding_wrap") as Control).visible)
+		(game.get("_onboarding_wrap") as Control).visible = false
 	game.set("_smoke_mode", false)
 	game.set("_muted", false)
 	game._save["bgm_enabled"] = true
+	game.set("_audio_unlocked", false)
 	game.call("_unlock_audio")
+	game.call("_sync_ambient_audio")
 	if game.get("_bgm_player") == null or not bool((game.get("_bgm_player") as AudioStreamPlayer).playing):
 		violations.append("BGM player failed to start after _unlock_audio()")
+	var unlocked_music: Variant = game.get("_music")
+	if unlocked_music != null and String(unlocked_music.get_current_theme()) == "":
+		violations.append("Adaptive music has no active theme after _unlock_audio()")
+	if game.get("_ambience_player") == null or not bool((game.get("_ambience_player") as AudioStreamPlayer).playing):
+		violations.append("Home/street ambience bed failed to start")
+	if game.get("_layer_player") == null or not bool((game.get("_layer_player") as AudioStreamPlayer).playing):
+		violations.append("Phase ambience layer failed to start")
 	game.set("_muted", true)
 	game._save["muted"] = true
 	game.call("_sync_ambient_audio")
 	if game.get("_bgm_player") != null and bool((game.get("_bgm_player") as AudioStreamPlayer).playing):
 		violations.append("BGM player stayed active after mute=true")
+	if game.get("_ambience_player") != null and bool((game.get("_ambience_player") as AudioStreamPlayer).playing):
+		violations.append("Ambience bed stayed active after mute=true")
 	var rt := SaveStore.deserialize(SaveStore.serialize(game._save))
 	if not bool(rt.get("muted", false)):
 		violations.append("Muted setting lost across SaveStore serialize/deserialize round-trip")
 	game.set("_muted", prev_muted)
 	game._save["muted"] = prev_muted
 	game.set("_smoke_mode", prev_smoke)
+	if game.get("_title_wrap") != null:
+		(game.get("_title_wrap") as Control).visible = prev_title_vis
+	if game.get("_onboarding_wrap") != null:
+		(game.get("_onboarding_wrap") as Control).visible = prev_onboarding_vis
 	game.call("_sync_ambient_audio")
-	return {"passed": violations.size() == 0, "streams_checked": checked, "violations": violations}
+	return {
+		"passed": violations.size() == 0,
+		"streams_checked": checked,
+		"imported_bank_streams": bank_checked,
+		"music_themes": AudioSynth.get_music_theme_ids().size(),
+		"ambience_beds": AudioSynth.get_ambience_ids().size(),
+		"foley_and_ui_cues": AudioSynth.get_legacy_foley_ids().size() + AudioSynth.get_foley_cue_ids().size(),
+		"character_barks": AudioSynth.get_voice_ids().size(),
+		"violations": violations,
+	}
 
 func run_full_loop_e2e(tree: SceneTree, game: Node) -> Dictionary:
 	var violations: Array = []
 	var prev_slot := int(game.get("_active_slot"))
 	var prev_save := (game._save as Dictionary).duplicate(true)
+	var qa_e2e_live_backup := _qa_begin_live_session(game)
 	game.set("_active_slot", 9)
 	game._save = SaveStore.sanitize({"balance_rp": 80000, "energy": 100, "mood": 80, "day": 1})
 
@@ -457,6 +583,13 @@ func run_full_loop_e2e(tree: SceneTree, game: Node) -> Dictionary:
 		violations.append("Shift settlement did not award pay/XP (bal %d->%d, xp %d->%d)" % [
 			bal_before_shift, int(game._save.get("balance_rp", 0)), xp_before_shift, int(game._save.get("xp", 0))
 		])
+	if not qa_e2e_live_backup.is_empty():
+		var live: Variant = game.get("_live_ops")
+		var event_names: Array = []
+		for queued_event in (live.analytics_queue as Array):
+			event_names.append(String((queued_event as Dictionary).get("name", "")))
+		if not ("shift_started" in event_names) or not ("shift_completed" in event_names):
+			violations.append("Real shift playthrough did not queue shift_started and shift_completed analytics: %s" % str(event_names))
 
 	# 4. Return Home -> Send Remittance -> Save/Load round-trip
 	game._enter_home_mode()
@@ -477,6 +610,7 @@ func run_full_loop_e2e(tree: SceneTree, game: Node) -> Dictionary:
 	game._enter_home_mode()
 	game._refresh_hud()
 	await _wait_frames(tree, 2)
+	_qa_restore_live_account(game, qa_e2e_live_backup)
 	return {"passed": violations.size() == 0, "steps": 4, "chores_done": done_cnt, "violations": violations}
 
 func _set_vp_size(tree: SceneTree, game: Node, sz: Vector2i) -> void:
@@ -488,6 +622,136 @@ func _set_vp_size(tree: SceneTree, game: Node, sz: Vector2i) -> void:
 func _wait_frames(tree: SceneTree, n: int) -> void:
 	for _i in range(n):
 		await tree.process_frame
+
+func _qa_online_leaderboard_fixture() -> Array:
+	return [
+		{"rank": 1, "display_name": "Sari Rajin", "xp": 980, "completed_shifts": 12, "tier_id": "perumahan_36"},
+		{"rank": 2, "display_name": "Mbak QA", "xp": 321, "completed_shifts": 4, "tier_id": "perumahan_36"},
+		{"rank": 3, "display_name": "Rina Pagi", "xp": 210, "completed_shifts": 3, "tier_id": "kampung"},
+	]
+
+func _qa_begin_live_session(game: Node, online_entries: Array = []) -> Dictionary:
+	# QA only: render authenticated live-service variants without contacting the service.
+	var live: Variant = game.get("_live_ops")
+	if live == null:
+		return {}
+	var backup := {
+		"token": String(live.token),
+		"user": (live.user as Dictionary).duplicate(true),
+		"last_revision": int(live.last_revision),
+		"remote_config": (live.remote_config as Dictionary).duplicate(true),
+		"remote_config_loaded": bool(live.remote_config_loaded),
+		"last_leaderboard": (live.last_leaderboard as Array).duplicate(true),
+		"analytics_queue": (live.analytics_queue as Array).duplicate(true),
+	}
+	live.token = "qa-layout-session"
+	live.user = {
+		"id": "qa-layout-user",
+		"email": "mbak.qa@example.test",
+		"display_name": "Mbak QA",
+		"analytics_consent": true,
+	}
+	live.last_revision = 7
+	live.remote_config = {
+		"schema": 1,
+		"min_supported_version": "0.1.0",
+		"maintenance": false,
+		"ads": {
+			"rewarded_energy_daily": 1,
+			"rewarded_shift_bonus_daily": 1,
+			"interstitial_cooldown_s": 180,
+			"ad_free_daily_bonus_rp": 5000,
+		},
+		"leaderboard": {"max_entries": 50},
+		"promo_banner": "",
+	}
+	live.remote_config_loaded = true
+	live.last_leaderboard = online_entries.duplicate(true)
+	live.analytics_queue = []
+	return backup
+
+func _qa_sign_in_live_account(game: Node) -> Dictionary:
+	var backup := _qa_begin_live_session(game)
+	if not backup.is_empty():
+		game.call("_open_live_ops_modal")
+	return backup
+
+func _qa_restore_live_account(game: Node, backup: Dictionary) -> void:
+	var live: Variant = game.get("_live_ops")
+	if live == null or backup.is_empty():
+		return
+	live.token = String(backup["token"])
+	live.user = (backup["user"] as Dictionary).duplicate(true)
+	live.last_revision = int(backup["last_revision"])
+	live.remote_config = (backup["remote_config"] as Dictionary).duplicate(true)
+	live.remote_config_loaded = bool(backup["remote_config_loaded"])
+	live.last_leaderboard = (backup["last_leaderboard"] as Array).duplicate(true)
+	live.analytics_queue = (backup["analytics_queue"] as Array).duplicate(true)
+	live.call("_save_local")
+
+func _qa_begin_hall_seasonal(game: Node) -> Dictionary:
+	var backup := {
+		"day": int(game._save.get("day", 1)),
+		"seasonal_event_day": int(game._save.get("seasonal_event_day", 0)),
+		"balance_rp": int(game._save.get("balance_rp", 0)),
+		"community_fund_rp": int(game._save.get("community_fund_rp", 0)),
+	}
+	game._save["day"] = 11
+	game._save["seasonal_event_day"] = 0
+	game._save["balance_rp"] = maxi(20000, int(game._save.get("balance_rp", 0)))
+	game._save["community_fund_rp"] = 0
+	game._open_hall_modal()
+	return backup
+
+func _qa_restore_hall_seasonal(game: Node, backup: Dictionary) -> void:
+	for key in backup.keys():
+		game._save[key] = backup[key]
+	if game._modal_backdrop != null:
+		game._modal_backdrop.visible = false
+
+func _qa_begin_warung_debt(game: Node) -> Dictionary:
+	var day := maxi(1, int(game._save.get("day", 1)))
+	var backup := {
+		"debt_book": (game._save.get("debt_book", []) as Array).duplicate(true),
+		"warung_kasbon_day": int(game._save.get("warung_kasbon_day", 0)),
+		"balance_rp": int(game._save.get("balance_rp", 0)),
+	}
+	game._save["debt_book"] = [{"id": "qa_warung_debt", "who": "Warung Bu Tini", "amount_rp": 12000, "day": day, "paid": false}]
+	game._save["warung_kasbon_day"] = 0
+	game._save["balance_rp"] = maxi(20000, int(game._save.get("balance_rp", 0)))
+	game._open_warung_modal()
+	return backup
+
+func _qa_restore_warung_debt(game: Node, backup: Dictionary) -> void:
+	for key in backup.keys():
+		game._save[key] = backup[key]
+	if game._modal_backdrop != null:
+		game._modal_backdrop.visible = false
+
+func _qa_begin_village_letters(game: Node) -> Dictionary:
+	var backup := {
+		"day": int(game._save.get("day", 1)),
+		"unlocked_wishlist": (game._save.get("unlocked_wishlist", []) as Array).duplicate(),
+		"remittance_completed_day": int(game._save.get("remittance_completed_day", 0)),
+		"letters_seen_count": int(game._save.get("letters_seen_count", 0)),
+		"letters_replied": (game._save.get("letters_replied", {}) as Dictionary).duplicate(true),
+	}
+	var wish: Array = (game._save.get("unlocked_wishlist", []) as Array).duplicate()
+	if not ("kirim_kampung" in wish):
+		wish.append("kirim_kampung")
+	game._save["unlocked_wishlist"] = wish
+	game._save["remittance_completed_day"] = 1
+	game._save["day"] = maxi(int(game._save.get("day", 1)), 29)
+	game._save["letters_seen_count"] = 0
+	game._save["letters_replied"] = {}
+	game._open_village_letters_modal()
+	return backup
+
+func _qa_restore_village_letters(game: Node, backup: Dictionary) -> void:
+	for key in backup.keys():
+		game._save[key] = backup[key]
+	if game._modal_backdrop != null:
+		game._modal_backdrop.visible = false
 
 func run_all(tree: SceneTree, mode: String = "all") -> void:
 	var suites: Dictionary = {}
@@ -501,28 +765,62 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 	tree.root.add_child(game)
 	await _wait_frames(tree, 3)
 
-	# Suite 1: Performance & Render Telemetry across Home, Street & Employer House (OpenGL3)
+	# Suite 1: Performance & Render Telemetry across Home, Street, Employer House, Pasar Pagi, Balai Warga, Ramadhan Hall, Taman Bibit, Warung Bu Tini and Kantor Agensi ART (OpenGL3)
 	if mode == "all" or mode == "perf":
 		var perf_violations: Array = []
 		var frame_ms: Array = []
 		var max_dc := 0
 		var max_prims := 0
 		var vp_rid := tree.root.get_viewport_rid()
-		for stage_call in ["_enter_home_mode", "_enter_street_mode", "_start_shift_perf"]:
+		var perf_stages := {}
+		const PERF_WARMUP_FRAMES := 8
+		const PERF_SAMPLE_FRAMES := 30
+		var perf_day_before := int(game._save.get("day", 1))
+		var perf_seasonal_before := int(game._save.get("seasonal_event_day", 0))
+		var perf_balance_before := int(game._save.get("balance_rp", 0))
+		var perf_fund_before := int(game._save.get("community_fund_rp", 0))
+		var perf_minutes_before := int(game._save.get("game_minutes", 360))
+		for stage_call in ["_enter_home_mode", "_enter_street_mode", "_start_shift_perf", "_enter_market_mode", "_enter_hall_mode", "_enter_hall_seasonal_perf", "_enter_garden_mode", "_enter_warung_mode", "_enter_office_mode"]:
 			if stage_call == "_start_shift_perf":
 				game._start_shift(true)
+			elif stage_call == "_enter_hall_seasonal_perf":
+				game._save["day"] = 11
+				game._save["seasonal_event_day"] = 0
+				game._save["community_fund_rp"] = 0
+				game._save["balance_rp"] = maxi(20000, int(game._save.get("balance_rp", 0)))
+				game._save["game_minutes"] = 450
+				game.call("_enter_hall_mode")
 			elif game.has_method(stage_call):
 				game.call(stage_call)
-			await _wait_frames(tree, 2)
-			for _f in range(4):
+			# Warm up shaders and streamed assets, then measure a longer steady-state window.
+			await _wait_frames(tree, PERF_WARMUP_FRAMES)
+			var stage_frames: Array = []
+			for _f in range(PERF_SAMPLE_FRAMES):
 				var t0 := Time.get_ticks_usec()
 				await tree.process_frame
 				var dt_ms := float(Time.get_ticks_usec() - t0) / 1000.0
 				frame_ms.append(dt_ms)
+				stage_frames.append(dt_ms)
 				var dc := RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
 				var pr := RenderingServer.viewport_get_render_info(vp_rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
 				max_dc = maxi(max_dc, dc)
 				max_prims = maxi(max_prims, pr)
+			stage_frames.sort()
+			var stage_avg := 0.0
+			for stage_ms in stage_frames:
+				stage_avg += float(stage_ms)
+			stage_avg /= maxf(1.0, float(stage_frames.size()))
+			var stage_p95 := float(stage_frames[clampi(int(ceil(float(stage_frames.size()) * 0.95)) - 1, 0, stage_frames.size() - 1)]) if stage_frames.size() > 0 else 0.0
+			perf_stages[String(stage_call)] = {
+				"avg_ms": snappedf(stage_avg, 0.1),
+				"p95_ms": snappedf(stage_p95, 0.1),
+				"max_ms": snappedf(float(stage_frames[stage_frames.size() - 1]), 0.1) if stage_frames.size() > 0 else 0.0,
+			}
+		game._save["day"] = perf_day_before
+		game._save["seasonal_event_day"] = perf_seasonal_before
+		game._save["balance_rp"] = perf_balance_before
+		game._save["community_fund_rp"] = perf_fund_before
+		game._save["game_minutes"] = perf_minutes_before
 		if bool(game.get("_in_shift")):
 			game.set("_in_shift", false)
 		if game.has_method("_enter_home_mode"):
@@ -533,7 +831,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 		for ms in frame_ms:
 			avg_ms += float(ms)
 		avg_ms /= maxf(1.0, float(frame_ms.size()))
-		var p95_ms := float(frame_ms[mini(frame_ms.size() - 1, int(floor(float(frame_ms.size()) * 0.95)))]) if frame_ms.size() > 0 else 0.0
+		var p95_ms := float(frame_ms[clampi(int(ceil(float(frame_ms.size()) * 0.95)) - 1, 0, frame_ms.size() - 1)]) if frame_ms.size() > 0 else 0.0
 		var tex_mem_mb := float(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED)) / (1024.0 * 1024.0)
 		if max_dc > 650:
 			perf_violations.append("Draw calls exceeded budget 650: %d" % max_dc)
@@ -541,10 +839,20 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 			perf_violations.append("Primitives exceeded budget 350k: %d" % max_prims)
 		if tex_mem_mb > 384.0:
 			perf_violations.append("Texture VRAM exceeded 384 MB: %.1f MB" % tex_mem_mb)
+		var strict_perf := "--perf-strict" in OS.get_cmdline_user_args()
+		if strict_perf:
+			if avg_ms > 11.2:
+				perf_violations.append("Reference avg frame time exceeded 11.2 ms: %.1f ms" % avg_ms)
+			if p95_ms > 16.7:
+				perf_violations.append("Reference p95 frame time exceeded 16.7 ms: %.1f ms" % p95_ms)
 		suites["suite_1_performance"] = {
 			"passed": perf_violations.size() == 0,
+			"strict_perf": strict_perf,
 			"avg_ms": snappedf(avg_ms, 0.1),
 			"p95_ms": snappedf(p95_ms, 0.1),
+			"warmup_frames": PERF_WARMUP_FRAMES,
+			"sample_frames_per_stage": PERF_SAMPLE_FRAMES,
+			"stages": perf_stages,
 			"max_draw_calls": max_dc,
 			"max_primitives": max_prims,
 			"texture_mem_mb": snappedf(tex_mem_mb, 0.1),
@@ -552,6 +860,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 		}
 	if mode == "perf":
 		var ok_p := bool(suites["suite_1_performance"]["passed"])
+		await _dispose_metrics_scene(tree, game)
 		print("QA_METRICS_JSON:" + JSON.stringify({"passed": ok_p, "suites": suites}))
 		tree.quit(0 if ok_p else 1)
 		return
@@ -575,17 +884,24 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 	var worst_contrast_desc := ""
 	var total_btns := 0
 	var total_contrast_checks := 0
+	var large_text_btns := 0
 
 	var viewports := [
-		{"name": "desktop_1280x720", "sz": Vector2i(1280, 720)},
-		{"name": "portrait_390x844", "sz": Vector2i(390, 844)},
-		{"name": "landscape_844x390", "sz": Vector2i(844, 390)},
-		{"name": "tablet_1024x768", "sz": Vector2i(1024, 768)},
+		{"name": "desktop_1280x720", "sz": Vector2i(1280, 720), "ui_scale": "100"},
+		{"name": "portrait_390x844", "sz": Vector2i(390, 844), "ui_scale": "100"},
+		{"name": "landscape_844x390", "sz": Vector2i(844, 390), "ui_scale": "100"},
+		{"name": "tablet_1024x768", "sz": Vector2i(1024, 768), "ui_scale": "100"},
+		{"name": "desktop_1280x720_text130", "sz": Vector2i(1280, 720), "ui_scale": "130"},
+		{"name": "portrait_390x844_text130", "sz": Vector2i(390, 844), "ui_scale": "130"},
 	]
 
 	for vp_cfg in viewports:
 		var vp_name: String = vp_cfg["name"]
 		var vp_sz: Vector2i = vp_cfg["sz"]
+		var vp_ui_scale := String(vp_cfg.get("ui_scale", "100"))
+		game._save["ui_scale"] = vp_ui_scale
+		game._apply_ui_scale()
+		var vp_btn_start: int = total_btns
 		_set_vp_size(tree, game, vp_sz)
 		await _wait_frames(tree, 2)
 		var vp_f := Vector2(vp_sz)
@@ -629,7 +945,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 			game._ob_portrait_light.visible = false
 
 		# Modals sweep across all viewports
-		for m_name in ["guide", "career", "wardrobe", "kos", "map", "settings", "slots", "log"]:
+		for m_name in ["guide", "career", "wardrobe", "kos", "map", "settings", "slots", "log", "chapter", "account", "privacy", "market", "hall", "garden", "warung", "office"]:
 			match m_name:
 				"guide": game._open_guide_modal(0)
 				"career": game._open_career_modal()
@@ -639,6 +955,14 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 				"settings": game._open_settings_modal()
 				"slots": game._open_save_slots_modal()
 				"log": game._open_log_modal()
+				"chapter": game._open_chapter_modal(WishlistStory.get_chapter_by_id("ch_kamar_kos"))
+				"account": game._open_live_ops_modal()
+				"privacy": game._open_privacy_center_modal()
+				"market": game._open_market_modal()
+				"hall": game._open_hall_modal()
+				"garden": game._open_garden_modal()
+				"warung": game._open_warung_modal()
+				"office": game._open_office_modal()
 			await _wait_frames(tree, 3)
 			var l_m := audit_control_layout(game._modal_card, vp_f, "%s/%s" % [vp_name, m_name])
 			total_btns += int(l_m["buttons_checked"])
@@ -650,11 +974,71 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 				if float(c_m["worst_ratio"]) < worst_contrast:
 					worst_contrast = float(c_m["worst_ratio"])
 					worst_contrast_desc = String(c_m["worst_desc"])
+			if m_name == "account":
+				var qa_live_backup := _qa_sign_in_live_account(game)
+				if not qa_live_backup.is_empty():
+					await _wait_frames(tree, 2)
+					var l_ms := audit_control_layout(game._modal_card, vp_f, "%s/account_signed_in" % vp_name)
+					total_btns += int(l_ms["buttons_checked"])
+					layout_violations.append_array(l_ms["violations"])
+					if vp_name == "desktop_1280x720":
+						var c_ms := audit_contrast_tree(game._modal_card, "%s/account_signed_in" % vp_name)
+						total_contrast_checks += int(c_ms["checked"])
+						contrast_violations.append_array(c_ms["violations"])
+						if float(c_ms["worst_ratio"]) < worst_contrast:
+							worst_contrast = float(c_ms["worst_ratio"])
+							worst_contrast_desc = String(c_ms["worst_desc"])
+					_qa_restore_live_account(game, qa_live_backup)
 			if game._modal_backdrop != null:
 				game._modal_backdrop.visible = false
 
+		# Seasonal Ramadhan hall board across every viewport
+		var qa_ramadhan_board_backup := _qa_begin_hall_seasonal(game)
+		await _wait_frames(tree, 3)
+		var l_rh := audit_control_layout(game._modal_card, vp_f, "%s/hall_ramadhan" % vp_name)
+		total_btns += int(l_rh["buttons_checked"])
+		layout_violations.append_array(l_rh["violations"])
+		if vp_name == "desktop_1280x720":
+			var c_rh := audit_contrast_tree(game._modal_card, "%s/hall_ramadhan" % vp_name)
+			total_contrast_checks += int(c_rh["checked"])
+			contrast_violations.append_array(c_rh["violations"])
+			if float(c_rh["worst_ratio"]) < worst_contrast:
+				worst_contrast = float(c_rh["worst_ratio"])
+				worst_contrast_desc = String(c_rh["worst_desc"])
+		_qa_restore_hall_seasonal(game, qa_ramadhan_board_backup)
+
+		# Warung board with one outstanding debt and an available daily kasbon
+		var qa_warung_board_backup := _qa_begin_warung_debt(game)
+		await _wait_frames(tree, 3)
+		var l_wd := audit_control_layout(game._modal_card, vp_f, "%s/warung_debt" % vp_name)
+		total_btns += int(l_wd["buttons_checked"])
+		layout_violations.append_array(l_wd["violations"])
+		if vp_name == "desktop_1280x720":
+			var c_wd := audit_contrast_tree(game._modal_card, "%s/warung_debt" % vp_name)
+			total_contrast_checks += int(c_wd["checked"])
+			contrast_violations.append_array(c_wd["violations"])
+			if float(c_wd["worst_ratio"]) < worst_contrast:
+				worst_contrast = float(c_wd["worst_ratio"])
+				worst_contrast_desc = String(c_wd["worst_desc"])
+		_qa_restore_warung_debt(game, qa_warung_board_backup)
+
+		# Surat dari Kampung with all twelve letters unlocked
+		var qa_letters_board_backup := _qa_begin_village_letters(game)
+		await _wait_frames(tree, 3)
+		var l_lt := audit_control_layout(game._modal_card, vp_f, "%s/letters" % vp_name)
+		total_btns += int(l_lt["buttons_checked"])
+		layout_violations.append_array(l_lt["violations"])
+		if vp_name == "desktop_1280x720":
+			var c_lt := audit_contrast_tree(game._modal_card, "%s/letters" % vp_name)
+			total_contrast_checks += int(c_lt["checked"])
+			contrast_violations.append_array(c_lt["violations"])
+			if float(c_lt["worst_ratio"]) < worst_contrast:
+				worst_contrast = float(c_lt["worst_ratio"])
+				worst_contrast_desc = String(c_lt["worst_desc"])
+		_qa_restore_village_letters(game, qa_letters_board_backup)
+
 		# Phone OS sweep across all viewports
-		for p_app in ["home", "bank", "shop", "chat", "debt", "log", "calendar", "reviews", "leaderboard"]:
+		for p_app in ["home", "bank", "shop", "chat", "debt", "log", "calendar", "reviews", "leaderboard", "skills", "achievements"]:
 			game._open_phone_os(p_app)
 			await _wait_frames(tree, 2)
 			var l_p := audit_control_layout(game._phone_os_wrap, vp_f, "%s/phone_%s" % [vp_name, p_app])
@@ -667,8 +1051,50 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 				if float(c_p["worst_ratio"]) < worst_contrast:
 					worst_contrast = float(c_p["worst_ratio"])
 					worst_contrast_desc = String(c_p["worst_desc"])
+			if p_app == "leaderboard":
+				var qa_board_backup := _qa_begin_live_session(game, _qa_online_leaderboard_fixture())
+				if not qa_board_backup.is_empty():
+					game._open_phone_os("leaderboard")
+					await _wait_frames(tree, 2)
+					var l_po := audit_control_layout(game._phone_os_wrap, vp_f, "%s/phone_leaderboard_online" % vp_name)
+					total_btns += int(l_po["buttons_checked"])
+					layout_violations.append_array(l_po["violations"])
+					if vp_name == "desktop_1280x720":
+						var c_po := audit_contrast_tree(game._phone_os_wrap, "%s/phone_leaderboard_online" % vp_name)
+						total_contrast_checks += int(c_po["checked"])
+						contrast_violations.append_array(c_po["violations"])
+						if float(c_po["worst_ratio"]) < worst_contrast:
+							worst_contrast = float(c_po["worst_ratio"])
+							worst_contrast_desc = String(c_po["worst_desc"])
+					_qa_restore_live_account(game, qa_board_backup)
 			if game._phone_os_wrap != null:
 				game._phone_os_wrap.visible = false
+
+		# Daily Practice sweep across all viewports: every activity and first round per mechanic
+		for raw_practice_id in HomeActivities.ACTIVITIES:
+			var practice_id := String(raw_practice_id)
+			game._open_practice_activity(practice_id, false)
+			await _wait_frames(tree, 2)
+			var l_pr := audit_control_layout(game._practice_card, vp_f, "%s/practice_%s" % [vp_name, practice_id])
+			total_btns += int(l_pr["buttons_checked"])
+			layout_violations.append_array(l_pr["violations"])
+			if vp_name == "desktop_1280x720":
+				var c_pr := audit_contrast_tree(game._practice_card, "%s/practice_%s" % [vp_name, practice_id])
+				total_contrast_checks += int(c_pr["checked"])
+				contrast_violations.append_array(c_pr["violations"])
+				if float(c_pr["worst_ratio"]) < worst_contrast:
+					worst_contrast = float(c_pr["worst_ratio"])
+					worst_contrast_desc = String(c_pr["worst_desc"])
+			game._close_practice_activity()
+			await _wait_frames(tree, 1)
+
+		if vp_ui_scale != "100":
+			large_text_btns += total_btns - vp_btn_start
+			total_btns = vp_btn_start
+
+	# Return to the default text scale before the LQA, fuzz and E2E sweeps.
+	game._save["ui_scale"] = "100"
+	game._apply_ui_scale()
 
 	# LQA Dual-Locale (ID & EN) sweep at 1280x720
 	_set_vp_size(tree, game, Vector2i(1280, 720))
@@ -684,27 +1110,81 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 		game._onboarding_wrap.visible = false
 		if game._ob_portrait_light != null:
 			game._ob_portrait_light.visible = false
-		for m_name in ["guide", "career", "wardrobe", "kos", "settings"]:
+		for m_name in ["guide", "career", "wardrobe", "kos", "settings", "chapter", "account", "privacy", "market", "hall", "garden", "warung", "office"]:
 			match m_name:
 				"guide": game._open_guide_modal(0)
 				"career": game._open_career_modal()
 				"wardrobe": game._open_wardrobe_modal()
 				"kos": game._open_kos_modal("facilities")
 				"settings": game._open_settings_modal()
+				"chapter": game._open_chapter_modal(WishlistStory.get_chapter_by_id("ch_kamar_kos"))
+				"account": game._open_live_ops_modal()
+				"privacy": game._open_privacy_center_modal()
+				"market": game._open_market_modal()
+				"hall": game._open_hall_modal()
+				"garden": game._open_garden_modal()
+				"warung": game._open_warung_modal()
+				"office": game._open_office_modal()
 			await _wait_frames(tree, 2)
-			lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._modal_card, m_name), loc_code))
+			var excluded_modal: Array = []
+			if m_name == "market":
+				var market_summary: Node = game._modal_card.find_child("MarketBalanceSummary", true, false)
+				if market_summary != null:
+					# The market header shows the player's balance, not a price.
+					excluded_modal.append(market_summary)
+			lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._modal_card, m_name, excluded_modal), loc_code))
+			if m_name == "account":
+				var qa_live_backup_lqa := _qa_sign_in_live_account(game)
+				if not qa_live_backup_lqa.is_empty():
+					await _wait_frames(tree, 2)
+					lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._modal_card, "account_signed_in"), loc_code))
+					_qa_restore_live_account(game, qa_live_backup_lqa)
 			game._modal_backdrop.visible = false
-		for p_app in ["home", "bank", "shop", "chat", "debt", "log", "calendar", "reviews", "leaderboard"]:
+		var qa_ramadhan_lqa_backup := _qa_begin_hall_seasonal(game)
+		await _wait_frames(tree, 2)
+		lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._modal_card, "hall_ramadhan"), loc_code))
+		_qa_restore_hall_seasonal(game, qa_ramadhan_lqa_backup)
+		var qa_warung_lqa_backup := _qa_begin_warung_debt(game)
+		await _wait_frames(tree, 2)
+		lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._modal_card, "warung_debt"), loc_code))
+		_qa_restore_warung_debt(game, qa_warung_lqa_backup)
+		var qa_letters_lqa_backup := _qa_begin_village_letters(game)
+		await _wait_frames(tree, 2)
+		lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._modal_card, "letters"), loc_code))
+		_qa_restore_village_letters(game, qa_letters_lqa_backup)
+		for p_app in ["home", "bank", "shop", "chat", "debt", "log", "calendar", "reviews", "leaderboard", "skills", "achievements"]:
 			game._open_phone_os(p_app)
 			await _wait_frames(tree, 1)
-			lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._phone_os_wrap, "shop" if p_app == "shop" else p_app), loc_code))
+			var excluded_balance: Array = []
+			if p_app == "shop" and game._phone_os_bal != null:
+				# The phone status bar is a balance, not a shop price. Without this,
+				# a legitimate zero balance is misread as a price in the shop context.
+				excluded_balance.append(game._phone_os_bal)
+			lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._phone_os_wrap, "shop" if p_app == "shop" else p_app, excluded_balance), loc_code))
+			if p_app == "leaderboard":
+				var qa_board_backup_lqa := _qa_begin_live_session(game, _qa_online_leaderboard_fixture())
+				if not qa_board_backup_lqa.is_empty():
+					game._open_phone_os("leaderboard")
+					await _wait_frames(tree, 1)
+					lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._phone_os_wrap, "phone_leaderboard_online"), loc_code))
+					_qa_restore_live_account(game, qa_board_backup_lqa)
 			game._phone_os_wrap.visible = false
+		for raw_practice_id in HomeActivities.ACTIVITIES:
+			var practice_id2 := String(raw_practice_id)
+			game._open_practice_activity(practice_id2, false)
+			await _wait_frames(tree, 1)
+			lqa_violations.append_array(audit_lqa_texts(_collect_visible_texts(game._practice_backdrop, "practice_" + practice_id2), loc_code))
+			game._close_practice_activity()
+			await _wait_frames(tree, 1)
 	game._save["locale"] = "id"
 	game._refresh_hud()
 
 	suites["suite_3_ui_layout"] = {
 		"passed": layout_violations.size() == 0,
 		"viewports": 4,
+		"large_text_viewports": 2,
+		"large_text_scale": 130,
+		"large_text_buttons_checked": large_text_btns,
 		"buttons_checked": total_btns,
 		"violations": layout_violations,
 	}
@@ -726,14 +1206,14 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261129
 	for step in range(300):
-		var act := rng.randi_range(0, 11)
+		var act := rng.randi_range(0, 12)
 		match act:
 			0: game._open_guide_modal(rng.randi_range(0, 1))
 			1: game._open_career_modal()
 			2: game._open_wardrobe_modal()
 			3: game._open_kos_modal("facilities" if rng.randi_range(0, 1) == 0 else "decor")
 			4:
-				var p_apps := ["home", "bank", "shop", "chat", "debt", "log", "calendar", "reviews", "leaderboard"]
+				var p_apps := ["home", "bank", "shop", "chat", "debt", "log", "calendar", "reviews", "leaderboard", "skills", "achievements"]
 				game._open_phone_os(p_apps[rng.randi_range(0, p_apps.size() - 1)])
 			5:
 				game._save["locale"] = "en" if String(game._save.get("locale", "id")) == "id" else "id"
@@ -748,6 +1228,7 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 			9: game._open_log_modal()
 			10: game._open_cultural_notes_modal()
 			11: game._open_storybook_modal()
+			12: game._open_privacy_center_modal()
 		if step % 15 == 0:
 			await tree.process_frame
 		if int(game._save.get("balance_rp", 0)) < 0:
@@ -781,5 +1262,17 @@ func run_all(tree: SceneTree, mode: String = "all") -> void:
 	for k in suites.keys():
 		if not bool(suites[k].get("passed", false)):
 			all_ok = false
+	await _dispose_metrics_scene(tree, game)
 	print("QA_METRICS_JSON:" + JSON.stringify({"passed": all_ok, "suites": suites}))
 	tree.quit(0 if all_ok else 1)
+
+func _dispose_metrics_scene(tree: SceneTree, game: Node) -> void:
+	# Tests own a full MainScene instance. Release it before quitting so the engine
+	# does not report test-harness-owned nodes/textures as shutdown leaks.
+	if game != null and is_instance_valid(game):
+		var parent := game.get_parent()
+		if parent != null:
+			parent.remove_child(game)
+		game.queue_free()
+	await tree.process_frame
+	await tree.process_frame

@@ -3,6 +3,7 @@ extends RefCounted
 
 const CareerTiers := preload("res://src/core/career_tiers.gd")
 const WishlistStory := preload("res://src/core/wishlist_story.gd")
+const Progression := preload("res://src/core/progression.gd")
 
 const STREAK_REWARDS := [
 	{"day": 1, "rp": 15000, "xp": 5, "label_id": "Hari 1: Uang Jajan Awal", "label_en": "Day 1: Starter Snack Bonus"},
@@ -14,12 +15,20 @@ const STREAK_REWARDS := [
 	{"day": 7, "rp": 75000, "xp": 50, "label_id": "Hari 7: Bonus Pekan Penuh!", "label_en": "Day 7: Full-Week Jackpot!"},
 ]
 
+const BOARD_DAYS := 30
+const BOARD_TRACKS := ["hemat", "tenang"]
+
 const MISSIONS_POOL := [
 	{"id": "m_shifts", "event": "shifts", "target": 2, "rp": 25000, "xp": 20, "label_id": "Selesaikan 2 Shift Hari Ini", "label_en": "Complete 2 Shifts Today"},
-	{"id": "m_neighbors", "event": "neighbors", "target": 3, "rp": 15000, "xp": 15, "label_id": "Sapa 3 Tetangga di Jalan", "label_en": "Greet 3 Neighbors Outside"},
+	{"id": "m_neighbors", "event": "neighbors", "target": 3, "rp": 15000, "xp": 15, "label_id": "Sapa 3 Tetangga", "label_en": "Greet 3 Neighbors"},
 	{"id": "m_calls", "event": "calls", "target": 2, "rp": 20000, "xp": 18, "label_id": "Jawab 2 Panggilan Majikan", "label_en": "Answer 2 Employer Calls"},
 	{"id": "m_boosts", "event": "boosts", "target": 4, "rp": 15000, "xp": 15, "label_id": "Pakai Ketuk Cepat 4 Kali", "label_en": "Use Tap Boost 4 Times"},
 	{"id": "m_chores", "event": "chores", "target": 6, "rp": 20000, "xp": 20, "label_id": "Bereskan 6 Tugas Rumah", "label_en": "Finish 6 Household Chores"},
+	{"id": "m_shift_one", "event": "shifts", "target": 1, "rp": 15000, "xp": 10, "label_id": "Selesaikan 1 Shift Hari Ini", "label_en": "Complete 1 Shift Today"},
+	{"id": "m_chores_quick", "event": "chores", "target": 3, "rp": 12000, "xp": 10, "label_id": "Bereskan 3 Tugas Rumah", "label_en": "Finish 3 Household Chores"},
+	{"id": "m_calls_three", "event": "calls", "target": 3, "rp": 25000, "xp": 22, "label_id": "Jawab 3 Panggilan Majikan", "label_en": "Answer 3 Employer Calls"},
+	{"id": "m_boosts_six", "event": "boosts", "target": 6, "rp": 18000, "xp": 18, "label_id": "Pakai Ketuk Cepat 6 Kali", "label_en": "Use Tap Boost 6 Times"},
+	{"id": "m_neighbors_five", "event": "neighbors", "target": 5, "rp": 20000, "xp": 18, "label_id": "Sapa 5 Tetangga", "label_en": "Greet 5 Neighbors"},
 ]
 
 const BADGES := {
@@ -110,6 +119,81 @@ static func claim_streak_reward(save: Dictionary, today_str: String) -> Dictiona
 	nxt["xp"] = int(nxt.get("xp", 0)) + int(rw["xp"])
 	return {"ok": true, "reward": rw, "save": nxt}
 
+static func get_board_state(save: Dictionary, today_str: String) -> Dictionary:
+	var day := clampi(int(save.get("board_day", 1)), 1, BOARD_DAYS)
+	var cycle := maxi(0, int(save.get("board_cycles", 0)))
+	var raw_marks := String(save.get("board_marks", ""))
+	var marks := ""
+	for index in range(mini(raw_marks.length(), day - 1)):
+		var mark := raw_marks.substr(index, 1)
+		if mark == "h" or mark == "t":
+			marks += mark
+	var claimed_s := String(save.get("board_claimed_date", ""))
+	var d_today := _day_number(today_str)
+	var d_claimed := _day_number(claimed_s)
+	var can_claim := true
+	var reason := ""
+	if claimed_s == today_str:
+		can_claim = false
+		reason = "claimed_today"
+	elif not claimed_s.is_empty() and d_today >= 0 and d_claimed >= 0 and d_today <= d_claimed:
+		can_claim = false
+		reason = "clock_skew"
+	return {
+		"day": day,
+		"cycle": cycle,
+		"marks": marks,
+		"stamps": marks.length(),
+		"can_claim": can_claim,
+		"reason": reason,
+		"last_track": String(save.get("board_track", "")),
+	}
+
+static func get_board_reward(day: int, track: String) -> Dictionary:
+	if not (track in BOARD_TRACKS):
+		return {}
+	var d := clampi(day, 1, BOARD_DAYS)
+	var week := int((d - 1) / 5)
+	var milestone := posmod(d, 5) == 0
+	if track == "hemat":
+		var rp := 10000 + week * 4000 + (25000 + week * 5000 if milestone else 0)
+		var xp := 8 + week * 2 + (10 if milestone else 0)
+		return {"track": "hemat", "day": d, "rp": rp, "xp": xp, "mood": 0, "energy": 0, "milestone": milestone}
+	var mood := 4 + (2 if milestone else 0)
+	var energy := 6 + week * 2 + (4 if milestone else 0)
+	return {"track": "tenang", "day": d, "rp": 0, "xp": 0, "mood": mood, "energy": energy, "milestone": milestone}
+
+static func claim_board_reward(save: Dictionary, today_str: String, track: String) -> Dictionary:
+	if not (track in BOARD_TRACKS):
+		return {"ok": false, "reason": "bad_track", "save": save}
+	var state := get_board_state(save, today_str)
+	if not bool(state["can_claim"]):
+		return {"ok": false, "reason": String(state.get("reason", "already_claimed")), "save": save}
+	var nxt: Dictionary = save.duplicate(true)
+	var board_day := int(state["day"])
+	var reward := get_board_reward(board_day, track)
+	if track == "hemat":
+		nxt["balance_rp"] = int(nxt.get("balance_rp", 0)) + int(reward["rp"])
+		nxt["total_earnings_rp"] = int(nxt.get("total_earnings_rp", 0)) + int(reward["rp"])
+		nxt["xp"] = int(nxt.get("xp", 0)) + int(reward["xp"])
+	else:
+		nxt["mood"] = clampi(int(nxt.get("mood", 65)) + int(reward["mood"]), 0, 100)
+		var max_e := Progression.get_max_energy(nxt)
+		nxt["energy"] = clampi(int(nxt.get("energy", max_e)) + int(reward["energy"]), 0, max_e)
+	var marks := String(state["marks"])
+	marks += "h" if track == "hemat" else "t"
+	nxt["board_claimed_date"] = today_str
+	nxt["board_track"] = track
+	var cycle_completed := board_day >= BOARD_DAYS
+	if cycle_completed:
+		nxt["board_day"] = 1
+		nxt["board_marks"] = ""
+		nxt["board_cycles"] = maxi(0, int(state["cycle"])) + 1
+	else:
+		nxt["board_day"] = board_day + 1
+		nxt["board_marks"] = marks
+	return {"ok": true, "reward": reward, "save": nxt, "cycle_completed": cycle_completed}
+
 static func _pick_daily_mission_configs(today_str: String) -> Array:
 	var out: Array = []
 	var seed_idx := _date_hash(today_str) % MISSIONS_POOL.size()
@@ -175,6 +259,8 @@ static func claim_mission_reward(save: Dictionary, mission_id: String, today_str
 	return {"ok": true, "mission": found, "save": nxt}
 
 static func has_unclaimed_daily_reward(save: Dictionary, today_str: String) -> bool:
+	if bool(get_board_state(save, today_str)["can_claim"]):
+		return true
 	var claimed_s := String(save.get("streak_claimed_date", ""))
 	var d_today := _day_number(today_str)
 	var d_claimed := _day_number(claimed_s)

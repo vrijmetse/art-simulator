@@ -1,0 +1,1114 @@
+{
+  "audit_date": "2026-12-28",
+  "audit_type": "internal_refresh",
+  "independent_audit": false,
+  "flagship_10x_100x_claim": "not established by this refresh",
+  "overall_claim": "not complete",
+  "warung_baseline": {
+    "source": "docs/audits/2026-12-27-quality-parity/REPORT.md",
+    "version": "2.0 (code 68)",
+    "package": "com.neopawstudio.warunglife",
+    "remeasured_this_pass": false,
+    "game_scripts": 184,
+    "game_script_lines": 94753,
+    "story_chapters": 10,
+    "resident_event_entries": 52,
+    "minigame_entry_scripts": 20,
+    "minigame_display_titles": 18,
+    "phone_apps": 21,
+    "goods_skus": 37,
+    "upgrades": 12,
+    "wishlist_goals": 5,
+    "walkable_areas": 15,
+    "audio_files": 124,
+    "english_translation_entries": 8967,
+    "group_chat_entries": 37,
+    "residents": 20,
+    "customer_archetypes": 13,
+    "named_story_characters": 14
+  },
+  "art": {
+    "canonical_stack": "Godot 4.7.2",
+    "legacy_typescript_prototype_present": true,
+    "production_gd_scripts": 86,
+    "production_gd_lines": 33206,
+    "main_game_gd_lines": 11275,
+    "localization_call_sites": 610,
+    "godot_assertions": 2817,
+    "vitest_tests": 48,
+    "python_tests": 21,
+    "live_ops_checks": 25,
+    "qa_offline_suites_passed": 11,
+    "qa_offline_suites_total": 11,
+    "ui_controls_checked": 1123,
+    "contrast_controls_checked": 995,
+    "worst_contrast_ratio": 4.54,
+    "perf_avg_ms": 5.3,
+    "perf_p95_ms": 9.0,
+    "max_draw_calls": 600,
+    "max_primitives": 185479,
+    "texture_vram_mb": 148.8,
+    "audio_streams_audited": 138,
+    "audio_cues": 126,
+    "adaptive_music_stems": 12,
+    "rendered_capture_images": 49,
+    "visible_godot_windows_during_strict_gate": 0,
+    "content": {
+      "story_chapters": 10,
+      "epilogues": 1,
+      "household_dilemmas": 30,
+      "neighbour_arcs": 10,
+      "street_incidents": 10,
+      "missions": 10,
+      "narrative_event_entries": 60,
+      "chat_days": 18,
+      "chores": 6,
+      "daily_practice_activities": 14,
+      "playable_activity_entries": 20,
+      "mechanics": 11,
+      "drawn_board_scripts": 9,
+      "phone_apps": 22,
+      "supplies": 25,
+      "kos_upgrades": 15,
+      "decor": 4,
+      "long_term_goals": 11,
+      "named_neighbours_and_employers": 25,
+      "career_tiers": 5,
+      "certifications": 5,
+      "career_milestones": 10,
+      "retention_board_stamps": 30,
+      "ambient_small_talk_lines": 75,
+      "ambient_small_talk_fallback_lines": 5,
+      "world_walkable_areas": 8,
+      "world_tier_contexts": 5,
+      "market_vendors": 4,
+      "market_menu_entries": 12,
+      "community_hall_stewards": 2,
+      "community_hall_notices": 8,
+      "community_fund_tiers": 3,
+      "community_fund_goal_rp": 250000,
+      "community_donation_amounts_rp": [
+        5000,
+        10000,
+        25000
+      ],
+      "ambient_small_talk_seasonal_lines": 30,
+      "ambient_small_talk_seasonal_fallback_lines": 2,
+      "ambient_small_talk_total_stored_lines": 112,
+      "market_ambient_stored_lines": 28,
+      "hall_ambient_stored_lines": 14,
+      "ambient_chatter_total_stored_lines": 164,
+      "ambient_context_templates": 5,
+      "garden_beds": 4,
+      "garden_crops": 4,
+      "garden_waterings_for_kangkung": 2,
+      "garden_waterings_for_other_crops": 3,
+      "seasonal_event_types": 2,
+      "seasonal_event_days_ramadhan": 6,
+      "seasonal_event_days_lebaran": 1,
+      "seasonal_event_copy_locales": [
+        "id",
+        "en"
+      ],
+      "warung_ambient_stored_lines": 10,
+      "warung_shelf_goods": 4,
+      "warung_daily_kasbon_items": 1,
+      "career_office_walkable_area": true,
+      "career_office_tips": 7,
+      "career_office_daily_consultation_xp": 4,
+      "career_office_daily_consultation_mood": 3,
+      "family_letters": 12,
+      "family_letter_reply_choices": 24,
+      "family_letter_unlock_interval_days": 2,
+      "family_letter_reply_mood_gain": 2
+    },
+    "retention_board": {
+      "stamps": 30,
+      "tracks": [
+        "hemat",
+        "tenang"
+      ],
+      "claims_per_date": 1,
+      "milestone_every": 5,
+      "cycle_reset_after": 30
+    },
+    "neighbor_reactions": {
+      "radius_m": 3.4,
+      "max_reactors": 2,
+      "mirrored_clips": [
+        "Wave",
+        "Celebrate",
+        "Talk",
+        "Jump"
+      ],
+      "popup_phrases": 4,
+      "greeting_guard_ms": 160
+    },
+    "small_talk": {
+      "named_street_neighbors": 15,
+      "authored_lines": 75,
+      "fallback_lines": 5,
+      "lines_per_neighbor": 5,
+      "tags": [
+        "morning",
+        "day",
+        "evening",
+        "rain",
+        "any"
+      ],
+      "cooldown_seconds": [
+        11,
+        17
+      ],
+      "candidate_radius_m": 5.2,
+      "on_screen_margins_px": {
+        "x": 150,
+        "y": 120
+      },
+      "bubble_seconds": 3.4,
+      "voice_bark": "neutral",
+      "guards": [
+        "title",
+        "onboarding",
+        "dialogue",
+        "phone",
+        "modals",
+        "tutorial",
+        "spotlight",
+        "call_banner",
+        "practice",
+        "photo_mode",
+        "emote_wheel",
+        "greetings",
+        "reactions",
+        "active_popups",
+        "conversation_camera"
+      ],
+      "one_bubble_at_a_time": true
+    },
+    "pasar_pagi": {
+      "walkable_area": true,
+      "named_vendors": 4,
+      "menu_entries": 12,
+      "stock_per_menu_per_day": 2,
+      "daily_specials_per_day": 4,
+      "daily_discount_pct": 20,
+      "immediate_energy_mood_gains": true,
+      "next_day_stock_reset": true,
+      "save_fields": [
+        "market_day",
+        "market_purchases"
+      ],
+      "save_sanitized": true,
+      "street_portal": true,
+      "map_destination": true,
+      "return_portal": true,
+      "board_exact_rupiah_prices": true,
+      "board_viewports_audited": 4,
+      "board_lqa_locales": [
+        "id",
+        "en"
+      ],
+      "capture_images": 2,
+      "human_economy_tuning": "missing"
+    },
+    "performance_stages_measured": [
+      "home",
+      "street",
+      "shift",
+      "pasar_pagi",
+      "balai_warga",
+      "balai_warga_ramadhan",
+      "taman_bibit",
+      "warung_bu_tini",
+      "kantor_agensi_art"
+    ],
+    "balai_warga": {
+      "walkable_area": true,
+      "scene": "room_kampung_house.glb",
+      "named_stewards": 2,
+      "community_notices": 8,
+      "notice_reward": {
+        "mood": 6,
+        "xp": 8
+      },
+      "fund_goal_rp": 250000,
+      "donation_amounts_rp": [
+        5000,
+        10000,
+        25000
+      ],
+      "contributions_per_day": 1,
+      "tiers": [
+        {
+          "tier": 1,
+          "threshold_rp": 40000,
+          "xp": 20,
+          "upgrade": "neighborhood_plants"
+        },
+        {
+          "tier": 2,
+          "threshold_rp": 120000,
+          "xp": 35,
+          "upgrade": "reading_corner"
+        },
+        {
+          "tier": 3,
+          "threshold_rp": 250000,
+          "xp": 60,
+          "upgrade": "hall_renovation"
+        }
+      ],
+      "save_fields": [
+        "community_fund_rp",
+        "community_donated_day",
+        "community_notice_day",
+        "community_tier_awarded",
+        "seasonal_event_day"
+      ],
+      "save_sanitized": true,
+      "street_portal": true,
+      "map_destination": true,
+      "board_viewports_audited": 4,
+      "board_lqa_locales": [
+        "id",
+        "en"
+      ],
+      "capture_images": 3,
+      "human_economy_tuning": "missing"
+    },
+    "seasonal_ambient": {
+      "seasons": [
+        "ramadhan",
+        "lebaran"
+      ],
+      "street": {
+        "neighbors": 15,
+        "base_lines": 75,
+        "fallback_lines": 5,
+        "seasonal_lines": 30,
+        "seasonal_fallback_lines": 2,
+        "stored_lines": 112
+      },
+      "market": {
+        "vendors": 4,
+        "base_lines_per_vendor": 5,
+        "seasonal_lines_per_vendor": 2,
+        "stored_lines": 28,
+        "dynamic_callout": "today_special_item_and_price"
+      },
+      "hall": {
+        "stewards": 2,
+        "base_lines_per_vendor": 5,
+        "seasonal_lines_per_vendor": 2,
+        "stored_lines": 14,
+        "dynamic_callouts": [
+          "todays_notice",
+          "fund_next_tier",
+          "fund_complete"
+        ]
+      },
+      "stored_lines_total": 164,
+      "context_templates": 5,
+      "selection_inputs": [
+        "season",
+        "time_phase",
+        "weather",
+        "live_state",
+        "shared_debt_rp"
+      ],
+      "on_screen_only": true,
+      "no_repeat_per_npc": true,
+      "overlay_guards": true,
+      "voice_barks": true,
+      "capture_images": 2,
+      "human_native_review": "missing",
+      "warung": {
+        "shopkeeper": "ibu_tini",
+        "base_lines": 8,
+        "seasonal_lines": 2,
+        "stored_lines": 10,
+        "dynamic_callouts": [
+          "outstanding_shared_debt"
+        ]
+      }
+    },
+    "taman_bibit": {
+      "walkable_area": true,
+      "access": "neighborhood_map",
+      "exit_portal_to_street": true,
+      "beds": [
+        {
+          "crop_id": "kangkung",
+          "label_en": "Water Spinach",
+          "seed_cost_rp": 1000,
+          "water_need": 2,
+          "harvest_rp": 5000,
+          "xp": 8,
+          "mood": 3
+        },
+        {
+          "crop_id": "cabai",
+          "label_en": "Chili Peppers",
+          "seed_cost_rp": 1500,
+          "water_need": 3,
+          "harvest_rp": 8000,
+          "xp": 12,
+          "mood": 4
+        },
+        {
+          "crop_id": "tomat",
+          "label_en": "Tomatoes",
+          "seed_cost_rp": 1500,
+          "water_need": 3,
+          "harvest_rp": 7500,
+          "xp": 11,
+          "mood": 4
+        },
+        {
+          "crop_id": "jahe",
+          "label_en": "Ginger",
+          "seed_cost_rp": 2000,
+          "water_need": 3,
+          "harvest_rp": 9000,
+          "xp": 12,
+          "mood": 4
+        }
+      ],
+      "watering_per_bed_per_day": 1,
+      "plant_blocks_same_day_watering": true,
+      "harvest_clears_bed": true,
+      "save_field": "garden_plots",
+      "save_sanitized": true,
+      "board_viewports_audited": 4,
+      "board_lqa_locales": [
+        "id",
+        "en"
+      ],
+      "base_street_foliage_cleared_in_garden_mode": true,
+      "capture_images": 2,
+      "human_economy_tuning": "missing"
+    },
+    "seasonal_events": {
+      "event_types": [
+        "iftar",
+        "lebaran_open_house"
+      ],
+      "calendar": {
+        "ramadhan": {
+          "days": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "event": "iftar"
+        },
+        "lebaran": {
+          "days": [
+            16
+          ],
+          "event": "lebaran_open_house"
+        }
+      },
+      "events": [
+        {
+          "id": "iftar",
+          "title_en": "Community Iftar",
+          "title_id": "Buka Puasa Bersama",
+          "cost_rp": 5000,
+          "xp": 10,
+          "mood": 6
+        },
+        {
+          "id": "lebaran_open_house",
+          "title_en": "Lebaran Open House",
+          "title_id": "Silaturahmi Lebaran",
+          "cost_rp": 0,
+          "xp": 12,
+          "mood": 10
+        }
+      ],
+      "claims_per_day": 1,
+      "same_day_guard": true,
+      "rollback_guard": true,
+      "save_field": "seasonal_event_day",
+      "save_sanitized": true,
+      "community_fund_transfer": false,
+      "daily_log_kind": "seasonal",
+      "board_viewports_audited": 4,
+      "board_lqa_locales": [
+        "id",
+        "en"
+      ],
+      "board_states": [
+        "unclaimed",
+        "insufficient_funds",
+        "claimed",
+        "free"
+      ],
+      "stage_dressing": {
+        "ramadhan": [
+          "marhaban_wall_sign",
+          "lanterns",
+          "iftar_tray",
+          "teapot",
+          "dates",
+          "cups",
+          "lantern"
+        ],
+        "lebaran": [
+          "selamat_lebaran_wall_sign",
+          "hanging_ketupat",
+          "ketupat_platter",
+          "gift_parcels"
+        ]
+      },
+      "smoke_presses_real_event_button": true,
+      "performance_stage": "balai_warga_ramadhan",
+      "capture_images": [
+        "ramadhan-hall.png",
+        "ramadhan-hall-board.png"
+      ],
+      "human_economy_copy_staging_review": "missing",
+      "board_controls_per_viewport": 6
+    },
+    "warung_bu_tini": {
+      "walkable_area": true,
+      "access": [
+        "street_portal",
+        "neighborhood_map"
+      ],
+      "exit_portal_to_street": true,
+      "shopkeeper": "ibu_tini",
+      "interior_scene": "room_kampung_house.glb",
+      "base_living_furniture_hidden": true,
+      "kitchen_retained_as_back_of_house": true,
+      "dedicated_lighting_mode": "warung",
+      "shadow_casting_home_rig_disabled": true,
+      "shelf_goods": [
+        {
+          "item_id": "teh_kotak",
+          "label_en": "Boxed Tea",
+          "cost_rp": 8000,
+          "energy": 15,
+          "mood": 6
+        },
+        {
+          "item_id": "air_jahe",
+          "label_en": "Warm Ginger Drink",
+          "cost_rp": 9000,
+          "energy": 17,
+          "mood": 8
+        },
+        {
+          "item_id": "sabun_mandi",
+          "label_en": "Fragrant Body Wash",
+          "cost_rp": 14000,
+          "energy": 0,
+          "mood": 12
+        },
+        {
+          "item_id": "sampo",
+          "label_en": "Mint Leaf Shampoo",
+          "cost_rp": 16000,
+          "energy": 0,
+          "mood": 14
+        }
+      ],
+      "daily_kasbon": {
+        "item_id": "nasi_bungkus",
+        "label_en": "Bu Tini's Rice Pack",
+        "cost_rp": 12000,
+        "energy": 20,
+        "mood": 8,
+        "adds_cash": false,
+        "claims_per_day": 1,
+        "recorded_in_shared_debt_book": true,
+        "debt_cap_rp": 100000
+      },
+      "emergency_loan_rp": 25000,
+      "shared_ledger_settlement": true,
+      "pay_action_grants_existing_daily_xp": true,
+      "save_field": "warung_kasbon_day",
+      "save_sanitized": true,
+      "board": {
+        "name": "Buku Warung",
+        "viewports_audited": 4,
+        "lqa_locales": [
+          "id",
+          "en"
+        ],
+        "base_board_buttons": 6,
+        "debt_state_board_buttons": 7,
+        "audits_empty_debt_and_outstanding_debt": true
+      },
+      "ui_controls_added_per_viewport": 16,
+      "stage_draw_calls": 319,
+      "performance_stage": "warung_bu_tini",
+      "smoke_route": "street portal -> warung -> ledger -> exit portal",
+      "capture_images": [
+        "warung-bu-tini.png",
+        "buku-warung.png"
+      ],
+      "original_art_geometry": true,
+      "competitor_assets_used": false,
+      "shop_management_loop": false,
+      "human_economy_copy_cultural_staging_review": "missing"
+    },
+    "audio_platform": {
+      "router": "ArtAudioBank",
+      "android_backend": "imported_ogg",
+      "desktop_backend": "generated_wav",
+      "blocks_generated_wav_on_android": true,
+      "temporary_mute_guard_removed": true,
+      "imported_bank_streams": 138,
+      "imported_bank_path": "godot/assets/audio/bank",
+      "bank_built_by": [
+        "scripts/build_audio_bank.py",
+        "godot/tools/audio_bank_export.gd"
+      ],
+      "desktop_audio_unchanged": true,
+      "ios_audio_unchanged": true,
+      "bank_coverage": "TDD block 107 and qa_metrics audio audit: all 138 imported OGG assets resolve as AudioStreamOggVorbis, loop flags and synchronized stems checked, manifest present",
+      "android_emulator_evidence": "Final 1.6.0 debug APK on clean Android 16 AVD: backend=imported_ogg imported_bank_assets=138; home/map/warung/Settings path; no fatal signal or missing-bank line; active 44.1 kHz track; SFX/BGM toggles; clean Back exit",
+      "android_audio_human_validated": false,
+      "android_audio_physical_device_validated": false,
+      "follow_up": "human listening and physical Android device audio validation remain open"
+    },
+    "imported_audio_bank_streams": 138,
+    "imported_audio_bank_ogg_bytes": 1467873,
+    "android_touch_scroll": {
+      "project_setting": "gui/common/default_scroll_deadzone=30",
+      "implementation": "MOUSE_FILTER_PASS on modal buttons plus _enable_drag_scroll_content() recursive pass-through for modal/onboarding/phone cards and panels; LineEdit/TextEdit/Range and practice drag boards preserved",
+      "reproduced_before": "Round 39 build 559fe8c0: body swipe over Settings list stayed at top; scrollbar thumb worked",
+      "verified_surfaces": [
+        "settings_body_swipe",
+        "buku_warung_body_swipe",
+        "phone_app_grid_body_swipe",
+        "onboarding_taps",
+        "phone_app_tap"
+      ],
+      "evidence": "docs/release/android-touch-scroll-evidence-2026-12-29.md",
+      "emulator_validated": true,
+      "physical_touch_validated": false,
+      "human_validation_task": "A5",
+      "practice_drag_boards_changed": false
+    },
+    "qa_web_enabled_suites_passed": 12,
+    "career_office": {
+      "walkable_area": true,
+      "walkable_area_number": 8,
+      "access": [
+        "street_portal",
+        "neighborhood_map"
+      ],
+      "exit_portal_to_street": true,
+      "interior_scene": "room_kampung_house.glb",
+      "base_furniture_and_plants_hidden": true,
+      "board": "Papan Karier",
+      "board_shows": [
+        "active_tier_xp",
+        "next_tier_xp_gap",
+        "certification_progress",
+        "next_certification_requirements",
+        "daily_tip"
+      ],
+      "tips": 7,
+      "tip_locales": [
+        "id",
+        "en"
+      ],
+      "daily_consultation": {
+        "xp_gain": 4,
+        "mood_gain": 3,
+        "once_per_calendar_day": true,
+        "save_field": "career_office_day"
+      },
+      "qa": {
+        "tdd_block": 109,
+        "ui_four_viewports": true,
+        "contrast": true,
+        "lqa_id_en": true,
+        "performance_stage": true,
+        "headless_smoke_presses_real_button": true,
+        "deterministic_captures": 2,
+        "android_emulator_verified": true,
+        "web_browser_verified": true,
+        "human_reviewed": false
+      }
+    },
+    "village_letters": {
+      "phone_app_id": "letters",
+      "phone_app_index": 22,
+      "phone_app_icon": "app_letters.png",
+      "letters": 12,
+      "reply_choices": 24,
+      "families": [
+        "Ibu",
+        "Adik"
+      ],
+      "unlock_condition": "kirim_kampung remittance goal complete",
+      "unlock_interval_days": 2,
+      "unlock_last_letter_offset_days": 22,
+      "reply_mood_gain": 2,
+      "reply_once_per_letter": true,
+      "unread_badge": true,
+      "save_fields": [
+        "remittance_completed_day",
+        "letters_seen_count",
+        "letters_replied"
+      ],
+      "migration": "Completed remittance saves without a completion day are assigned the current save day by SaveStore sanitization.",
+      "qa": {
+        "tdd_block": 110,
+        "tdd_assertions_added": 37,
+        "ui_four_viewports": true,
+        "contrast": true,
+        "lqa_id_en": true,
+        "deterministic_captures": 1,
+        "headless_smoke": true,
+        "android_locked_state_verified": true,
+        "android_seeded_unlocked_and_reply_verified": true,
+        "web_android_phone_grid_body_swipe_verified": true,
+        "web_locked_state_verified": true,
+        "web_unlocked_state_verified": false,
+        "human_reviewed": false
+      },
+      "android_validation_note": "Unlocked Android letters were checked with an explicitly seeded debug save (day 29 / remittance completion day 1); the original save was restored afterwards. Locked state and phone-grid swipe were checked on the natural save.",
+      "evidence": [
+        "docs/release/images/village-letters.png",
+        "docs/release/images/android-phone-letters-1.6.0.jpg",
+        "docs/release/images/android-letters-1.6.0.jpg",
+        "docs/release/images/android-letters-replied-1.6.0.jpg",
+        "docs/release/images/web-phone-letters-1.6.0.jpg",
+        "docs/release/images/web-letters-locked-1.6.0.jpg"
+      ]
+    },
+    "large_text_accessibility": {
+      "setting": "ui_scale",
+      "allowed_values": [
+        "100",
+        "115",
+        "130"
+      ],
+      "default": "100",
+      "scale_factor": {
+        "100": 1.0,
+        "115": 1.15,
+        "130": 1.3
+      },
+      "large_text_audit_scale": 130,
+      "large_text_viewports": [
+        "desktop_1280x720",
+        "portrait_390x844"
+      ],
+      "large_text_controls_checked": 562,
+      "large_text_violations": 0,
+      "standard_controls_checked": 1123,
+      "capture": "docs/release/images/settings-large-text.png",
+      "human_accessibility_review": false,
+      "assistive_technology_support": false,
+      "max_scale_percent": 130
+    }
+  },
+  "quality_gates": {
+    "1_core_loop": "PASS",
+    "2_content_breadth": "PARTIAL",
+    "3_narrative_depth": "PASS",
+    "4_activity_variety": "PASS",
+    "5_visual_polish": "PARTIAL",
+    "6_audio_and_feel": "PARTIAL",
+    "7_ux_mobile_ergonomics": "PARTIAL",
+    "8_accessibility_localization": "PARTIAL",
+    "9_engineering_automated_tests": "PASS",
+    "10_qa_gate_ci_trust": "PASS",
+    "11_performance_footprint": "PASS",
+    "12_live_operations": "PARTIAL",
+    "13_release_compliance_licensing": "FAIL",
+    "14_documentation_single_source": "PARTIAL",
+    "15_human_validation": "FAIL"
+  },
+  "quality_gate_counts": {
+    "pass": 6,
+    "partial": 7,
+    "fail": 2,
+    "total": 15
+  },
+  "external_suites_not_run_this_refresh": [
+    "visual_ai"
+  ],
+  "human_validation": {
+    "playtest": "missing",
+    "physical_gamepad": "missing",
+    "audio_listening": "missing",
+    "physical_android_matrix": "missing",
+    "blind_visual_review": "missing",
+    "seasonal_event_economy_copy_staging_review": "missing",
+    "warung_economy_copy_cultural_staging_review": "missing",
+    "kit_prepared": true,
+    "kit_path": "docs/release/HUMAN_VALIDATION_KIT.md",
+    "sessions_completed": 0,
+    "android_audio_physical_device": "missing",
+    "physical_touch_list_scrolling": "missing",
+    "career_office_copy_staging_review": "missing",
+    "family_letter_tone_copy_cultural_review": "missing"
+  },
+  "latest_update_date": "2026-12-29",
+  "android_debug_build": {
+    "artifact": "build/art-simulator-debug.apk",
+    "sha256": "038c21d8a0a023a4ca6532f12faf50661fabe9e3bd3977d386a00b06645388da",
+    "size_bytes": 134465699,
+    "version": "1.6.0",
+    "version_code": 16,
+    "built": "2026-12-29",
+    "pre_export_tdd_assertions": 2817,
+    "device": "cached AVD art_r38, Android 16 / API 36, arm64, 1280x720 (existing Day 1 save restored byte-for-byte)",
+    "verified_path": [
+      "title",
+      "settings",
+      "settings_body_swipe_to_text_ui_size",
+      "text_ui_size_100",
+      "text_ui_size_115",
+      "text_ui_size_130",
+      "force_stop_relaunch",
+      "text_ui_size_130_persisted",
+      "process_alive",
+      "current_build_audio_backend_log"
+    ],
+    "audio_backend": "imported_ogg",
+    "audio_backend_log": "[ART audio] backend=imported_ogg imported_bank_assets=138",
+    "imported_bank_assets": 138,
+    "audio_guard_active": false,
+    "temporary_mute_removed": true,
+    "audio_active_track_observed": true,
+    "android_audio_emulator_backend_validated": true,
+    "android_audio_human_validated": false,
+    "android_audio_physical_device_validated": false,
+    "android_audio_validated": false,
+    "touch_scroll_fix": true,
+    "touch_scroll_emulator_validated": true,
+    "touch_scroll_physical_validated": false,
+    "touch_scroll_evidence": "docs/release/android-touch-scroll-evidence-2026-12-29.md",
+    "production_signed": false,
+    "requires_production_signing": true,
+    "career_office_emulator_validated": true,
+    "clean_avd_full_path_verified_build_sha256": "6b7e0e28be83b1128cea8993d39c22bca112fad7cab1adedd25cc68c3508afba",
+    "clean_avd_full_path_verified_path": [
+      "title",
+      "onboarding",
+      "home",
+      "mother_call",
+      "guide",
+      "seven_area_map",
+      "warung_bu_tini",
+      "buku_warung",
+      "buku_kasbon_section",
+      "settings",
+      "settings_body_swipe",
+      "settings_body_swipe_back",
+      "phone_app_grid",
+      "phone_app_grid_body_swipe",
+      "phone_buku_kasbon_app",
+      "keahlian",
+      "daily_practice",
+      "practice_overlay",
+      "back_clean_exit"
+    ],
+    "audio_active_track_observed_build_sha256": "6b7e0e28be83b1128cea8993d39c22bca112fad7cab1adedd25cc68c3508afba",
+    "touch_scroll_emulator_validated_build_sha256": "6b7e0e28be83b1128cea8993d39c22bca112fad7cab1adedd25cc68c3508afba",
+    "touch_scroll_current_build_emulator_rerun": true,
+    "current_build_audio_backend_log_verified": true,
+    "round43_verified_path": [
+      "title",
+      "continue_save",
+      "home",
+      "eight_destination_map",
+      "kantor_agensi_art",
+      "papan_karier",
+      "consultation_xp_0_to_4",
+      "mood_65_to_68",
+      "button_disabled_for_day",
+      "close_modal",
+      "process_alive"
+    ],
+    "round43_verified_build_sha256": "34fdb73f2310a028b9e96eeb84a8753a51c8859925c6cd9f0087b374462c6911",
+    "letters_locked_state_emulator_verified": true,
+    "letters_unlocked_and_reply_emulator_verified": true,
+    "letters_unlocked_test_save_seeded": true,
+    "touch_scroll_current_build_path": "settings",
+    "audio_active_track_observed_current_build": false,
+    "round44_verified_path": [
+      "title",
+      "continue_save",
+      "home",
+      "eight_destination_map",
+      "kantor_agensi_art",
+      "papan_karier",
+      "phone_app_grid",
+      "phone_app_grid_body_swipe",
+      "letters_locked_state",
+      "letters_seeded_unlocked_12",
+      "letter_12",
+      "reply_to_letter_12",
+      "family_response_shown",
+      "mood_75_to_77",
+      "process_alive"
+    ],
+    "round44_verified_build_sha256": "75258a741e64d63133d6e1cb72d0e991843ff0b44ac0de697683c49662bdd092",
+    "settings_text_scale_emulator_validated": true,
+    "settings_text_scale_persistence_validated": true,
+    "settings_text_scale_original_save_restored_sha256": "8326984baa574b5da498044bd34639e1bae4bfe557f6a8ceb7aef159ed9ea165"
+  },
+  "ios_build": {
+    "artifact_kind": "development archive",
+    "archive_path": "/tmp/art-quality-audit/godot/r46-ios/ART-Simulator-r19.xcarchive",
+    "build_script": "scripts/export_ios.sh",
+    "built": "2026-12-29",
+    "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+    "xcode": "27.0 (27A266a)",
+    "version": "1.6.0",
+    "version_code": 16,
+    "configuration": "Release",
+    "architecture": "arm64",
+    "bundle_identifier": "id.co.shr.artsimulator",
+    "pck_sha256": "015eff26011d40b60f06cff8286f21f967bb9092dee67b4b8ca1d76487822a12",
+    "pck_size_bytes": 76853400,
+    "app_binary_bytes": 63341344,
+    "app_bundle_mib": 135,
+    "signing_identity": "Apple Development: abiieez@gmail.com (JUXR27P7D4)",
+    "team_id": "TKRZU4477P",
+    "personal_team": true,
+    "pre_export_tdd_assertions": 2817,
+    "codesign_verified": true,
+    "archive_pck_matches_export": true,
+    "preset_restored_team_id_empty": true,
+    "installed_on_device": false,
+    "physical_install_validated": false,
+    "simulator_runtime_validated": false,
+    "simulator_blocker": "Godot 4.7.2's ios-arm64_x86_64-simulator libgodot.a slice is x86_64-only despite advertising arm64; arm64 simulator link fails and the x86_64 build is refused by simctl on the Apple Silicon host.",
+    "installed_stale_pack": {
+      "revision": "r15",
+      "pck_sha256": "0ac22624afb70aa804a3cb5fa96978ccc0a7e33c3c4f3e534af1f5e701398da6",
+      "pck_size_bytes": 74601232,
+      "installed_and_launched": true,
+      "device": "physical iPhone 12 (\"iPhone 25\"), iOS 27.2.1",
+      "date": "2026-12-28",
+      "stale": true
+    },
+    "evidence": "docs/release/IOS_BUILD_EVIDENCE.md",
+    "production_signed": false,
+    "requires_production_signing": true,
+    "revision": "r19",
+    "superseded_uninstalled_archives": [
+      {
+        "revision": "r18",
+        "pck_size_bytes": 76852456,
+        "pck_sha256": "28db9e9bf10d44d8d3e7e67a1d33ad1737dc092d8eac889604586db99f9adcfc",
+        "installed": false,
+        "reason": "predates Text & UI Size"
+      },
+      {
+        "revision": "r17",
+        "pck_size_bytes": 76806216,
+        "pck_sha256": "fc4b42564f0793f85fa30adb929748830aec020f7f611a575c0157cde9093f06",
+        "installed": false,
+        "reason": "predates Surat dari Kampung"
+      },
+      {
+        "revision": "r16",
+        "pck_size_bytes": 76780748,
+        "pck_sha256": "a0a9988cbeba62d0fb9475e6a9ad77222ceb78e64a18c27f812be2579227f7d0",
+        "installed": false,
+        "reason": "predates Kantor Agensi ART"
+      }
+    ],
+    "r16_superseded": true,
+    "r17_superseded": true,
+    "r18_superseded": true,
+    "r19_installed": false
+  },
+  "web_build": {
+    "tracked_path": "web-dist",
+    "refreshed": "2026-12-29",
+    "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+    "index_html_sha256": "514edb72801dbdaff6084a9859c5b60add528987c85b240901d50dc18c44846a",
+    "index_pck_sha256": "11d353701dfe9a86ba0c849f947403026948962f61bd24567e61eecf7e9b2288",
+    "index_pck_bytes": 75042456,
+    "index_pck_files": 896,
+    "index_pck_gzip_wire_bytes": 54672162,
+    "index_pck_gzip_encoding": "gzip",
+    "index_pck_4g_eta_s": 36.45,
+    "index_wasm_sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
+    "index_wasm_bytes": 39514754,
+    "vram_formats": [
+      "s3tc",
+      "bptc"
+    ],
+    "web_preset_for_desktop": true,
+    "web_preset_for_mobile": false,
+    "excluded_android_only_bank": "assets/audio/bank/*",
+    "live_web": {
+      "passed": true,
+      "index_status": 200,
+      "pck_status": 200,
+      "pck_wire_bytes": 54672162,
+      "pck_encoding": "gzip",
+      "sw_has_skip_waiting": true,
+      "sw_has_clients_claim": true,
+      "canvas_w": 1280,
+      "canvas_h": 463,
+      "cold_load_s": 16.78,
+      "mobile_canvas_css_w": 390,
+      "mobile_canvas_css_h": 844,
+      "console_errors": [],
+      "http_errors": []
+    },
+    "browser_interactive_smoke": "Round 46: title -> Settings, wheel scroll to Text & UI Size, cycle 100 -> 115 -> 130%, reload confirmed title persisted at 130%, zero console errors. Round 44 remained evidence for title -> onboarding -> home -> phone grid -> Surat Kampung locked.",
+    "web_enabled_gate_suites_passed": 12,
+    "production_deployed": false,
+    "production_cdn_tls_cached_validated": false,
+    "mobile_web_vram_validated": false,
+    "visual_ai_reviewed": false,
+    "human_reviewed": false,
+    "evidence": "docs/release/WEB_BUILD_EVIDENCE.md",
+    "includes_walkable_areas": 8,
+    "includes_career_office": true,
+    "index_service_worker_sha256": "11b52a475a99a2ad0f627b675d6244a00ddd27f847ca5f631be823a0ab2c92e7",
+    "index_js_sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba",
+    "includes_family_letters": true,
+    "includes_phone_apps": 22,
+    "includes_text_ui_size": true
+  },
+  "latest_round": 46,
+  "final_gate_report": "/tmp/art-quality-audit/r46-web-gate.json",
+  "public_deletion_route": {
+    "status": "implemented_and_tested_on_reference_service_not_published",
+    "gate13_still_fail": true,
+    "service": {
+      "name": "art-live-ops",
+      "version": "1.1.0",
+      "source": "services/live_ops/server.py",
+      "reference_origin": "http://127.0.0.1:8790",
+      "production_https_url": null
+    },
+    "page": "services/live_ops/public/delete-account.html",
+    "route": "/delete-account",
+    "languages": [
+      "en",
+      "id"
+    ],
+    "flow": [
+      "sign in with POST /v1/auth/login",
+      "optionally download a JSON export from GET /v1/me/export",
+      "re-enter the password and tick an irreversible-deletion confirmation",
+      "call POST /v1/account/delete; success explains that the local device save remains"
+    ],
+    "security_controls": [
+      "bearer token kept only in page memory, not localStorage",
+      "login password cleared after sign-in",
+      "delete button disabled until the confirmation checkbox is ticked",
+      "second password entry required",
+      "Cache-Control: no-store and X-Content-Type-Options: nosniff",
+      "Referrer-Policy: no-referrer",
+      "X-Frame-Options: DENY",
+      "Content-Security-Policy default-src 'self'; connect-src 'self'; frame-ancestors 'none'"
+    ],
+    "configuration": {
+      "flag": "--support-contact",
+      "env": "ART_SUPPORT_CONTACT",
+      "unset_behaviour": "The page shows a visible warning that a support contact is not configured; no fake contact is inserted."
+    },
+    "tests": {
+      "python_total": 21,
+      "new_tests": [
+        "test_public_deletion_page_is_served",
+        "test_public_deletion_post_flow_matches_page"
+      ],
+      "python_cases": "Page HTML/contact substitution/no-contact warning/security headers; register, login, export, wrong-password 403, POST deletion, invalid token afterwards."
+    },
+    "browser_verification": {
+      "tool": "Playwright Chromium 1255 headless, 1280x900",
+      "origin": "http://127.0.0.1:8790/delete-account",
+      "passed": true,
+      "steps": [
+        "title and support contact visible",
+        "sign in",
+        "download JSON export",
+        "tick confirmation, delete enabled",
+        "delete to success state"
+      ],
+      "console_errors": [],
+      "post_delete_login_status": 401,
+      "post_delete_login_error": "invalid_credentials",
+      "export_keys": [
+        "analytics_event_count",
+        "cloud_save",
+        "entitlements",
+        "exported_at",
+        "ok",
+        "purchases",
+        "service",
+        "user"
+      ],
+      "seeded_accounts_used": 2
+    },
+    "evidence": [
+      "docs/release/images/public-delete-page.jpg",
+      "docs/release/images/public-delete-step2.jpg",
+      "docs/release/images/public-delete-success.jpg"
+    ],
+    "deployed_production_https": false,
+    "open": [
+      "publish the page at the production HTTPS origin",
+      "configure a real ART_SUPPORT_CONTACT",
+      "link the privacy policy and store listing and document a deletion SLA",
+      "legal review of the deletion and privacy disclosures",
+      "verify the final Data Safety / App Privacy answers against production"
+    ],
+    "game_artifacts_changed_this_round": false
+  },
+  "text_ui_size": {
+    "status": "implemented_tested_and_rebuilt_in_all_current_artifacts",
+    "setting": "Settings -> System Settings -> Text & UI Size / Ukuran Teks & UI",
+    "allowed_values": [
+      "100",
+      "115",
+      "130"
+    ],
+    "default": "100",
+    "save_field": "ui_scale",
+    "save_sanitizer": "ArtSettings.sanitize_ui_scale; missing or unknown values fall back to 100",
+    "cycle": "100 -> 115 -> 130 -> 100",
+    "apply": "Window.content_scale_factor = percent / 100; applied at boot, on change and after Reset Career Save",
+    "tdd": {
+      "new_assertions": 18,
+      "total_assertions": 2817,
+      "block": 111
+    },
+    "qa": {
+      "standard_controls_checked": 1123,
+      "large_text_scale": 130,
+      "large_text_viewports": 2,
+      "large_text_controls_checked": 562,
+      "layout_violations": 0,
+      "contrast_controls_checked": 995,
+      "worst_contrast_ratio": 4.54
+    },
+    "capture": "docs/release/images/settings-large-text.png",
+    "captures_total": 49,
+    "android": "Round 46 APK: launch, Settings, body-swipe, 100->115->130 scale visible, force-stop/relaunch persisted at 130; original save restored SHA-256 8326984b...; audio backend imported_ogg logged",
+    "web": "Playwright: opened Settings, cycled to 130%, reloaded, title persisted at 130%, zero console errors",
+    "ios": "r19 archive built and codesign-verified, not installed",
+    "limitations": [
+      "maximum scale is 130%",
+      "no screen-reader/assistive-technology support",
+      "no color-vision options or haptics",
+      "no human accessibility review; Gate 8 remains PARTIAL"
+    ],
+    "gate8_status": "PARTIAL",
+    "gate15_still_fail": true
+  }
+}

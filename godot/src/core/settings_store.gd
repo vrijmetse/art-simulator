@@ -2,9 +2,27 @@ class_name ArtSettings
 extends RefCounted
 
 const MAX_DAILY_LOG := 12
+const UI_SCALE_VALUES := ["100", "115", "130"]
+const UI_SCALE_DEFAULT := "100"
 
 static func sanitize_gfx_quality(val: Variant) -> String:
 	return "low" if String(val) == "low" else "high"
+
+static func sanitize_ui_scale(val: Variant) -> String:
+	var scale := ""
+	if typeof(val) != TYPE_NIL:
+		scale = str(val).strip_edges()
+	return scale if scale in UI_SCALE_VALUES else UI_SCALE_DEFAULT
+
+static func next_ui_scale(val: Variant) -> String:
+	var scale := sanitize_ui_scale(val)
+	var idx: int = UI_SCALE_VALUES.find(scale)
+	return String(UI_SCALE_VALUES[(idx + 1) % UI_SCALE_VALUES.size()])
+
+static func apply_ui_scale(window: Window, val: Variant) -> void:
+	if window == null:
+		return
+	window.content_scale_factor = float(sanitize_ui_scale(val)) / 100.0
 
 static func sanitize_daily_log(raw: Variant) -> Array:
 	var out: Array = []

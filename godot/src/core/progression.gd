@@ -6,6 +6,7 @@ const MajikanProfiles := preload("res://src/core/majikan_profiles.gd")
 const MajikanCall := preload("res://src/core/majikan_call.gd")
 const WishlistStory := preload("res://src/core/wishlist_story.gd")
 const ChoreEngine := preload("res://src/core/chore_engine.gd")
+const Certifications := preload("res://src/core/certifications.gd")
 
 const SKILL_KEYS := ["sweeping", "tidiness", "cooking", "laundry"]
 const SKILL_THRESHOLDS := [0, 30, 80, 160, 280]
@@ -85,6 +86,69 @@ const KOS_UPGRADES := {
 		"counter_event_id": "dilemma_mati_listrik",
 		"label_id": "Genset & Aki Mini Darurat",
 		"label_en": "Mini Generator & Backup Battery",
+	},
+	"rak_bumbu": {
+		"id": "rak_bumbu",
+		"cost_rp": 55000,
+		"energy_bonus": 5,
+		"mood_bonus": 3,
+		"tip_bonus_pct": 0.03,
+		"label_id": "Rak Bumbu Rapi (+5 Energi)",
+		"label_en": "Tidy Spice Rack (+5 Energy)",
+	},
+	"setrika_uap": {
+		"id": "setrika_uap",
+		"cost_rp": 130000,
+		"energy_bonus": 6,
+		"mood_bonus": 4,
+		"tip_bonus_pct": 0.04,
+		"label_id": "Setrika Uap Anti Kusut (+6 Energi)",
+		"label_en": "Steam Iron (+6 Energy)",
+	},
+	"pompa_air_mini": {
+		"id": "pompa_air_mini",
+		"cost_rp": 210000,
+		"energy_bonus": 8,
+		"mood_bonus": 5,
+		"tip_bonus_pct": 0.0,
+		"label_id": "Pompa Air Otomatis (+8 Energi)",
+		"label_en": "Automatic Water Pump (+8 Energy)",
+	},
+	"vacuum_genggam": {
+		"id": "vacuum_genggam",
+		"cost_rp": 450000,
+		"energy_bonus": 10,
+		"mood_bonus": 6,
+		"tip_bonus_pct": 0.04,
+		"label_id": "Vacuum Genggam Nirkabel (+10 Energi)",
+		"label_en": "Cordless Hand Vacuum (+10 Energy)",
+	},
+	"dapur_modular": {
+		"id": "dapur_modular",
+		"cost_rp": 500000,
+		"energy_bonus": 12,
+		"mood_bonus": 8,
+		"tip_bonus_pct": 0.05,
+		"label_id": "Dapur Modular Rapi (+12 Energi)",
+		"label_en": "Modular Kitchen (+12 Energy)",
+	},
+	"mesin_cuci_mini": {
+		"id": "mesin_cuci_mini",
+		"cost_rp": 650000,
+		"energy_bonus": 15,
+		"mood_bonus": 10,
+		"tip_bonus_pct": 0.06,
+		"label_id": "Mesin Cuci Mini Hemat (+15 Energi)",
+		"label_en": "Compact Washing Machine (+15 Energy)",
+	},
+	"kursi_pijat": {
+		"id": "kursi_pijat",
+		"cost_rp": 800000,
+		"energy_bonus": 18,
+		"mood_bonus": 15,
+		"tip_bonus_pct": 0.0,
+		"label_id": "Kursi Pijat Listrik (+18 Energi)",
+		"label_en": "Electric Massage Chair (+18 Energy)",
 	},
 }
 
@@ -182,13 +246,16 @@ static func create_player_save() -> Dictionary:
 			"cooking": 0,
 			"laundry": 0,
 		},
+		"practice_log": {},
 		"completed_shifts": 0,
 		"fired_count": 0,
 		"total_earnings_rp": 0,
 		"gfx_quality": "high",
+		"ui_scale": "100",
 		"weather_fx": true,
 		"muted": false,
 		"bgm_enabled": true,
+		"reduce_motion": false,
 		"unlocked_wishlist": [],
 		"unlocked_investments": [],
 		"unlocked_clues": [],
@@ -197,10 +264,17 @@ static func create_player_save() -> Dictionary:
 		"kos_decor_layout": {},
 		"hired_agency_arts": [],
 		"seen_chapters": [],
+		"chapter_choices": {},
+		"claimed_certifications": [],
 		"tutorial_step": 0,
 		"login_streak": 0,
 		"last_login_date": "",
 		"streak_claimed_date": "",
+		"board_day": 1,
+		"board_cycles": 0,
+		"board_claimed_date": "",
+		"board_track": "",
+		"board_marks": "",
 		"daily_missions": {},
 		"unlocked_badges": [],
 		"shift_boost_count": 0,
@@ -223,8 +297,26 @@ static func create_player_save() -> Dictionary:
 		"takjil_claimed_day": 0,
 		"remittance_sent_rp": 0,
 		"remittance_deadline_day": 10,
+		"remittance_completed_day": 0,
+		"letters_seen_count": 0,
+		"letters_replied": {},
 		"courier_orders": [],
 		"debt_book": [],
+		"warung_kasbon_day": 0,
+		"career_office_day": 0,
+		"market_day": 0,
+		"market_purchases": {},
+		"garden_plots": [
+			{"crop_id": "", "water": 0, "watered_day": 0},
+			{"crop_id": "", "water": 0, "watered_day": 0},
+			{"crop_id": "", "water": 0, "watered_day": 0},
+			{"crop_id": "", "water": 0, "watered_day": 0},
+		],
+		"community_fund_rp": 0,
+		"community_donated_day": 0,
+		"community_notice_day": 0,
+		"community_tier_awarded": 0,
+		"seasonal_event_day": 0,
 		"kasbon_xp_day": 0,
 		"cycle_shifts_worked": 0,
 		"rest_only_streak": 0,
@@ -295,6 +387,7 @@ static func get_max_energy(save: Dictionary) -> int:
 	for uid in ups:
 		if KOS_UPGRADES.has(uid):
 			total += int(KOS_UPGRADES[uid]["energy_bonus"])
+	total += Certifications.get_energy_bonus(save)
 	return total
 
 static func get_mood_bonus(save: Dictionary) -> int:
@@ -329,6 +422,7 @@ static func get_tip_bonus_multiplier(save: Dictionary) -> float:
 	for uid in ups:
 		if KOS_UPGRADES.has(uid):
 			bonus += float(KOS_UPGRADES[uid]["tip_bonus_pct"])
+	bonus += Certifications.get_tip_bonus_pct(save)
 	return bonus
 
 static func buy_kos_upgrade(save: Dictionary, upgrade_id: String) -> Dictionary:
@@ -372,6 +466,19 @@ static func select_job_tier(save: Dictionary, tier_id: String, enforce_challenge
 	var nxt := save.duplicate(true)
 	nxt["active_tier_id"] = tier_id
 	nxt["active_profile_id"] = prof_id
+	return {"ok": true, "reason": "", "save": nxt}
+
+static func select_employer_profile(save: Dictionary, profile_id: String) -> Dictionary:
+	var profile := MajikanProfiles.get_profile(profile_id)
+	if profile.is_empty():
+		return {"ok": false, "reason": "unknown_profile", "save": save}
+	var tier_id := String(profile.get("tier_id", ""))
+	if tier_id != String(save.get("active_tier_id", "kamar_kos")):
+		return {"ok": false, "reason": "wrong_tier", "save": save}
+	if not CareerTiers.can_access_tier(tier_id, int(save.get("xp", 0))):
+		return {"ok": false, "reason": "tier_locked", "save": save}
+	var nxt := save.duplicate(true)
+	nxt["active_profile_id"] = String(profile.get("id", profile_id))
 	return {"ok": true, "reason": "", "save": nxt}
 
 static func evaluate_shift_quality_challenges(save_dict: Dictionary, shift_result: Dictionary) -> Dictionary:
@@ -526,6 +633,216 @@ const SUPPLY_SHOP_ITEMS := {
 		"label_en": "Meal & Pantry Box",
 		"desc_id": "+55 Energi & +20% Semangat penuh nutrisi.",
 		"desc_en": "+55 Energy & +20% Mood full meal pack.",
+	},
+	"teh_hangat": {
+		"id": "teh_hangat",
+		"cost_rp": 6000,
+		"energy_gain": 12,
+		"mood_gain": 6,
+		"label_id": "Teh Melati Hangat",
+		"label_en": "Warm Jasmine Tea",
+		"desc_id": "Secangkir teh hangat untuk menenangkan pikiran.",
+		"desc_en": "A warm cup of tea to settle the mind.",
+	},
+	"roti_bakar": {
+		"id": "roti_bakar",
+		"cost_rp": 9000,
+		"energy_gain": 16,
+		"mood_gain": 6,
+		"label_id": "Roti Bakar Margarin",
+		"label_en": "Buttered Toast",
+		"desc_id": "Roti bakar hangat dengan wangi margarin.",
+		"desc_en": "Warm toast with the scent of margarine.",
+	},
+	"pisang": {
+		"id": "pisang",
+		"cost_rp": 7500,
+		"energy_gain": 15,
+		"mood_gain": 5,
+		"label_id": "Sisir Pisang",
+		"label_en": "Bunch of Bananas",
+		"desc_id": "Pisang matang untuk bekal cepat.",
+		"desc_en": "Ripe bananas for a quick snack.",
+	},
+	"telur_rebus": {
+		"id": "telur_rebus",
+		"cost_rp": 10000,
+		"energy_gain": 20,
+		"mood_gain": 6,
+		"label_id": "Telur Rebus",
+		"label_en": "Boiled Eggs",
+		"desc_id": "Telur rebus sederhana, mengenyangkan.",
+		"desc_en": "Simple, filling boiled eggs.",
+	},
+	"nasi_ayam": {
+		"id": "nasi_ayam",
+		"cost_rp": 26000,
+		"energy_gain": 46,
+		"mood_gain": 14,
+		"label_id": "Nasi Ayam Kampung",
+		"label_en": "Free-Range Chicken Rice",
+		"desc_id": "Nasi hangat dengan ayam kampung dan sambal.",
+		"desc_en": "Warm rice with free-range chicken and sambal.",
+	},
+	"soto_kampung": {
+		"id": "soto_kampung",
+		"cost_rp": 24000,
+		"energy_gain": 40,
+		"mood_gain": 12,
+		"label_id": "Soto Kampung",
+		"label_en": "Village Soto",
+		"desc_id": "Kuah soto gurih untuk hari yang panjang.",
+		"desc_en": "A savory soto broth for a long day.",
+	},
+	"es_kelapa": {
+		"id": "es_kelapa",
+		"cost_rp": 13000,
+		"energy_gain": 18,
+		"mood_gain": 12,
+		"label_id": "Es Kelapa Muda",
+		"label_en": "Young Coconut Cooler",
+		"desc_id": "Segar dan manis alami.",
+		"desc_en": "Fresh, with natural sweetness.",
+	},
+	"kopi_susu_botol": {
+		"id": "kopi_susu_botol",
+		"cost_rp": 11000,
+		"energy_gain": 21,
+		"mood_gain": 8,
+		"label_id": "Kopi Susu Botol",
+		"label_en": "Bottled Milk Coffee",
+		"desc_id": "Kopi susu dingin untuk menambah semangat.",
+		"desc_en": "Chilled milk coffee to lift your spirits.",
+	},
+	"teh_kotak": {
+		"id": "teh_kotak",
+		"cost_rp": 8000,
+		"energy_gain": 15,
+		"mood_gain": 6,
+		"label_id": "Teh Kotak",
+		"label_en": "Boxed Tea",
+		"desc_id": "Teh manis praktis untuk dibawa bekerja.",
+		"desc_en": "A handy sweet tea for work.",
+	},
+	"air_jahe": {
+		"id": "air_jahe",
+		"cost_rp": 9000,
+		"energy_gain": 17,
+		"mood_gain": 8,
+		"label_id": "Air Jahe Hangat",
+		"label_en": "Warm Ginger Drink",
+		"desc_id": "Jahe hangat yang menghangatkan badan.",
+		"desc_en": "Warm ginger that chases away the chill.",
+	},
+	"bubur_kacang": {
+		"id": "bubur_kacang",
+		"cost_rp": 12000,
+		"energy_gain": 24,
+		"mood_gain": 9,
+		"label_id": "Bubur Kacang Hijau",
+		"label_en": "Mung Bean Porridge",
+		"desc_id": "Manis, lembut, dan mengenyangkan.",
+		"desc_en": "Sweet, soft and filling.",
+	},
+	"buah_potong": {
+		"id": "buah_potong",
+		"cost_rp": 16000,
+		"energy_gain": 20,
+		"mood_gain": 12,
+		"label_id": "Buah Potong Segar",
+		"label_en": "Fresh Cut Fruit",
+		"desc_id": "Potongan buah segar untuk tubuh yang lelah.",
+		"desc_en": "Fresh fruit for a tired body.",
+	},
+	"suplemen_vitamin": {
+		"id": "suplemen_vitamin",
+		"cost_rp": 27000,
+		"energy_gain": 35,
+		"mood_gain": 16,
+		"label_id": "Paket Vitamin Harian",
+		"label_en": "Daily Vitamin Pack",
+		"desc_id": "Vitamin lengkap untuk minggu yang padat.",
+		"desc_en": "Complete vitamins for a busy week.",
+	},
+	"jamu_kunyit": {
+		"id": "jamu_kunyit",
+		"cost_rp": 14000,
+		"energy_gain": 16,
+		"mood_gain": 12,
+		"label_id": "Jamu Kunyit Asam",
+		"label_en": "Turmeric Tamarind Tonic",
+		"desc_id": "Jamu segar khas kampung.",
+		"desc_en": "A fresh village-style herbal tonic.",
+	},
+	"sabun_mandi": {
+		"id": "sabun_mandi",
+		"cost_rp": 14000,
+		"energy_gain": 0,
+		"mood_gain": 12,
+		"label_id": "Sabun Mandi Wangi",
+		"label_en": "Fragrant Body Wash",
+		"desc_id": "Mandi air hangat dan sabun wangi memulihkan tenaga.",
+		"desc_en": "A warm shower and fragrant soap restore your energy.",
+	},
+	"sampo": {
+		"id": "sampo",
+		"cost_rp": 16000,
+		"energy_gain": 0,
+		"mood_gain": 14,
+		"label_id": "Sampo Daun Mint",
+		"label_en": "Mint Leaf Shampoo",
+		"desc_id": "Rambut bersih, kepala terasa ringan.",
+		"desc_en": "Clean hair and a lighter, refreshed head.",
+	},
+	"pasta_gigi": {
+		"id": "pasta_gigi",
+		"cost_rp": 12000,
+		"energy_gain": 0,
+		"mood_gain": 10,
+		"label_id": "Pasta Gigi Herbal",
+		"label_en": "Herbal Toothpaste",
+		"desc_id": "Senyum segar di awal dan akhir hari.",
+		"desc_en": "A fresh smile to start and end the day.",
+	},
+	"pewangi_ruangan": {
+		"id": "pewangi_ruangan",
+		"cost_rp": 15000,
+		"energy_gain": 0,
+		"mood_gain": 15,
+		"label_id": "Pewangi Ruangan",
+		"label_en": "Room Freshener",
+		"desc_id": "Wangi melati untuk kamar yang nyaman.",
+		"desc_en": "Jasmine scent for a comfortable room.",
+	},
+	"pembersih_kaca": {
+		"id": "pembersih_kaca",
+		"cost_rp": 17000,
+		"energy_gain": 0,
+		"mood_gain": 16,
+		"label_id": "Pembersih Kaca",
+		"label_en": "Glass Cleaner",
+		"desc_id": "Jendela bening membuat kamar terasa lapang.",
+		"desc_en": "Clear windows make the room feel lighter.",
+	},
+	"bantal_baru": {
+		"id": "bantal_baru",
+		"cost_rp": 45000,
+		"energy_gain": 0,
+		"mood_gain": 28,
+		"label_id": "Bantal Baru",
+		"label_en": "New Pillow",
+		"desc_id": "Tidur lebih nyenyak setelah seharian bekerja.",
+		"desc_en": "Sleep more soundly after a long working day.",
+	},
+	"lampu_meja": {
+		"id": "lampu_meja",
+		"cost_rp": 50000,
+		"energy_gain": 0,
+		"mood_gain": 24,
+		"label_id": "Lampu Meja Hangat",
+		"label_en": "Warm Desk Lamp",
+		"desc_id": "Cahaya lembut untuk malam yang tenang.",
+		"desc_en": "Soft light for a quiet evening.",
 	},
 }
 

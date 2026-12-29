@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b4a'/%3E%3Cpath d='M14 30 32 16l18 14v20H14z' fill='%23fffaf0'/%3E%3Crect x='28' y='34' width='8' height='16' fill='%231f6b4a'/%3E%3C/svg%3E">
+  <title>Delete your ART Simulator account / Hapus akun ART Simulator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #2b2018;
+      --muted: #5c4a3a;
+      --paper: #fffaf0;
+      --panel: #f6ead6;
+      --line: #c9b79c;
+      --green: #1f6b4a;
+      --green-soft: #e3f1e7;
+      --red: #9f2f20;
+      --red-soft: #fbe8e2;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: #efe3cf;
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      width: min(100% - 32px, 760px);
+      margin: 32px auto;
+      padding: clamp(20px, 5vw, 44px);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 18px 48px rgba(60, 43, 25, 0.16);
+    }
+    h1 { margin: 0 0 4px; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; }
+    h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.25; }
+    p { margin: 0 0 12px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 22px; font-weight: 700; }
+    .lead { font-size: 17px; }
+    .id { color: var(--muted); }
+    .panel {
+      margin: 18px 0;
+      padding: 16px 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .panel h2 { font-size: 18px; }
+    .panel ul { margin: 6px 0 0; padding-left: 22px; }
+    .panel li { margin: 4px 0; }
+    .status {
+      min-height: 24px;
+      margin: 16px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 650;
+    }
+    .status:empty { display: none; }
+    .status.ok { background: var(--green-soft); border-color: #a8cdb4; color: #145237; }
+    .status.error { background: var(--red-soft); border-color: #dfb2a8; color: #7e2419; }
+    label { display: block; margin: 14px 0 6px; font-weight: 700; }
+    input[type="email"], input[type="password"] {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      font: inherit;
+    }
+    input:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid #146b95;
+      outline-offset: 3px;
+    }
+    button {
+      min-height: 48px;
+      margin: 16px 0 0;
+      padding: 10px 18px;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: var(--green);
+      color: #fff;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #16563b; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+    button.secondary:hover:not(:disabled) { background: var(--panel); }
+    button.danger { background: var(--red); }
+    button.danger:hover:not(:disabled) { background: #7e2419; }
+    .check {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin: 18px 0 4px;
+      font-weight: 650;
+    }
+    .check input { width: 22px; height: 22px; flex: 0 0 22px; margin-top: 2px; }
+    .warning { color: #7e2419; font-weight: 700; }
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .row button { margin-top: 12px; }
+    hr { margin: 22px 0; border: 0; border-top: 1px solid var(--line); }
+    footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    footer p { margin-bottom: 8px; }
+    #support-contact { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">ART Simulator · Privacy &amp; Data</p>
+    <h1 id="page-title" tabindex="-1">Delete your ART Simulator account</h1>
+    <p class="subtitle" lang="id">Hapus akun ART Simulator Anda</p>
+
+    <p class="lead">
+      This page permanently deletes your ART Simulator online account and the data held by its live service.
+      You can also delete the account inside the game under <strong>Menu → Settings → Account &amp; Cloud</strong>.
+    </p>
+    <p class="lead id" lang="id">
+      Halaman ini menghapus akun daring ART Simulator Anda secara permanen beserta data yang disimpan layanan.
+      Akun juga dapat dihapus di dalam game melalui <strong>Menu → Pengaturan → Akun &amp; Cloud</strong>.
+    </p>
+
+    <section class="panel" aria-labelledby="what-deleted">
+      <h2 id="what-deleted">What is deleted / Yang dihapus</h2>
+      <ul>
+        <li>Online account, sign-in sessions and email/display name.</li>
+        <li>Cloud save, leaderboard entry, account analytics and purchase/entitlement records held by this service.</li>
+        <li>Akun daring, sesi masuk, nama surel/nama panggilan, simpanan awan, entri papan peringkat, analitik akun, serta catatan pembelian/hak milik di layanan ini.</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="what-stays">
+      <h2 id="what-stays">What is not deleted / Yang tidak dihapus</h2>
+      <ul>
+        <li>The local save on this device. Remove it in the game or by clearing the app's data.</li>
+        <li>Records that Google Play or Apple keeps under their own store policies.</li>
+        <li>Simpanan lokal di perangkat ini. Hapus melalui game atau dengan menghapus data aplikasi.</li>
+        <li>Catatan yang disimpan Google Play atau Apple sesuai kebijakan tokonya masing-masing.</li>
+      </ul>
+    </section>
+
+    <p><strong>Deletion is permanent and cannot be undone.</strong> / <strong>Penghapusan bersifat permanen dan tidak dapat dibatalkan.</strong></p>
+
+    <div id="message" class="status" role="status" aria-live="polite"></div>
+
+    <form id="sign-in-form" method="post" action="/v1/auth/login">
+      <h2>1. Sign in / 1. Masuk</h2>
+      <p>Sign in with the account email and password so we can confirm the account belongs to you.</p>
+      <p class="id">Masuk dengan email dan kata sandi akun agar kami dapat memastikan akun itu milik Anda.</p>
+
+      <label for="email">Email / Surel</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+
+      <label for="password">Password / Kata sandi</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+      <button id="sign-in-button" type="submit">Sign in / Masuk</button>
+    </form>
+
+    <section id="account-step" aria-labelledby="step-two-title" hidden>
+      <h2 id="step-two-title" tabindex="-1">2. Download or delete / 2. Unduh atau hapus</h2>
+      <p>Signed in as <strong id="account-email"></strong>.</p>
+      <p class="id">Masuk sebagai <strong id="account-email-id"></strong>.</p>
+
+      <div class="row">
+        <button id="export-button" class="secondary" type="button">Download my data (JSON) / Unduh data saya (JSON)</button>
+      </div>
+      <p class="id">Unduhan berisi data akun, simpanan awan, pembelian, hak milik, dan jumlah peristiwa analitik yang terkait dengan akun ini.</p>
+
+      <hr>
+
+      <label for="confirm-password">Re-enter your password / Masukkan ulang kata sandi</label>
+      <input id="confirm-password" name="confirm_password" type="password" autocomplete="current-password">
+
+      <label class="check" for="confirm-delete">
+        <input id="confirm-delete" type="checkbox">
+        <span>
+          I understand that deleting this account permanently removes the online account and its linked data.
+          <span class="id">Saya memahami bahwa menghapus akun ini akan menghapus akun daring beserta data terkait secara permanen.</span>
+        </span>
+      </label>
+
+      <div class="warning">This action cannot be undone. / Tindakan ini tidak dapat dibatalkan.</div>
+
+      <div class="row">
+        <button id="delete-account" class="danger" type="button" disabled>Delete account permanently / Hapus akun secara permanen</button>
+        <button id="cancel-button" class="secondary" type="button">Cancel / Batal</button>
+      </div>
+    </section>
+
+    <section id="done-step" aria-labelledby="done-title" hidden>
+      <h2 id="done-title" tabindex="-1">Account deleted / Akun dihapus</h2>
+      <p>The online account and linked service data have been deleted. You have been signed out.</p>
+      <p class="id">Akun daring dan data layanan terkait telah dihapus. Anda telah dikeluarkan dari akun.</p>
+      <p>The local save on this device was not removed. You can close this page.</p>
+      <p class="id">Simpanan lokal di perangkat ini tidak dihapus. Anda dapat menutup halaman ini.</p>
+    </section>
+
+    <footer>
+      <p>Need help signing in or exercising another privacy right? Contact: <span id="support-contact">{{SUPPORT_CONTACT}}</span></p>
+      <p>Jangan pernah mengirim kata sandi melalui email atau formulir dukungan. / Never send your password to support.</p>
+      <p>This page uses the same-origin ART live-ops API. A production operator must publish it over HTTPS with a real support contact, link it from the store listing and privacy policy, and verify the deletion SLA.</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var byId = function (id) { return document.getElementById(id); };
+      var message = byId("message");
+      var signInForm = byId("sign-in-form");
+      var signInButton = byId("sign-in-button");
+      var accountStep = byId("account-step");
+      var doneStep = byId("done-step");
+      var exportButton = byId("export-button");
+      var deleteButton = byId("delete-account");
+      var cancelButton = byId("cancel-button");
+      var confirmPassword = byId("confirm-password");
+      var confirmDelete = byId("confirm-delete");
+      var state = { token: "", email: "" };
+
+      function setMessage(text, kind) {
+        message.textContent = text || "";
+        message.className = "status" + (kind ? " " + kind : "");
+      }
+
+      function messageFor(payload, fallback) {
+        var code = payload && payload.error ? String(payload.error) : "";
+        if (code === "invalid_credentials") {
+          return "Email or password is incorrect. / Email atau kata sandi salah.";
+        }
+        if (code === "invalid_password") {
+          return "That password is incorrect. / Kata sandi itu salah.";
+        }
+        if (code === "rate_limited") {
+          return "Too many attempts. Wait a minute and try again. / Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi.";
+        }
+        if (code) {
+          return (fallback || "The request could not be completed. / Permintaan tidak dapat diselesaikan.") + " (" + code + ")";
+        }
+        return fallback || "The request could not be completed. / Permintaan tidak dapat diselesaikan.";
+      }
+
+      async function callApi(path, options) {
+        var response;
+        try {
+          response = await fetch(path, Object.assign({ credentials: "same-origin" }, options || {}));
+        } catch (error) {
+          return { ok: false, status: 0, payload: { error: "network" } };
+        }
+        var payload = {};
+        try { payload = await response.json(); } catch (error) { payload = {}; }
+        return { ok: response.ok, status: response.status, payload: payload };
+      }
+
+      function updateDeleteState() {
+        deleteButton.disabled = !confirmDelete.checked;
+      }
+
+      confirmDelete.addEventListener("change", updateDeleteState);
+      updateDeleteState();
+
+      signInForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!signInForm.reportValidity()) {
+          return;
+        }
+        var email = byId("email").value.trim();
+        var password = byId("password").value;
+        setMessage("Signing in… / Masuk…", "");
+        signInButton.disabled = true;
+        signInButton.textContent = "Signing in… / Masuk…";
+        var result = await callApi("/v1/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        signInButton.disabled = false;
+        signInButton.textContent = "Sign in / Masuk";
+        if (!result.ok || !result.payload.token) {
+          setMessage(messageFor(result.payload, "We could not sign you in. / Kami tidak dapat memproses masuk."), "error");
+          return;
+        }
+        state.token = String(result.payload.token);
+        state.email = result.payload.user && result.payload.user.email ? String(result.payload.user.email) : email;
+        byId("password").value = "";
+        byId("account-email").textContent = state.email;
+        byId("account-email-id").textContent = state.email;
+        signInForm.hidden = true;
+        accountStep.hidden = false;
+        setMessage("Signed in. Download a copy of your data if you want one, then confirm deletion. / Sudah masuk. Unduh salinan data bila perlu, lalu konfirmasi penghapusan.", "ok");
+        byId("step-two-title").focus();
+      });
+
+      exportButton.addEventListener("click", async function () {
+        if (!state.token) {
+          setMessage("Your sign-in has ended. Start again. / Sesi masuk berakhir. Mulai lagi.", "error");
+          return;
+        }
+        setMessage("Preparing your data export… / Menyiapkan unduhan data…", "");
+        exportButton.disabled = true;
+        var response = await fetch("/v1/me/export", {
+          method: "GET",
+          headers: { "Authorization": "Bearer " + state.token, "Accept": "application/json" },
+          credentials: "same-origin"
+        });
+        exportButton.disabled = false;
+        if (!response.ok) {
+          var payload = {};
+          try { payload = await response.json(); } catch (error) { payload = {}; }
+          setMessage(messageFor(payload, "We could not prepare the export. / Kami tidak dapat menyiapkan unduhan."), "error");
+          return;
+        }
+        var data = await response.json();
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "art-simulator-account-export.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        setMessage("Download started. The file contains the account, cloud save, purchases, entitlements and analytics count. / Unduhan dimulai.", "ok");
+      });
+
+      deleteButton.addEventListener("click", async function () {
+        if (!state.token) {
+          setMessage("Your sign-in has ended. Start again. / Sesi masuk berakhir. Mulai lagi.", "error");
+          return;
+        }
+        if (!confirmDelete.checked) {
+          setMessage("Tick the confirmation first. / Centang konfirmasi terlebih dahulu.", "error");
+          return;
+        }
+        if (!confirmPassword.value) {
+          setMessage("Re-enter your password to confirm. / Masukkan ulang kata sandi untuk konfirmasi.", "error");
+          confirmPassword.focus();
+          return;
+        }
+        setMessage("Deleting your account… / Menghapus akun…", "");
+        deleteButton.disabled = true;
+        deleteButton.textContent = "Deleting… / Menghapus…";
+        var result = await callApi("/v1/account/delete", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": "Bearer " + state.token
+          },
+          body: JSON.stringify({ password: confirmPassword.value })
+        });
+        deleteButton.textContent = "Delete account permanently / Hapus akun secara permanen";
+        if (!result.ok || !result.payload.deleted) {
+          updateDeleteState();
+          setMessage(messageFor(result.payload, "We could not delete the account. Nothing was changed. / Akun tidak dapat dihapus. Tidak ada yang berubah."), "error");
+          if (result.status === 401) {
+            state.token = "";
+          }
+          return;
+        }
+        state.token = "";
+        state.email = "";
+        confirmPassword.value = "";
+        confirmDelete.checked = false;
+        updateDeleteState();
+        accountStep.hidden = true;
+        doneStep.hidden = false;
+        setMessage("", "");
+        byId("done-title").focus();
+      });
+
+      cancelButton.addEventListener("click", async function () {
+        if (state.token) {
+          await callApi("/v1/auth/logout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json", "Authorization": "Bearer " + state.token },
+            body: "{}"
+          });
+        }
+        state.token = "";
+        state.email = "";
+        confirmPassword.value = "";
+        confirmDelete.checked = false;
+        updateDeleteState();
+        accountStep.hidden = true;
+        signInForm.hidden = false;
+        setMessage("Signed out. No changes were made. / Telah keluar. Tidak ada perubahan.", "ok");
+        byId("email").focus();
+      });
+    })();
+  </script>
+</body>
+</html>

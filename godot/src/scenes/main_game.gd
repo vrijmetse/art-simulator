@@ -1,5 +1,6 @@
 extends Node3D
 
+const UiScale := preload("res://src/core/ui_scale.gd")
 const I18n := preload("res://src/core/i18n.gd")
 const CareerTiers := preload("res://src/core/career_tiers.gd")
 const MajikanProfiles := preload("res://src/core/majikan_profiles.gd")
@@ -9,11 +10,13 @@ const Economy := preload("res://src/core/economy.gd")
 const Progression := preload("res://src/core/progression.gd")
 const SaveStore := preload("res://src/core/save_store.gd")
 const AudioSynth := preload("res://src/core/audio_synth.gd")
+const AdaptiveMusic := preload("res://src/core/adaptive_music.gd")
 const SceneVisuals := preload("res://src/core/scene_visuals.gd")
 const NpcRoster := preload("res://src/core/npc_roster.gd")
 const Neighborhood := preload("res://src/core/neighborhood.gd")
 const Atmosphere := preload("res://src/core/atmosphere.gd")
 const Settings := preload("res://src/core/settings_store.gd")
+const PadInput := preload("res://src/core/pad_input.gd")
 const StreetTraffic := preload("res://src/core/street_traffic.gd")
 const Portraits := preload("res://src/core/portraits.gd")
 const WishlistStory := preload("res://src/core/wishlist_story.gd")
@@ -33,8 +36,50 @@ const MajikanReviews := preload("res://src/core/majikan_reviews.gd")
 const ShareCard := preload("res://src/core/share_card.gd")
 const SideForaging := preload("res://src/core/side_foraging.gd")
 const StreetIncidents := preload("res://src/core/street_incidents.gd")
+const HomeActivities := preload("res://src/core/home_activities.gd")
+const AudioCatalog := preload("res://src/core/audio_catalog.gd")
+const AudioBank := preload("res://src/core/audio_bank.gd")
+const Certifications := preload("res://src/core/certifications.gd")
+const LiveOpsClient := preload("res://src/core/live_ops_client.gd")
+const AppInfo := preload("res://src/core/app_info.gd")
+const PrivacyCenter := preload("res://src/core/privacy_center.gd")
+const CharacterMotion := preload("res://src/core/character_motion.gd")
+const CharacterGestures := preload("res://src/core/character_gestures.gd")
 const PlayerControllerScene := preload("res://src/scenes/player_controller.gd")
 const ChoreHotspotScene := preload("res://src/scenes/chore_hotspot.gd")
+const PracticeGauge := preload("res://src/ui/practice_gauge.gd")
+const LaundrySortBoardScene := preload("res://src/ui/laundry_sort_board.gd")
+const FridgeSortBoardScene := preload("res://src/ui/fridge_sort_board.gd")
+const DustHuntBoardScene := preload("res://src/ui/dust_hunt_board.gd")
+const FoldSequenceBoardScene := preload("res://src/ui/fold_sequence_board.gd")
+const StainPickBoardScene := preload("res://src/ui/stain_pick_board.gd")
+const SpicePickBoardScene := preload("res://src/ui/spice_pick_board.gd")
+const CountBoardScene := preload("res://src/ui/count_board.gd")
+const SequenceSceneBoardScene := preload("res://src/ui/sequence_scene_board.gd")
+const EmoteWheelScene := preload("res://src/ui/emote_wheel.gd")
+const RetentionBoardScene := preload("res://src/ui/retention_board.gd")
+const EmoteReactions := preload("res://src/core/emote_reactions.gd")
+const NeighborSmallTalk := preload("res://src/core/neighbor_small_talk.gd")
+const PasarPagi := preload("res://src/core/pasar_pagi.gd")
+const MarketStage := preload("res://src/scenes/market_stage.gd")
+const MarketBoardScene := preload("res://src/ui/market_board.gd")
+const BalaiWarga := preload("res://src/core/balai_warga.gd")
+const SeasonalEvents := preload("res://src/core/seasonal_events.gd")
+const BalaiStage := preload("res://src/scenes/balai_warga_stage.gd")
+const BalaiBoardScene := preload("res://src/ui/balai_warga_board.gd")
+const TamanBibit := preload("res://src/core/taman_bibit.gd")
+const TamanBibitStage := preload("res://src/scenes/taman_bibit_stage.gd")
+const TamanBibitBoardScene := preload("res://src/ui/taman_bibit_board.gd")
+const WarungBuTini := preload("res://src/core/warung_bu_tini.gd")
+const WarungBuTiniStage := preload("res://src/scenes/warung_bu_tini_stage.gd")
+const WarungBuTiniBoardScene := preload("res://src/ui/warung_bu_tini_board.gd")
+const CareerOffice := preload("res://src/core/career_office.gd")
+const CareerOfficeStage := preload("res://src/scenes/career_office_stage.gd")
+const CareerOfficeBoardScene := preload("res://src/ui/career_office_board.gd")
+const VillageLetters := preload("res://src/core/village_letters.gd")
+const VillageLettersBoardScene := preload("res://src/ui/village_letters_board.gd")
+const SockMatchBoardScene := preload("res://src/ui/sock_match_board.gd")
+const CharacterLife := preload("res://src/scenes/character_life.gd")
 
 const CHORE_POSITIONS := {
 	"make_bed": Vector3(-0.75, 0.0, -0.95),
@@ -44,6 +89,43 @@ const CHORE_POSITIONS := {
 	"iron_laundry": Vector3(1.35, 0.0, 0.55),
 	"water_plants": Vector3(-1.45, 0.0, 0.95),
 }
+const GAMEPLAY_FOV := 68.0
+const TITLE_FOV := 38.0
+const HOME_HERO_FOV := 56.0
+const HOME_HERO_CAM_OFFSET := Vector3(2.0, 2.1, 2.62)
+const HOME_HERO_IDLE_SECONDS := 2.2
+const CONVERSATION_CAM_FOV := 50.0
+const CONVERSATION_CAM_DISTANCE := 2.45
+const CONVERSATION_CAM_HEIGHT := 1.62
+const CONVERSATION_CAM_LOOK_HEIGHT := 1.10
+const CONVERSATION_CAM_BLEND_RATE := 2.2
+const CHARACTER_GAZE_PLAYER_RANGE := 2.6
+const CHARACTER_GAZE_NPC_RANGE := 3.4
+
+const PHONE_APPS := [
+	{"id": "bank", "ic": "app_bank", "id_lbl": "Bank Desaku", "en_lbl": "Village Bank"},
+	{"id": "shop", "ic": "app_shop", "id_lbl": "Belanja", "en_lbl": "Supply Shop"},
+	{"id": "chat", "ic": "app_chat", "id_lbl": "Pesan & Telp", "en_lbl": "Messages"},
+	{"id": "calendar", "ic": "app_calendar", "id_lbl": "Kalender", "en_lbl": "Calendar"},
+	{"id": "reviews", "ic": "app_reviews", "id_lbl": "Ulasan", "en_lbl": "Reviews"},
+	{"id": "leaderboard", "ic": "app_leaderboard", "id_lbl": "Peringkat", "en_lbl": "Leaderboard"},
+	{"id": "career", "ic": "app_career", "id_lbl": "Karier", "en_lbl": "Career"},
+	{"id": "skills", "ic": "app_skills", "id_lbl": "Keahlian", "en_lbl": "Skills"},
+	{"id": "wardrobe", "ic": "app_wardrobe", "id_lbl": "Lemari", "en_lbl": "Wardrobe"},
+	{"id": "room", "ic": "app_room", "id_lbl": "Kamar", "en_lbl": "Room"},
+	{"id": "debt", "ic": "app_debt", "id_lbl": "Buku Kasbon", "en_lbl": "Debt Book"},
+	{"id": "log", "ic": "app_log", "id_lbl": "Catatan Harian", "en_lbl": "Daily Log"},
+	{"id": "dreams", "ic": "app_dreams", "id_lbl": "Impian ART", "en_lbl": "Dreams"},
+	{"id": "business", "ic": "app_business", "id_lbl": "Usaha", "en_lbl": "Business"},
+	{"id": "story", "ic": "app_story", "id_lbl": "Buku Cerita", "en_lbl": "Story Book"},
+	{"id": "letters", "ic": "app_letters", "id_lbl": "Surat Kampung", "en_lbl": "Letters Home"},
+	{"id": "missions", "ic": "app_missions", "id_lbl": "Misi Harian", "en_lbl": "Missions"},
+	{"id": "achievements", "ic": "app_achievements", "id_lbl": "Prestasi", "en_lbl": "Achievements"},
+	{"id": "profile", "ic": "app_profile", "id_lbl": "Profil", "en_lbl": "Profile"},
+	{"id": "map", "ic": "app_map", "id_lbl": "Peta", "en_lbl": "Map"},
+	{"id": "guide", "ic": "app_guide", "id_lbl": "Panduan", "en_lbl": "Guide"},
+	{"id": "settings", "ic": "app_settings", "id_lbl": "Atur", "en_lbl": "Settings"},
+]
 
 @onready var stage_root: Node3D = $StageRoot
 @onready var hotspots_root: Node3D = $Hotspots
@@ -86,27 +168,30 @@ var _call_cooldown := 14.0
 var _shift_elapsed_s := 0.0
 var _phone_open := false
 
-var _wav_coin: AudioStreamWAV
-var _wav_ring: AudioStreamWAV
-var _wav_sweep: AudioStreamWAV
-var _wav_fanfare: AudioStreamWAV
-var _wav_buzz: AudioStreamWAV
-var _wav_bgm: AudioStreamWAV
-var _wav_rain: AudioStreamWAV
-var _wav_click: AudioStreamWAV
-var _wav_door: AudioStreamWAV
-var _wav_chore_tick: AudioStreamWAV
-var _wav_step: AudioStreamWAV
-var _wav_prayer: AudioStreamWAV
-var _wav_sleep: AudioStreamWAV
-var _wav_dish: AudioStreamWAV
-var _wav_sizzle: AudioStreamWAV
-var _wav_cloth: AudioStreamWAV
-var _wav_thunder: AudioStreamWAV
-var _wav_step_wet: AudioStreamWAV
-var _wav_rooster: AudioStreamWAV
-var _wav_cat: AudioStreamWAV
+var _wav_coin: AudioStream
+var _wav_ring: AudioStream
+var _wav_sweep: AudioStream
+var _wav_fanfare: AudioStream
+var _wav_buzz: AudioStream
+var _wav_bgm: AudioStream
+var _wav_rain: AudioStream
+var _wav_click: AudioStream
+var _wav_door: AudioStream
+var _wav_chore_tick: AudioStream
+var _wav_step: AudioStream
+var _wav_prayer: AudioStream
+var _wav_sleep: AudioStream
+var _wav_dish: AudioStream
+var _wav_sizzle: AudioStream
+var _wav_cloth: AudioStream
+var _wav_thunder: AudioStream
+var _wav_step_wet: AudioStream
+var _wav_rooster: AudioStream
+var _wav_cat: AudioStream
 var _cat_ambient_timer: float = 45.0
+var _small_talk_cd := 7.0
+var _small_talk_serial := 0
+var _small_talk_last: Dictionary = {}
 var _jemuran_state: Dictionary = {}
 var _jemuran_triggered_shift := false
 var _jemuran_node: Node3D = null
@@ -116,9 +201,21 @@ var _dilemma_triggered_shift := false
 var _photo_mode := false
 var _btn_photo: Button
 var _btn_photo_exit: Button
+var _music: Variant
 var _bgm_player: AudioStreamPlayer
 var _rain_player: AudioStreamPlayer
+var _ambience_player: AudioStreamPlayer
+var _layer_player: AudioStreamPlayer
+var _foley_player: AudioStreamPlayer
+var _voice_player: AudioStreamPlayer
 var _step_player: AudioStreamPlayer
+var _music_streams: Dictionary = {}
+var _ambience_streams: Dictionary = {}
+var _foley_cache: Dictionary = {}
+var _voice_cache: Dictionary = {}
+var _foley_cycle := 0
+var _ambient_foley_timer := 11.0
+var _last_voice_ms := 0
 var _audio_unlocked := false
 var _pending_story_tier := ""
 var _pending_level_unlocks: Array = []
@@ -126,6 +223,14 @@ var _shift_event: Dictionary = {}
 var _clock_accum := 0.0
 var _late_night_warned_day := 0
 var _cam_punch := 0.0
+var _home_idle_seconds := 0.0
+var _home_hero_blend := 0.0
+var _conversation_camera_npc: Variant = null
+var _conversation_camera_until_msec := 0
+var _conversation_camera_blend := 0.0
+var _conversation_cam_pos := Vector3.ZERO
+var _conversation_cam_look := Vector3.ZERO
+var _conversation_cam_fov := CONVERSATION_CAM_FOV
 var _last_prayer_id := ""
 var _is_sleeping := false
 var _tasks_collapsed := false
@@ -174,6 +279,7 @@ var _br_vbox: VBoxContainer
 var _stars_row: HBoxContainer
 var _safe_margins: Dictionary = {"left": 0.0, "top": 0.0, "right": 0.0, "bottom": 0.0}
 var _last_prompt_key := ""
+var _input_mode := "keyboard"
 var _last_dock_action_key := ""
 var _dlg_hbox: HBoxContainer
 var _ob_card: PanelContainer
@@ -185,8 +291,22 @@ var _dock_icons: Dictionary = {}
 var _dock_badges: Dictionary = {}
 var _spotlight_target_ctrl: Control
 var _active_slot := 1
+var _live_ops: ArtLiveOpsClient
+var _live_msg_label: Label
+var _live_url_edit: LineEdit
+var _live_email_edit: LineEdit
+var _live_name_edit: LineEdit
+var _live_password_edit: LineEdit
+var _live_delete_password: LineEdit
+var _live_flush_busy := false
 var _confirm_delete_slot := 0
 var _title_wrap: Control
+var _title_scrim: TextureRect
+var _title_brand: TextureRect
+var _title_hero_light: OmniLight3D
+var _title_camera_t := 0.0
+var _title_entrance_played := false
+var _brand_font: Font
 var _title_btn_continue: Button
 var _title_btn_new: Button
 var _title_btn_slots: Button
@@ -220,9 +340,9 @@ var _phone_os_bal: Label
 var _phone_os_clock: Label
 var _phone_os_body: VBoxContainer
 var _phone_os_app := "home"
+var _phone_skills_tab := "skills"
 var _phone_chat_tab := "group"
 var _phone_os_nav_back: Button
-var _phone_os_nav_home: Button
 var _phone_os_nav_close: Button
 var _ob_col_btns: Array = []
 var _courier_toast: PanelContainer
@@ -275,6 +395,49 @@ var _joy_base: Panel
 var _joy_knob: Panel
 var _joy_touch_idx := -1
 var _joy_active := false
+var _practice_backdrop: ColorRect
+var _practice_card: PanelContainer
+var _practice_header: PanelContainer
+var _practice_kicker: Label
+var _practice_badge: TextureRect
+var _practice_side: PanelContainer
+var _practice_side_kicker: Label
+var _practice_side_skill: Label
+var _practice_side_level: Label
+var _practice_side_bar: ProgressBar
+var _practice_side_next: Label
+var _practice_progress: ProgressBar
+var _practice_progress_label: Label
+var _practice_side_hint: Label
+var _practice_title: Label
+var _practice_subtitle: Label
+var _practice_meta: HFlowContainer
+var _practice_scroll: ScrollContainer
+var _practice_stage: VBoxContainer
+var _practice_feedback: Label
+var _practice_active := false
+var _practice_activity_id := ""
+var _practice_activity: Dictionary = {}
+var _practice_mechanic := ""
+var _practice_match_board: Control
+var _practice_dust_board: Control
+var _practice_fold_board: Control
+var _practice_stain_board: Control
+var _practice_spice_board: Control
+var _practice_count_board: Control
+var _practice_scene_board: Control
+var _emote_wheel: Control
+var _btn_emote: Button
+var _emote_open := false
+var _emote_was_movement_locked := false
+var _practice_round_index := 0
+var _practice_round_count := 0
+var _practice_state: Dictionary = {}
+var _practice_buttons: Array = []
+var _practice_bar: Variant
+var _practice_bar_label: Label
+var _practice_from_phone := false
+var _practice_close_btn: Button
 
 var _capture_path := ""
 var _capture_shift := false
@@ -288,6 +451,8 @@ var _frame_cnt := 0
 var _captured := false
 
 func _ready() -> void:
+	PadInput.ensure_native_actions()
+	_input_mode = "keyboard" if _show_keyboard_hints() else "touch"
 	_npcs_root = Node3D.new()
 	_npcs_root.name = "NPCs"
 	add_child(_npcs_root)
@@ -298,32 +463,36 @@ func _ready() -> void:
 
 	_build_rain_particles()
 
-	_wav_coin = AudioSynth.make_coin_chime()
-	_wav_ring = AudioSynth.make_phone_ring()
-	_wav_sweep = AudioSynth.make_broom_sweep()
-	_wav_fanfare = AudioSynth.make_level_up_fanfare()
-	_wav_buzz = AudioSynth.make_warning_buzz()
-	_wav_bgm = AudioSynth.make_cozy_bgm_loop()
-	_wav_rain = AudioSynth.make_rain_loop()
-	_wav_click = AudioSynth.make_ui_click()
-	_wav_door = AudioSynth.make_door_chime()
-	_wav_chore_tick = AudioSynth.make_chore_tick()
-	_wav_step = AudioSynth.make_footstep_tick()
-	_wav_prayer = AudioSynth.make_prayer_chime()
-	_wav_sleep = AudioSynth.make_sleep_lullaby()
-	_wav_dish = AudioSynth.make_dish_splash()
-	_wav_sizzle = AudioSynth.make_wok_sizzle()
-	_wav_cloth = AudioSynth.make_cloth_snap()
-	_wav_thunder = AudioSynth.make_thunder_rumble()
-	_wav_step_wet = AudioSynth.make_wet_footstep()
-	_wav_rooster = AudioSynth.make_rooster_crow()
-	_wav_cat = AudioSynth.make_cat_meow()
+	_wav_coin = AudioBank.legacy_stream("_wav_coin")
+	_wav_ring = AudioBank.legacy_stream("_wav_ring")
+	_wav_sweep = AudioBank.legacy_stream("_wav_sweep")
+	_wav_fanfare = AudioBank.legacy_stream("_wav_fanfare")
+	_wav_buzz = AudioBank.legacy_stream("_wav_buzz")
+	_music = AdaptiveMusic.new()
+	_music.name = "AdaptiveMusic"
+	add_child(_music)
+	_music_streams = _music.get_base_streams()
+	_wav_bgm = _music_streams.get("cozy", null)
+	_ambience_streams = {}
+	for raw_amb_id in AudioSynth.get_ambience_ids():
+		var amb_id := String(raw_amb_id)
+		_ambience_streams[amb_id] = AudioBank.ambience_loop(amb_id)
+	_wav_rain = _ambience_streams.get("rain", null)
+	_wav_click = AudioBank.legacy_stream("_wav_click")
+	_wav_door = AudioBank.legacy_stream("_wav_door")
+	_wav_chore_tick = AudioBank.legacy_stream("_wav_chore_tick")
+	_wav_step = AudioBank.legacy_stream("_wav_step")
+	_wav_prayer = AudioBank.legacy_stream("_wav_prayer")
+	_wav_sleep = AudioBank.legacy_stream("_wav_sleep")
+	_wav_dish = AudioBank.legacy_stream("_wav_dish")
+	_wav_sizzle = AudioBank.legacy_stream("_wav_sizzle")
+	_wav_cloth = AudioBank.legacy_stream("_wav_cloth")
+	_wav_thunder = AudioBank.legacy_stream("_wav_thunder")
+	_wav_step_wet = AudioBank.legacy_stream("_wav_step_wet")
+	_wav_rooster = AudioBank.legacy_stream("_wav_rooster")
+	_wav_cat = AudioBank.legacy_stream("_wav_cat")
 
-	_bgm_player = AudioStreamPlayer.new()
-	_bgm_player.name = "BgmPlayer"
-	_bgm_player.stream = _wav_bgm
-	_bgm_player.volume_db = -18.0
-	add_child(_bgm_player)
+	_bgm_player = _music.get_active_player()
 
 	_rain_player = AudioStreamPlayer.new()
 	_rain_player.name = "RainPlayer"
@@ -331,11 +500,33 @@ func _ready() -> void:
 	_rain_player.volume_db = -22.0
 	add_child(_rain_player)
 
+	_ambience_player = AudioStreamPlayer.new()
+	_ambience_player.name = "AmbiencePlayer"
+	_ambience_player.volume_db = -27.0
+	add_child(_ambience_player)
+
+	_layer_player = AudioStreamPlayer.new()
+	_layer_player.name = "AmbienceLayerPlayer"
+	_layer_player.volume_db = -31.0
+	add_child(_layer_player)
+
+	_foley_player = AudioStreamPlayer.new()
+	_foley_player.name = "FoleyPlayer"
+	_foley_player.volume_db = -9.0
+	add_child(_foley_player)
+
+	_voice_player = AudioStreamPlayer.new()
+	_voice_player.name = "VoiceBarkPlayer"
+	_voice_player.volume_db = -16.0
+	add_child(_voice_player)
+
 	_step_player = AudioStreamPlayer.new()
 	_step_player.name = "StepPlayer"
 	_step_player.stream = _wav_step
 	_step_player.volume_db = -14.0
 	add_child(_step_player)
+	if OS.is_debug_build():
+		print("[ART audio] backend=%s imported_bank_assets=%d" % [AudioBank.backend_name(), AudioBank.imported_asset_paths().size()])
 
 	if player != null and not player.arrived_at_target.is_connected(_on_player_arrived):
 		player.arrived_at_target.connect(_on_player_arrived)
@@ -376,9 +567,13 @@ func _ready() -> void:
 	_save = Retention.evaluate_badges(_save)["save"]
 	_muted = bool(_save.get("muted", false))
 	_build_hud()
+	_live_ops = LiveOpsClient.new()
+	_live_ops.name = "LiveOpsClient"
+	add_child(_live_ops)
 	_apply_mobile_safe_area()
 	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	Settings.apply_graphics_quality(sun_light, world_env.environment if world_env != null else null, String(_save.get("gfx_quality", "high")))
+	_apply_ui_scale()
 
 	if _smoke_mode:
 		_run_headless_smoke_test()
@@ -480,9 +675,9 @@ func _apply_mobile_safe_area() -> void:
 		_tr_vbox.offset_right = -16.0 - pad_r
 		_tr_vbox.offset_top = 10.0 + pad_t
 		var is_port_hud := vp.x < vp.y
-		if _tr_row1 != null and _tr_row2 != null and _btn_map != null and _btn_photo != null and _btn_settings != null:
+		if _tr_row1 != null and _tr_row2 != null and _btn_map != null and _btn_photo != null and _btn_settings != null and _btn_emote != null:
 			var target_parent: Node = _tr_row2 if is_port_hud else _tr_row1
-			for hb in [_btn_map, _btn_photo, _btn_settings]:
+			for hb in [_btn_map, _btn_photo, _btn_emote, _btn_settings]:
 				if hb.get_parent() != target_parent:
 					if hb.get_parent() != null:
 						hb.get_parent().remove_child(hb)
@@ -547,8 +742,20 @@ func _apply_mobile_safe_area() -> void:
 				_title_br_info.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 				_title_br_info.grow_vertical = Control.GROW_DIRECTION_BEGIN
 				_title_br_info.offset_right = -24.0 - pad_r
-				_title_br_info.offset_top = 0.0
-				_title_br_info.offset_bottom = -20.0 - pad_b
+			_title_br_info.offset_top = 0.0
+			_title_br_info.offset_bottom = -20.0 - pad_b
+	if _title_brand != null:
+		_title_brand.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		if vp.x < vp.y:
+			_title_brand.offset_left = 16.0 + pad_l
+			_title_brand.offset_top = 16.0 + pad_t
+			_title_brand.offset_right = 216.0 + pad_l
+			_title_brand.offset_bottom = 157.0 + pad_t
+		else:
+			_title_brand.offset_left = 24.0 + pad_l
+			_title_brand.offset_top = 26.0 + pad_t
+			_title_brand.offset_right = 354.0 + pad_l
+			_title_brand.offset_bottom = 258.0 + pad_t
 	if _ob_card != null:
 		if vp.x < vp.y:
 			_ob_card.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -587,11 +794,44 @@ func _set_hud_focus_enabled(enabled: bool) -> void:
 func _t(id_str: String, en_str: String) -> String:
 	return en_str if _loc() == "en" else id_str
 
-func _play_sfx(wav: AudioStreamWAV) -> void:
+func _play_sfx(wav: AudioStream) -> void:
 	if _muted or _smoke_mode or not _audio_unlocked or wav == null or sfx == null:
 		return
 	sfx.stream = wav
 	sfx.play()
+
+func _play_foley(cue_id: String, db_level: float = -9.0) -> void:
+	if _muted or _smoke_mode or not _audio_unlocked or _foley_player == null:
+		return
+	if not _foley_cache.has(cue_id):
+		_foley_cache[cue_id] = AudioBank.foley(cue_id)
+	var stream := _foley_cache.get(cue_id, null) as AudioStream
+	if stream == null:
+		return
+	_foley_player.stream = stream
+	_foley_player.volume_db = db_level
+	_foley_player.play()
+
+func _play_voice_bark(speaker_id: String, mood: String = "neutral") -> void:
+	if _muted or _smoke_mode or not _audio_unlocked or _voice_player == null or speaker_id.is_empty() or speaker_id == "player":
+		return
+	if _voice_player.playing:
+		return
+	var now_ms := Time.get_ticks_msec()
+	if now_ms - _last_voice_ms < 180:
+		return
+	if not AudioCatalog.VOICE_PROFILES.has(speaker_id):
+		return
+	var mood_key := mood if mood in AudioCatalog.VOICE_MOODS else "neutral"
+	var cache_key := speaker_id + "|" + mood_key
+	if not _voice_cache.has(cache_key):
+		_voice_cache[cache_key] = AudioBank.voice_bark(speaker_id, mood_key)
+	var stream := _voice_cache.get(cache_key, null) as AudioStream
+	if stream == null:
+		return
+	_last_voice_ms = now_ms
+	_voice_player.stream = stream
+	_voice_player.play()
 
 func _get_player_portrait_tex(mood: String = "neutral") -> Texture2D:
 	return Portraits.get_player_portrait(
@@ -619,13 +859,14 @@ func _show_toast(msg: String, speaker_id: String = "", mood: String = "happy") -
 			_toast_portrait.visible = false
 	_toast_panel.visible = true
 	_toast_timer = 3.2
+	_play_voice_bark(speaker_id, mood)
 
 func _spawn_float_popup(world_pos: Vector3, text: String, col: Color = Color(0.98, 0.84, 0.28)) -> void:
 	if hud == null or cam == null or _smoke_mode:
 		return
 	var lbl := Label.new()
 	lbl.text = text
-	lbl.add_theme_font_size_override("font_size", 16)
+	lbl.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 	lbl.add_theme_color_override("font_color", col)
 	lbl.add_theme_color_override("font_outline_color", Color(0.06, 0.08, 0.10))
 	lbl.add_theme_constant_override("outline_size", 4)
@@ -634,6 +875,31 @@ func _spawn_float_popup(world_pos: Vector3, text: String, col: Color = Color(0.9
 	var scr := cam.unproject_position(world_pos)
 	lbl.position = scr - Vector2(60, 12)
 	_float_popups.append({"node": lbl, "elapsed": 0.0, "dur": 1.35, "start_y": lbl.position.y})
+
+func _spawn_speech_bubble(world_pos: Vector3, text: String, seconds: float = 3.2) -> void:
+	if hud == null or cam == null or _smoke_mode or text == "":
+		return
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.72, 0.52, 0.24, 0.92), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
+	var bubble_label := Label.new()
+	bubble_label.text = text
+	bubble_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bubble_label.custom_minimum_size = Vector2(220.0, 0.0)
+	bubble_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bubble_label.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	bubble_label.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+	panel.add_child(bubble_label)
+	hud.add_child(panel)
+	panel.reset_size()
+	var bubble_size := panel.get_combined_minimum_size()
+	var scr := cam.unproject_position(world_pos)
+	var vp := get_viewport().get_visible_rect().size
+	panel.position = Vector2(
+		clampf(scr.x - bubble_size.x * 0.5, 8.0, maxf(8.0, vp.x - bubble_size.x - 8.0)),
+		clampf(scr.y - bubble_size.y - 12.0, 8.0, maxf(8.0, vp.y - bubble_size.y - 8.0))
+	)
+	_float_popups.append({"node": panel, "elapsed": 0.0, "dur": seconds, "start_y": panel.position.y})
 
 func _burst_chore_sparkles(world_pos: Vector3) -> void:
 	if _smoke_mode or hotspots_root == null:
@@ -693,23 +959,111 @@ func _unlock_audio() -> void:
 
 func _sync_ambient_audio() -> void:
 	if _smoke_mode or _muted or not _audio_unlocked:
-		if _bgm_player != null and _bgm_player.playing:
-			_bgm_player.stop()
-		if _rain_player != null and _rain_player.playing:
-			_rain_player.stop()
+		for p_player in [_bgm_player, _ambience_player, _layer_player, _rain_player, _foley_player, _voice_player]:
+			if p_player != null and (p_player as AudioStreamPlayer).playing:
+				(p_player as AudioStreamPlayer).stop()
+		if _music != null:
+			_music.set_enabled(false)
 		return
 	var want_bgm := bool(_save.get("bgm_enabled", true))
-	if _bgm_player != null:
-		if want_bgm and not _bgm_player.playing:
-			_bgm_player.play()
-		elif not want_bgm and _bgm_player.playing:
-			_bgm_player.stop()
-	var want_rain := (_world_mode == "street" and _cur_weather == "hujan")
-	if _rain_player != null:
-		if want_rain and not _rain_player.playing:
-			_rain_player.play()
-		elif not want_rain and _rain_player.playing:
-			_rain_player.stop()
+	if _music != null:
+		if want_bgm:
+			_music.set_theme(_pick_music_theme_id())
+		_music.set_enabled(want_bgm)
+		if want_bgm:
+			_music.set_theme(_pick_music_theme_id())
+		_bgm_player = _music.get_active_player()
+	var ambience_ids := _pick_ambience_ids()
+	_sync_loop_player(_ambience_player, _ambience_streams.get(String(ambience_ids.get("base", "")), null), not String(ambience_ids.get("base", "")).is_empty())
+	_sync_loop_player(_layer_player, _ambience_streams.get(String(ambience_ids.get("layer", "")), null), not String(ambience_ids.get("layer", "")).is_empty())
+	var want_rain := ((_world_mode == "street" or _world_mode == "market" or _world_mode == "garden") and _cur_weather == "hujan")
+	_sync_loop_player(_rain_player, _wav_rain, want_rain)
+
+func _sync_loop_player(player: AudioStreamPlayer, stream: AudioStream, want: bool) -> void:
+	if player == null:
+		return
+	if not want or stream == null:
+		if player.playing:
+			player.stop()
+		return
+	var was_playing := player.playing
+	if player.stream != stream:
+		player.stream = stream
+		if was_playing:
+			player.play()
+	elif not was_playing:
+		player.play()
+
+func _pick_music_theme_id() -> String:
+	var title_active := (_title_wrap != null and _title_wrap.visible) or (_onboarding_wrap != null and _onboarding_wrap.visible)
+	var theme_id := "cozy"
+	if title_active:
+		theme_id = "title"
+	elif _in_shift or _world_mode == "shift":
+		theme_id = "work"
+	elif _cur_phase == "malam":
+		theme_id = "night"
+	elif _world_mode == "market" or _world_mode == "garden":
+		theme_id = "morning" if _cur_phase == "pagi" else "street"
+	elif _world_mode == "street":
+		theme_id = "street"
+	elif _cur_phase == "pagi":
+		theme_id = "morning"
+	return theme_id
+
+func _update_adaptive_music(ui_cover: bool) -> void:
+	if _music == null or not _audio_unlocked or _smoke_mode or _muted:
+		return
+	var bgm_on := bool(_save.get("bgm_enabled", true))
+	_music.set_enabled(bgm_on)
+	if not bgm_on:
+		return
+	_music.set_theme(_pick_music_theme_id())
+	var title_active := (_title_wrap != null and _title_wrap.visible) or (_onboarding_wrap != null and _onboarding_wrap.visible)
+	var energy := 0.25
+	var sparkle := 0.30
+	if title_active:
+		energy = 0.16
+		sparkle = 0.50
+	elif _in_shift or _world_mode == "shift":
+		energy = 1.0
+		sparkle = 0.42
+	elif _world_mode == "street" or _world_mode == "market" or _world_mode == "garden":
+		energy = 0.72 if _cur_phase != "malam" else 0.48
+		sparkle = 0.32 if _cur_weather != "hujan" else 0.24
+	elif _world_mode == "home" or _world_mode == "hall" or _world_mode == "warung" or _world_mode == "office":
+		var moving := player != null and player.velocity.length() > 0.15
+		energy = 0.42 if moving else 0.24
+		sparkle = clampf(0.28 + float(_save.get("mood", 50)) / 140.0, 0.28, 0.92)
+	if _photo_mode:
+		energy *= 0.55
+		sparkle *= 0.75
+	if ui_cover or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible):
+		energy *= 0.55
+		sparkle *= 0.70
+	_music.set_mix(energy, sparkle)
+	_bgm_player = _music.get_active_player()
+
+func _pick_ambience_ids() -> Dictionary:
+	if _title_wrap != null and _title_wrap.visible:
+		return {"base": "wind_breeze", "layer": ""}
+	if _onboarding_wrap != null and _onboarding_wrap.visible:
+		return {"base": "", "layer": "morning_birds"}
+	var base_id := "home_room"
+	if _world_mode == "shift" or _in_shift:
+		base_id = "shift_kitchen"
+	elif _world_mode == "street" or _world_mode == "market" or _world_mode == "garden":
+		base_id = "street_day"
+	var layer_id := "wind_breeze"
+	if _cur_weather == "hujan" and (_world_mode == "street" or _world_mode == "market" or _world_mode == "garden"):
+		layer_id = "wind_breeze"
+	elif _cur_phase == "pagi":
+		layer_id = "morning_birds"
+	elif _cur_phase == "malam":
+		layer_id = "night_crickets"
+	elif _cur_phase == "sore":
+		layer_id = "evening_cicadas"
+	return {"base": base_id, "layer": layer_id}
 
 func _refresh_atmosphere() -> void:
 	var day := int(_save.get("day", 1))
@@ -717,15 +1071,16 @@ func _refresh_atmosphere() -> void:
 	_cur_phase = LifeRhythm.get_phase_from_minutes(g_min)
 	_cur_weather = Atmosphere.get_weather(day, bool(_save.get("weather_fx", true)))
 	var env := world_env.environment if world_env != null else null
-	Atmosphere.apply_lighting(sun_light, bounce_light, env, _cur_phase, _cur_weather, _world_mode)
+	var view_mode := "street" if _world_mode == "market" or _world_mode == "garden" else ("home" if _world_mode == "hall" or _world_mode == "office" else _world_mode)
+	Atmosphere.apply_lighting(sun_light, bounce_light, env, _cur_phase, _cur_weather, view_mode)
 	if sun_light != null:
 		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-		sun_light.directional_shadow_max_distance = 16.0 if _world_mode == "street" else 11.0
-		sun_light.shadow_blur = 0.85 if _world_mode == "street" else 0.72
-	Atmosphere.sync_stage_lights(stage_root, _world_mode, _cur_phase)
+		sun_light.directional_shadow_max_distance = 16.0 if view_mode == "street" else 11.0
+		sun_light.shadow_blur = 0.85 if view_mode == "street" else 0.72
+	Atmosphere.sync_stage_lights(stage_root, view_mode, _cur_phase)
 	if _rain_particles != null:
-		_rain_particles.emitting = (_world_mode == "street" and _cur_weather == "hujan")
-	StreetPatrols.sync_player_umbrella(player, _world_mode == "street" and _cur_weather == "hujan")
+		_rain_particles.emitting = (view_mode == "street" and _cur_weather == "hujan")
+	StreetPatrols.sync_player_umbrella(player, view_mode == "street" and _cur_weather == "hujan")
 	_sync_ambient_audio()
 
 func _clear_street_traffic() -> void:
@@ -814,13 +1169,17 @@ func _spawn_npcs(npc_list: Array) -> void:
 		holder.position = npc.get("pos", Vector3.ZERO)
 		holder.rotation.y = float(npc.get("rot_y", 0.0))
 		var inst := ps.instantiate() as Node3D
-		inst.scale = Vector3(0.92, 0.92, 0.92)
+		inst.scale = Vector3.ONE * CharacterMotion.MODEL_SCALE
 		holder.add_child(inst)
 		SceneVisuals.apply_unified_material_pass(inst, false, false, _ensure_outline(), _actor_mat_cache)
+		SceneVisuals.apply_readable_clothing(inst, mpath)
 		SceneVisuals.attach_contact_shadow(holder, 0.36)
+		var life := CharacterLife.attach_to(inst)
+		holder.set_meta("art_character_life", life)
 
 		var target_anim := String(npc.get("anim", "Idle")).to_lower()
 		var ap := _find_anim_player_recursive(inst)
+		CharacterGestures.ensure_wave_animation(ap)
 		if ap != null:
 			var alist := ap.get_animation_list()
 			var picked := ""
@@ -857,8 +1216,51 @@ func _spawn_npcs(npc_list: Array) -> void:
 		holder.add_child(badge)
 		_npcs_root.add_child(holder)
 		if npc is Dictionary:
+			var npc_lid := String(npc.get("label_id", ""))
+			var npc_len := String(npc.get("label_en", ""))
+			if npc_lid != "" or npc_len != "":
+				holder.set_meta("label_id", npc_lid if npc_lid != "" else npc_len)
+				holder.set_meta("label_en", npc_len if npc_len != "" else npc_lid)
 			npc["node"] = holder
 			npc["anim_player"] = ap
+			npc["character_life"] = life
+
+func _update_character_gaze() -> void:
+	if player == null or _npcs_root == null or not player.has_method("get_character_life"):
+		return
+	var player_life: Variant = player.get_character_life()
+	if player_life == null or not is_instance_valid(player_life):
+		return
+	var player_eye: Variant = player_life.get_eye_target()
+	if player_eye == null:
+		return
+	var player_pos: Vector3 = player.global_position
+	var stationary: bool = player.velocity.length() <= 0.35
+	var best_dist := CHARACTER_GAZE_PLAYER_RANGE
+	var best_life: Variant = null
+	for raw_child in _npcs_root.get_children():
+		if not (raw_child is Node3D):
+			continue
+		var holder := raw_child as Node3D
+		var life: Variant = holder.get_meta("art_character_life", null)
+		if life == null or not is_instance_valid(life):
+			continue
+		if _photo_mode:
+			life.clear_look_target()
+			continue
+		var offset := Vector2(holder.global_position.x - player_pos.x, holder.global_position.z - player_pos.z)
+		var dist := offset.length()
+		if dist <= CHARACTER_GAZE_NPC_RANGE:
+			life.look_at_eye(player_eye)
+		else:
+			life.clear_look_target()
+		if stationary and dist <= CHARACTER_GAZE_PLAYER_RANGE and dist < best_dist:
+			best_dist = dist
+			best_life = life
+	if _photo_mode or not stationary or best_life == null:
+		player_life.clear_look_target()
+	else:
+		player_life.look_at_eye(best_life.get_eye_target())
 
 func _find_anim_player_recursive(node: Node) -> AnimationPlayer:
 	if node is AnimationPlayer:
@@ -913,6 +1315,9 @@ func _spawn_portal(pid: String, pos: Vector3, color: Color, label_id: String, la
 func _enter_home_mode() -> void:
 	if _world_mode != "home" and _audio_unlocked:
 		_play_sfx(_wav_door)
+	cam.fov = GAMEPLAY_FOV
+	_home_idle_seconds = 0.0
+	_home_hero_blend = 0.0
 	_world_mode = "home"
 	_in_shift = false
 	_active_chore_id = ""
@@ -957,9 +1362,11 @@ func _enter_home_mode() -> void:
 func _enter_street_mode(from_mode: String = "home") -> void:
 	if _is_sleeping:
 		return
+	cam.fov = GAMEPLAY_FOV
 	if _audio_unlocked:
 		_play_sfx(_wav_door)
 	_world_mode = "street"
+	_small_talk_cd = 4.0
 	_in_shift = false
 	_active_chore_id = ""
 	_pending_auto_chore_id = ""
@@ -989,6 +1396,14 @@ func _enter_street_mode(from_mode: String = "home") -> void:
 	if from_mode == "shift":
 		var pw: Vector3 = _street_cfg.get("portal_work", spawn_pos)
 		spawn_pos = Vector3(pw.x, 0.0, minf(wrect.end.y - 0.15, pw.z + 0.65))
+	elif from_mode == "market":
+		spawn_pos = Vector3(PasarPagi.STREET_PORTAL_POS.x, 0.0, minf(wrect.end.y - 0.15, PasarPagi.STREET_PORTAL_POS.z + 0.75))
+	elif from_mode == "hall":
+		spawn_pos = Vector3(BalaiWarga.STREET_PORTAL_POS.x, 0.0, minf(wrect.end.y - 0.15, BalaiWarga.STREET_PORTAL_POS.z + 0.75))
+	elif from_mode == "warung":
+		spawn_pos = Vector3(WarungBuTini.STREET_PORTAL_POS.x, 0.0, minf(wrect.end.y - 0.15, WarungBuTini.STREET_PORTAL_POS.z + 0.75))
+	elif from_mode == "office":
+		spawn_pos = Vector3(CareerOffice.STREET_PORTAL_POS.x, 0.0, minf(wrect.end.y - 0.15, CareerOffice.STREET_PORTAL_POS.z + 0.75))
 	player.position = spawn_pos
 	player.cancel_movement()
 
@@ -998,6 +1413,10 @@ func _enter_street_mode(from_mode: String = "home") -> void:
 	_spawn_portal("enter_home", _street_cfg.get("portal_home", Vector3(-3.9, 0.0, 0.55)), Color(0.96, 0.78, 0.24), "Masuk Kamar", "Enter Room")
 	_spawn_portal("enter_work", _street_cfg.get("portal_work", Vector3(2.9, 0.0, 0.55)), Color(0.28, 0.86, 0.50), "Rumah Majikan", "Work Shift")
 	_spawn_portal("portal_rongsok", Vector3(-3.8, 0.0, 0.95), Color(0.85, 0.65, 0.20), "Pilah Rongsok", "Sort Recyclables")
+	_spawn_portal("enter_market", PasarPagi.STREET_PORTAL_POS, Color(0.93, 0.55, 0.22), "Pasar Pagi", "Morning Market")
+	_spawn_portal("enter_hall", BalaiWarga.STREET_PORTAL_POS, Color(0.32, 0.72, 0.62), "Balai Warga", "Community Hall")
+	_spawn_portal("enter_warung", WarungBuTini.STREET_PORTAL_POS, Color(0.78, 0.33, 0.23), "Warung Bu Tini", "Bu Tini's Shop")
+	_spawn_portal("enter_office", CareerOffice.STREET_PORTAL_POS, Color(0.31, 0.62, 0.70), "Kantor Agensi ART", "ART Agency Office")
 	if int(_save.get("tutorial_step", 0)) < 1:
 		_save = WishlistStory.advance_tutorial(_save, 1)
 		SaveStore.save_to_slot(_save, _active_slot)
@@ -1013,12 +1432,238 @@ func _enter_street_mode(from_mode: String = "home") -> void:
 		if StreetIncidents.is_incident_active(d_inc, cur_m, "street", c_day, l_day):
 			call_deferred("_open_street_incident_modal", d_inc)
 
+func _enter_market_mode() -> void:
+	if _is_sleeping:
+		return
+	cam.fov = GAMEPLAY_FOV
+	if _audio_unlocked:
+		_play_sfx(_wav_door)
+	_world_mode = "market"
+	_small_talk_cd = 4.0
+	_in_shift = false
+	_active_chore_id = ""
+	_pending_auto_chore_id = ""
+	_shift_npcs_data = []
+	_street_npcs_data = []
+	player.set_cleaning(false)
+	StreetPatrols.sync_chore_tool(player, "")
+	if _chore_bar_wrap != null:
+		_chore_bar_wrap.visible = false
+	_toast_timer = 0.0
+	if _toast_panel != null:
+		_toast_panel.visible = false
+	_clear_hotspots()
+	_clear_shift_events()
+	_portal_nodes.clear()
+	_clear_street_traffic()
+	_clear_puddles()
+	_street_cfg = PasarPagi.get_market_cfg()
+	_load_stage_glb(PasarPagi.SCENE)
+	MarketStage.build(stage_root)
+	_street_npcs_data = PasarPagi.get_vendor_npcs()
+	_spawn_npcs(_street_npcs_data)
+	var wrect: Rect2 = PasarPagi.WALK_RECT
+	player.set_walk_bounds(wrect.position.x, wrect.end.x, wrect.position.y, wrect.end.y)
+	player.position = PasarPagi.PLAYER_SPAWN
+	player.cancel_movement()
+	_spawn_portal("exit_market", PasarPagi.EXIT_PORTAL, Color(0.96, 0.78, 0.24), "Kembali ke Gang", "Back to Street")
+	if _street_ticker_panel != null and _street_ticker_lbl != null:
+		_street_ticker_lbl.text = _t("Pasar Pagi buka — harga warga, spesial harian, stok terbatas.", "Pasar Pagi is open — neighbor prices, daily specials, limited stock.")
+		_street_ticker_panel.visible = true
+	_refresh_atmosphere()
+	_show_toast(_t("Pasar Pagi — pilih lapak dan borong yang segar.", "Pasar Pagi — step up to a stall and shop fresh."))
+	_refresh_hud()
+
+func _enter_hall_mode() -> void:
+	if _is_sleeping:
+		return
+	cam.fov = GAMEPLAY_FOV
+	if _audio_unlocked:
+		_play_sfx(_wav_door)
+	_world_mode = "hall"
+	_small_talk_cd = 4.0
+	_in_shift = false
+	_active_chore_id = ""
+	_pending_auto_chore_id = ""
+	_shift_npcs_data = []
+	_street_npcs_data = []
+	player.set_cleaning(false)
+	StreetPatrols.sync_chore_tool(player, "")
+	if _chore_bar_wrap != null:
+		_chore_bar_wrap.visible = false
+	_toast_timer = 0.0
+	if _toast_panel != null:
+		_toast_panel.visible = false
+	_clear_hotspots()
+	_clear_shift_events()
+	_portal_nodes.clear()
+	_clear_street_traffic()
+	_clear_puddles()
+	_street_cfg = BalaiWarga.get_hall_cfg()
+	_load_stage_glb(BalaiWarga.SCENE)
+	BalaiStage.build(stage_root, int(_save.get("community_fund_rp", 0)), LifeRhythm.get_season(int(_save.get("day", 1))))
+	_street_npcs_data = BalaiWarga.get_hall_npcs()
+	_spawn_npcs(_street_npcs_data)
+	var wrect: Rect2 = BalaiWarga.WALK_RECT
+	player.set_walk_bounds(wrect.position.x, wrect.end.x, wrect.position.y, wrect.end.y)
+	player.position = BalaiWarga.PLAYER_SPAWN
+	player.cancel_movement()
+	_spawn_portal("papan_warga", BalaiWarga.BOARD_PORTAL_POS, Color(0.96, 0.78, 0.24), "Papan Warga", "Community Board")
+	_spawn_portal("kotak_warga", BalaiWarga.FUND_PORTAL_POS, Color(0.30, 0.76, 0.48), "Kas Warga", "Community Fund")
+	if _street_ticker_panel != null:
+		_street_ticker_panel.visible = false
+	_refresh_atmosphere()
+	_show_toast(_t("Balai Warga — baca kabar atau isi kas gotong royong.", "Community hall — read the news or contribute to the shared fund."))
+	_refresh_hud()
+
+func _refresh_hall_props() -> void:
+	if _world_mode != "hall" or stage_root == null:
+		return
+	var old: Node = stage_root.get_node_or_null("BalaiWargaProps")
+	if old != null:
+		old.name = "BalaiWargaPropsOld"
+		old.queue_free()
+	BalaiStage.build(stage_root, int(_save.get("community_fund_rp", 0)), LifeRhythm.get_season(int(_save.get("day", 1))))
+
+func _enter_warung_mode() -> void:
+	if _is_sleeping:
+		return
+	cam.fov = GAMEPLAY_FOV
+	if _audio_unlocked:
+		_play_sfx(_wav_door)
+	_world_mode = "warung"
+	_small_talk_cd = 4.0
+	_in_shift = false
+	_active_chore_id = ""
+	_pending_auto_chore_id = ""
+	_shift_npcs_data = []
+	_street_npcs_data = []
+	player.set_cleaning(false)
+	StreetPatrols.sync_chore_tool(player, "")
+	if _chore_bar_wrap != null:
+		_chore_bar_wrap.visible = false
+	_toast_timer = 0.0
+	if _toast_panel != null:
+		_toast_panel.visible = false
+	_clear_hotspots()
+	_clear_shift_events()
+	_portal_nodes.clear()
+	_clear_street_traffic()
+	_clear_puddles()
+	_street_cfg = WarungBuTini.get_warung_cfg()
+	_load_stage_glb(WarungBuTini.SCENE)
+	WarungBuTiniStage.build(stage_root)
+	_street_npcs_data = WarungBuTini.get_warung_npcs()
+	_spawn_npcs(_street_npcs_data)
+	var wrect: Rect2 = WarungBuTini.WALK_RECT
+	player.set_walk_bounds(wrect.position.x, wrect.end.x, wrect.position.y, wrect.end.y)
+	player.position = WarungBuTini.PLAYER_SPAWN
+	player.cancel_movement()
+	_spawn_portal("buku_warung", WarungBuTini.BOARD_PORTAL_POS, Color(0.96, 0.72, 0.28), "Belanja", "Shop")
+	_spawn_portal("exit_warung", WarungBuTini.EXIT_PORTAL_POS, Color(0.96, 0.78, 0.24), "Kembali ke Gang", "Back to Street")
+	if _street_ticker_panel != null:
+		_street_ticker_panel.visible = false
+	_refresh_atmosphere()
+	_show_toast(_t("Warung Bu Tini — barang harian langsung dibawa, nasi bungkus bisa kasbon.", "Warung Bu Tini — household goods are ready now, rice packs can go on credit."))
+	_refresh_hud()
+
+func _enter_office_mode() -> void:
+	if _is_sleeping:
+		return
+	cam.fov = GAMEPLAY_FOV
+	if _audio_unlocked:
+		_play_sfx(_wav_door)
+	_world_mode = "office"
+	_small_talk_cd = 4.0
+	_in_shift = false
+	_active_chore_id = ""
+	_pending_auto_chore_id = ""
+	_shift_npcs_data = []
+	_street_npcs_data = []
+	_spawn_npcs(_street_npcs_data)
+	player.set_cleaning(false)
+	StreetPatrols.sync_chore_tool(player, "")
+	if _chore_bar_wrap != null:
+		_chore_bar_wrap.visible = false
+	_toast_timer = 0.0
+	if _toast_panel != null:
+		_toast_panel.visible = false
+	_clear_hotspots()
+	_clear_shift_events()
+	_portal_nodes.clear()
+	_clear_street_traffic()
+	_clear_puddles()
+	_street_cfg = CareerOffice.get_office_cfg()
+	_load_stage_glb(CareerOffice.SCENE)
+	CareerOfficeStage.build(stage_root)
+	var wrect: Rect2 = CareerOffice.WALK_RECT
+	player.set_walk_bounds(wrect.position.x, wrect.end.x, wrect.position.y, wrect.end.y)
+	player.position = CareerOffice.PLAYER_SPAWN
+	player.cancel_movement()
+	_spawn_portal("papan_karier", CareerOffice.BOARD_PORTAL_POS, Color(0.96, 0.72, 0.28), "Papan Karier", "Career Board")
+	_spawn_portal("exit_office", CareerOffice.EXIT_PORTAL_POS, Color(0.96, 0.78, 0.24), "Kembali ke Gang", "Back to Street")
+	if _street_ticker_panel != null:
+		_street_ticker_panel.visible = false
+	_refresh_atmosphere()
+	_show_toast(_t("Kantor Agensi ART — konsultasi karier dan cek langkah sertifikasi.", "ART Agency Office — career guidance and certification progress."))
+	_refresh_hud()
+
+func _enter_garden_mode() -> void:
+	if _is_sleeping:
+		return
+	cam.fov = GAMEPLAY_FOV
+	if _audio_unlocked:
+		_play_sfx(_wav_door)
+	_world_mode = "garden"
+	_in_shift = false
+	_active_chore_id = ""
+	_pending_auto_chore_id = ""
+	_shift_npcs_data = []
+	_street_npcs_data = []
+	_spawn_npcs(_street_npcs_data)
+	player.set_cleaning(false)
+	StreetPatrols.sync_chore_tool(player, "")
+	if _chore_bar_wrap != null:
+		_chore_bar_wrap.visible = false
+	_toast_timer = 0.0
+	if _toast_panel != null:
+		_toast_panel.visible = false
+	_clear_hotspots()
+	_clear_shift_events()
+	_portal_nodes.clear()
+	_clear_street_traffic()
+	_clear_puddles()
+	_street_cfg = TamanBibit.get_garden_cfg()
+	_load_stage_glb(TamanBibit.SCENE)
+	TamanBibitStage.build(stage_root, TamanBibit.get_plots(_save))
+	var wrect: Rect2 = TamanBibit.WALK_RECT
+	player.set_walk_bounds(wrect.position.x, wrect.end.x, wrect.position.y, wrect.end.y)
+	player.position = TamanBibit.PLAYER_SPAWN
+	player.cancel_movement()
+	_spawn_portal("exit_garden", TamanBibit.EXIT_PORTAL_POS, Color(0.96, 0.78, 0.24), "Kembali ke Gang", "Back to Street")
+	_spawn_portal("papan_taman", TamanBibit.BOARD_PORTAL_POS, Color(0.36, 0.72, 0.42), "Papan Taman", "Garden Board")
+	if _street_ticker_panel != null:
+		_street_ticker_panel.visible = false
+	_refresh_atmosphere()
+	_show_toast(_t("Taman Bibit — siram bed setiap hari dan panen saat siap.", "Seed garden — water the beds daily and harvest when ready."))
+	_refresh_hud()
+
+func _refresh_garden_props() -> void:
+	if _world_mode != "garden" or stage_root == null:
+		return
+	var old: Node = stage_root.get_node_or_null("TamanBibitProps")
+	if old != null:
+		old.name = "TamanBibitPropsOld"
+		old.queue_free()
+	TamanBibitStage.build(stage_root, TamanBibit.get_plots(_save))
+
 func _start_shift(force_low_energy: bool = false) -> void:
 	var max_e := Progression.get_max_energy(_save)
 	var cur_e := clampi(int(_save.get("energy", max_e)), 0, max_e)
 	if not force_low_energy and cur_e < 20:
 		_open_low_energy_modal(cur_e)
 		return
+	cam.fov = GAMEPLAY_FOV
 	if _audio_unlocked:
 		_play_sfx(_wav_door)
 	var tier_id := String(_save.get("active_tier_id", "kamar_kos"))
@@ -1032,6 +1677,12 @@ func _start_shift(force_low_energy: bool = false) -> void:
 	_call_state["patience_mult"] = float(_shift_event.get("patience_mult", 1.0))
 	_world_mode = "shift"
 	_in_shift = true
+	_live_track("shift_started", {
+		"tier": tier_id,
+		"employer": String(prof.get("id", "")),
+		"day": int(_save.get("day", 1)),
+		"event": String(_shift_event.get("id", "normal")),
+	})
 	_shift_elapsed_s = 0.0
 	_phone_open = false
 	_call_cooldown = 12.0
@@ -1063,7 +1714,7 @@ func _start_shift(force_low_energy: bool = false) -> void:
 		player.position = Vector3(0.0, 0.0, 0.25)
 	player.cancel_movement()
 	_spawn_hotspots(work_glb)
-	_shift_npcs_data = HouseholdSchedules.create_runtime_shift_npcs(NpcRoster.get_shift_npcs(tier_id), tier_id)
+	_shift_npcs_data = HouseholdSchedules.create_runtime_shift_npcs(NpcRoster.get_shift_npcs_for_profile(prof), tier_id)
 	_spawn_npcs(_shift_npcs_data)
 	_clear_street_traffic()
 	_clear_shift_events()
@@ -1075,11 +1726,14 @@ func _start_shift(force_low_energy: bool = false) -> void:
 		SaveStore.save_to_slot(_save, _active_slot)
 	_refresh_atmosphere()
 	var emp_lbl := String(prof.get("name", prof.get("label_id", "")))
+	var greeting := String(prof.get("greeting_en" if _loc() == "en" else "greeting_id", ""))
 	var ev_title := String(_shift_event.get("title", ""))
 	if _toast_panel != null:
 		_toast_panel.visible = false
 		_toast_timer = 0.0
-	if String(_shift_event.get("id", "normal")) == "normal" or ev_title == "":
+	if greeting != "":
+		_show_toast(_t("Shift di %s dimulai! \"%s\"" % [emp_lbl, greeting], "Shift at %s started! \"%s\"" % [emp_lbl, greeting]), String(prof.get("portrait_id", "")), "happy")
+	elif String(_shift_event.get("id", "normal")) == "normal" or ev_title == "":
 		_show_toast(_t("Shift di %s dimulai! Kerjakan tugas & jawab panggilan." % emp_lbl, "Shift at %s started! Finish chores & answer calls." % emp_lbl))
 	_refresh_hud()
 
@@ -1185,6 +1839,11 @@ func _spawn_jemuran_marker(pos: Vector3) -> void:
 	add_child(_jemuran_node)
 
 func _play_chore_foley(cid: String) -> void:
+	var pool: Array = AudioCatalog.CHORE_FOLEY_POOLS.get(cid, [])
+	_foley_cycle += 1
+	if not pool.is_empty() and _foley_cycle % 4 != 0:
+		_play_foley(String(pool[_foley_cycle % pool.size()]), -8.0)
+		return
 	match cid:
 		"wash_dishes", "water_plants":
 			_play_sfx(_wav_dish)
@@ -1194,6 +1853,25 @@ func _play_chore_foley(cid: String) -> void:
 			_play_sfx(_wav_cloth)
 		_:
 			_play_sfx(_wav_sweep)
+
+func _play_ambient_one_shot() -> void:
+	var choices: Array = ["drawer_close", "paper_flip"]
+	if _world_mode == "shift":
+		choices = ["plate_clink", "cabinet_knock", "knife_chop", "drawer_open", "glass_clink", "pan_clang", "tap_water", "rice_pour"]
+	elif _world_mode == "street" or _world_mode == "market" or _world_mode == "garden":
+		choices = ["bike_bell", "motorbike_pass", "dog_bark", "child_laugh", "mailbox", "gate_latch", "angkot_horn", "bird_chirp"]
+	else:
+		match _cur_phase:
+			"pagi":
+				choices = ["bird_chirp", "kettle_whistle", "drawer_close", "rice_pour"]
+			"siang":
+				choices = ["cloth_wipe", "sponge_scrub", "keys_jingle", "fridge_open"]
+			"sore":
+				choices = ["kettle_whistle", "paper_flip", "mailbox", "cat_purr"]
+			_:
+				choices = ["cat_purr", "lock_click", "paper_flip", "drawer_close"]
+	if not choices.is_empty():
+		_play_foley(String(choices[randi() % choices.size()]), -18.0)
 
 func _near_jemuran() -> bool:
 	return _world_mode == "shift" and bool(_jemuran_state.get("active", false)) and _jemuran_node != null and is_instance_valid(_jemuran_node) and Vector2(player.position.x - _jemuran_node.position.x, player.position.z - _jemuran_node.position.z).length() <= 1.55
@@ -1307,7 +1985,7 @@ func _nearest_portal() -> Node3D:
 	return best
 
 func _nearest_street_npc() -> Dictionary:
-	if _world_mode != "street":
+	if _world_mode != "street" and _world_mode != "market" and _world_mode != "hall" and _world_mode != "warung":
 		return {}
 	var best: Dictionary = {}
 	var best_d := 1.75
@@ -1319,9 +1997,60 @@ func _nearest_street_npc() -> Dictionary:
 			best = npc
 	return best
 
+func _play_npc_greeting(npc: Dictionary) -> void:
+	var ap_val: Variant = npc.get("anim_player", null)
+	if not (ap_val is AnimationPlayer) or not is_instance_valid(ap_val):
+		return
+	var ap := ap_val as AnimationPlayer
+	if not ap.has_animation(CharacterGestures.WAVE_NAME):
+		return
+	var token := int(npc.get("greeting_token", 0)) + 1
+	npc["greeting_token"] = token
+	ap.speed_scale = 1.0
+	ap.play(CharacterGestures.WAVE_NAME, 0.20)
+	var wave_duration := ap.get_animation(CharacterGestures.WAVE_NAME).length
+	var talk_duration := ap.get_animation("Talk").length if ap.has_animation("Talk") else 0.0
+	npc["gesture_until_msec"] = Time.get_ticks_msec() + int(ceil((wave_duration + talk_duration) * 1000.0))
+	_run_npc_greeting(ap, npc, wave_duration, talk_duration, token)
+
+func _run_npc_greeting(ap: AnimationPlayer, npc: Dictionary, wave_duration: float, talk_duration: float, token: int) -> void:
+	await get_tree().create_timer(maxf(0.05, wave_duration - CharacterGestures.GREETING_HANDOFF_SECONDS)).timeout
+	if not is_instance_valid(ap) or int(npc.get("greeting_token", 0)) != token:
+		return
+	if talk_duration > 0.0 and ap.current_animation == CharacterGestures.WAVE_NAME:
+		ap.play("Talk", 0.18)
+		await get_tree().create_timer(talk_duration + 0.12).timeout
+		if not is_instance_valid(ap) or int(npc.get("greeting_token", 0)) != token:
+			return
+	if ap.current_animation == "Talk" or ap.current_animation == CharacterGestures.WAVE_NAME or ap.current_animation == "":
+		ap.play("Idle", 0.20)
+
+func _stage_conversation(npc: Dictionary) -> void:
+	var node_val: Variant = npc.get("node", null)
+	var npc_pos: Vector3 = npc.get("pos", player.position)
+	if node_val is Node3D and is_instance_valid(node_val):
+		var node3d := node_val as Node3D
+		npc_pos = node3d.position
+		var to_player := player.position - npc_pos
+		to_player.y = 0.0
+		if to_player.length_squared() > 0.0025:
+			node3d.rotation.y = atan2(to_player.x, to_player.z)
+	player.face_point(npc_pos)
+	player.play_greeting()
+	_play_npc_greeting(npc)
+	_conversation_camera_npc = npc
+	var talk_seconds := 0.0
+	var anim_value: Variant = npc.get("anim_player", null)
+	if anim_value is AnimationPlayer and is_instance_valid(anim_value):
+		var anim := anim_value as AnimationPlayer
+		if anim.has_animation("Talk"):
+			talk_seconds = anim.get_animation("Talk").length
+	_conversation_camera_until_msec = Time.get_ticks_msec() + int(ceil((CharacterGestures.WAVE_LENGTH + talk_seconds + 0.35) * 1000.0))
+
 func _talk_to_street_npc(npc: Dictionary) -> void:
 	var nid := String(npc.get("id", "ibu_sari"))
 	var nname := String(npc.get("label_en") if _loc() == "en" else npc.get("label_id"))
+	_stage_conversation(npc)
 	if not _smoke_mode and _capture_path == "":
 		var q := NeighborQuests.get_active_quest_for_npc(nid, _save)
 		if not q.is_empty():
@@ -1372,11 +2101,7 @@ func _nearest_shift_npc(max_dist: float = 1.75) -> Dictionary:
 func _talk_to_shift_npc(npc: Dictionary) -> void:
 	var nid := String(npc.get("id", "ibu_melati"))
 	var nname := String(npc.get("label_en") if _loc() == "en" else npc.get("label_id"))
-	var node3d = npc.get("node", null)
-	if node3d != null and is_instance_valid(node3d):
-		var to_p := Vector2(player.position.x - (node3d as Node3D).position.x, player.position.z - (node3d as Node3D).position.z)
-		if to_p.length() > 0.05:
-			(node3d as Node3D).rotation.y = atan2(to_p.x, to_p.y)
+	_stage_conversation(npc)
 	var react := NpcRoster.get_shift_npc_reaction(nid, _loc())
 	var line := String(react.get("text", _t("Semangat kerjanya ya!", "Keep up the good work!")))
 	if not _chatted_shift_npcs.has(nid):
@@ -1481,6 +2206,65 @@ func _trigger_world_action() -> void:
 		elif pid == "portal_herbal":
 			_trigger_herbal_action()
 			return
+		elif pid == "enter_market":
+			_enter_market_mode()
+			return
+		elif pid == "exit_market":
+			_enter_street_mode("market")
+			return
+		elif pid == "enter_hall":
+			_enter_hall_mode()
+			return
+		elif pid == "enter_warung":
+			_enter_warung_mode()
+			return
+		elif pid == "enter_office":
+			_enter_office_mode()
+			return
+		elif pid == "exit_office":
+			_enter_street_mode("office")
+			return
+		elif pid == "papan_karier":
+			_open_office_modal()
+			return
+		elif pid == "papan_warga" or pid == "kotak_warga":
+			_open_hall_modal()
+			return
+		elif pid == "exit_garden":
+			_enter_street_mode("garden")
+			return
+		elif pid == "papan_taman":
+			_open_garden_modal()
+			return
+		elif pid == "exit_warung":
+			_enter_street_mode("warung")
+			return
+		elif pid == "buku_warung":
+			_open_warung_modal()
+			return
+	if _world_mode == "hall":
+		var hall_npc := _nearest_street_npc()
+		if not hall_npc.is_empty():
+			_talk_to_street_npc(hall_npc)
+		else:
+			_enter_street_mode("hall")
+		return
+	if _world_mode == "garden":
+		_enter_street_mode("garden")
+		return
+	if _world_mode == "warung":
+		_open_warung_modal()
+		return
+	if _world_mode == "office":
+		_open_office_modal()
+		return
+	if _world_mode == "market":
+		var vendor := _nearest_street_npc()
+		if not vendor.is_empty():
+			_open_market_modal(vendor)
+		else:
+			_show_toast(_t("Dekati lapak untuk berbelanja.", "Step up to a stall to shop."))
+		return
 	if _world_mode == "street":
 		var snpc := _nearest_street_npc()
 		if not snpc.is_empty():
@@ -1579,10 +2363,26 @@ func _finish_shift() -> void:
 	_save = res["save"]
 	_shift = res["shift"]
 	if bool(res.get("aborted", false)):
+		_live_track("shift_aborted", {
+			"tier": String(_save.get("active_tier_id", "")),
+			"employer": String(_save.get("active_profile_id", "")),
+			"day": int(_save.get("day", 1)),
+		})
 		SaveStore.save_to_slot(_save, _active_slot)
 		_enter_street_mode("shift")
 		_show_toast(_t("Belum ada tugas selesai — shift dibatalkan (tanpa bayaran).", "No chores completed — shift cancelled (no pay)."))
 		return
+	var settled_shift: Dictionary = res.get("shift", {})
+	_live_track("shift_completed", {
+		"tier": String(_save.get("active_tier_id", "")),
+		"employer": String(_save.get("active_profile_id", "")),
+		"day": maxi(1, int(_save.get("day", 1)) - 1),
+		"payout_rp": int(res.get("payout_rp", 0)),
+		"xp": int(res.get("xp_gained", 0)),
+		"fired": bool(res.get("fired", false)),
+		"clean_pct": int(round(final_clean_pct * 100.0)),
+		"chores_done": (settled_shift.get("completed_ids", []) as Array).size(),
+	})
 	var shift_summary := {
 		"aborted": bool(res.get("aborted", false)),
 		"fired": bool(res.get("fired", false)),
@@ -1630,6 +2430,12 @@ func _finish_shift() -> void:
 	SaveStore.save_to_slot(_save, _active_slot)
 	var new_lv := Progression.level_from_xp(int(_save.get("xp", 0)))
 	_pending_story_tier = WishlistStory.get_newly_unlocked_chapter_tier(prev_xp, int(_save.get("xp", 0)), _save)
+	if _pending_story_tier == "":
+		# A tier has two chapters: the arrival chapter and a quieter second beat.
+		# After the next shift, queue that second beat (or any unread tier chapter).
+		var active_story_tid := String(_save.get("active_tier_id", "kamar_kos"))
+		if not WishlistStory.get_unseen_chapter(_save, active_story_tid).is_empty():
+			_pending_story_tier = active_story_tid
 	_pending_level_unlocks = Progression.get_xp_unlocks(prev_xp, int(_save.get("xp", 0)), _loc()) if new_lv > prev_lv else []
 	if new_lv > prev_lv:
 		_play_sfx(_wav_fanfare)
@@ -1648,6 +2454,12 @@ func _finish_shift() -> void:
 		_show_toast(_t("Ingat: Sewa kos %s jatuh tempo Hari 7!" % rent_fmt, "Reminder: %s kos rent due on Day 7!" % rent_fmt))
 
 func _process(delta: float) -> void:
+	if _title_hero_light != null:
+		_title_hero_light.visible = _title_wrap != null and _title_wrap.visible
+		if _title_hero_light.visible and player != null:
+			_title_hero_light.position = player.position + Vector3(-0.65, 1.65, 1.35)
+	if _practice_active:
+		_process_practice(delta)
 	if _capture_path != "" and not _captured:
 		_frame_cnt += 1
 		if _frame_cnt >= 4:
@@ -1676,35 +2488,45 @@ func _process(delta: float) -> void:
 	if _float_popups.size() > 0:
 		for fi in range(_float_popups.size() - 1, -1, -1):
 			var fp: Dictionary = _float_popups[fi]
-			var lbl: Label = fp["node"]
+			var pop: Control = fp["node"]
 			fp["elapsed"] = float(fp["elapsed"]) + delta
 			var ratio := float(fp["elapsed"]) / float(fp["dur"])
-			if not is_instance_valid(lbl) or ratio >= 1.0:
-				if is_instance_valid(lbl):
-					lbl.queue_free()
+			if not is_instance_valid(pop) or ratio >= 1.0:
+				if is_instance_valid(pop):
+					pop.queue_free()
 				_float_popups.remove_at(fi)
 			else:
-				lbl.position.y = float(fp["start_y"]) - ratio * 46.0
-				lbl.modulate.a = clampf(1.0 - ratio * 0.9, 0.0, 1.0)
+				pop.position.y = float(fp["start_y"]) - ratio * 46.0
+				pop.modulate.a = clampf(1.0 - ratio * 0.9, 0.0, 1.0)
 
 	if _footstep_cd > 0.0:
 		_footstep_cd = maxf(0.0, _footstep_cd - delta)
 	if not _muted and not _smoke_mode and _audio_unlocked and _active_chore_id == "" and player.velocity.length() > 0.5 and _footstep_cd <= 0.0:
-		_footstep_cd = 0.36
+		_footstep_cd = player.walk_footstep_interval() if player != null and player.has_method("walk_footstep_interval") else 0.36
 		if _step_player != null:
-			var want_wet_step := (_world_mode == "street" and (_cur_weather == "hujan" or _wet_ground_timer > 0.0))
+			var want_wet_step := ((_world_mode == "street" or _world_mode == "market" or _world_mode == "garden") and (_cur_weather == "hujan" or _wet_ground_timer > 0.0))
 			var target_step := _wav_step_wet if (want_wet_step and _wav_step_wet != null) else _wav_step
 			if _step_player.stream != target_step:
 				_step_player.stream = target_step
 			if _step_player.stream != null:
 				_step_player.play()
 
-	var ui_cover := (_title_wrap != null and _title_wrap.visible) or (_onboarding_wrap != null and _onboarding_wrap.visible) or (_modal_backdrop != null and _modal_backdrop.visible) or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible)
-	if _world_mode == "street" and not ui_cover:
+	var ui_cover := _practice_active or (_title_wrap != null and _title_wrap.visible) or (_onboarding_wrap != null and _onboarding_wrap.visible) or (_modal_backdrop != null and _modal_backdrop.visible) or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible)
+	_update_adaptive_music(ui_cover)
+	if _audio_unlocked and not _muted and not _smoke_mode and not _photo_mode and not ui_cover and bool(_save.get("onboarding_done", false)):
+		_ambient_foley_timer -= delta
+		if _ambient_foley_timer <= 0.0:
+			_ambient_foley_timer = randf_range(12.0, 22.0)
+			_play_ambient_one_shot()
+	if (_world_mode == "street" or _world_mode == "market" or _world_mode == "garden") and not ui_cover:
 		_cat_ambient_timer -= delta
 		if _cat_ambient_timer <= 0.0:
 			_cat_ambient_timer = randf_range(45.0, 75.0)
 			_play_sfx(_wav_cat)
+	if (_world_mode == "street" or _world_mode == "market" or _world_mode == "hall" or _world_mode == "warung") and not ui_cover and not _photo_mode and not _is_sleeping and not _emote_open:
+		_small_talk_cd -= delta
+		if _small_talk_cd <= 0.0:
+			_small_talk_cd = _try_ambient_small_talk()
 	if _spotlight_wrap != null and _spotlight_wrap.visible and _spotlight_hand != null:
 		_spotlight_t += delta * 5.0
 		_spotlight_hand.position.y = _spotlight_hand_base_pos.y + sin(_spotlight_t) * 6.0
@@ -1739,6 +2561,10 @@ func _process(delta: float) -> void:
 				if _lbl_meta != null:
 					_lbl_meta.text = _format_meta_clock()
 
+	if _title_wrap != null and _title_wrap.visible:
+		_update_title_camera(delta)
+		return
+
 	# Smooth camera follow (or close-up turntable framing during Onboarding!)
 	if _onboarding_wrap != null and _onboarding_wrap.visible:
 		var ob_vp := get_viewport().get_visible_rect().size
@@ -1751,14 +2577,45 @@ func _process(delta: float) -> void:
 		cam.look_at(ob_look_target, Vector3.UP)
 		return
 
-	if _cam_punch > 0.0:
+	if _reduce_motion_enabled():
+		_cam_punch = 0.0
+	elif _cam_punch > 0.0:
 		_cam_punch = maxf(0.0, _cam_punch - delta * 1.45)
 
-	var cam_offset := ArtAtmosphere.get_camera_offset(_world_mode)
+	var conversation_allowed := _conversation_camera_allowed()
+	_conversation_camera_blend = move_toward(_conversation_camera_blend, 1.0 if conversation_allowed else 0.0, delta * CONVERSATION_CAM_BLEND_RATE)
+	if conversation_allowed:
+		var conversation_pose := _conversation_camera_pose()
+		if not conversation_pose.is_empty():
+			_conversation_cam_pos = conversation_pose["position"]
+			_conversation_cam_look = conversation_pose["look"]
+			_conversation_cam_fov = float(conversation_pose["fov"])
+
+	var hero_allowed := _home_hero_camera_allowed()
+	if hero_allowed:
+		_home_idle_seconds += delta
+	else:
+		_home_idle_seconds = 0.0
+	var hero_target := 1.0 if _home_idle_seconds >= HOME_HERO_IDLE_SECONDS else 0.0
+	_home_hero_blend = lerpf(_home_hero_blend, hero_target, 1.0 - exp(-1.8 * delta))
+	var cam_offset := ArtAtmosphere.get_camera_offset("street" if _world_mode == "market" or _world_mode == "garden" else _world_mode)
+	if _world_mode == "home":
+		cam_offset = cam_offset.lerp(HOME_HERO_CAM_OFFSET, _home_hero_blend)
 	cam_offset *= (1.0 - _cam_punch * 0.14)
 	var cam_target := player.position + cam_offset
+	var cam_look_target := player.position + Vector3(0.0, 0.80, -0.35)
+	var cam_fov_target := GAMEPLAY_FOV
+	if _world_mode == "home":
+		cam_look_target = player.position + Vector3(0.0, 0.80, -0.35).lerp(Vector3(0.0, 0.84, -0.31), _home_hero_blend)
+		cam_fov_target = lerpf(GAMEPLAY_FOV, HOME_HERO_FOV, _home_hero_blend)
+	if _conversation_camera_blend > 0.001:
+		cam_target = cam_target.lerp(_conversation_cam_pos, _conversation_camera_blend)
+		cam_look_target = cam_look_target.lerp(_conversation_cam_look, _conversation_camera_blend)
+		cam_fov_target = lerpf(cam_fov_target, _conversation_cam_fov, _conversation_camera_blend)
 	cam.position = cam.position.lerp(cam_target, minf(1.0, delta * 5.0))
-	cam.look_at(player.position + Vector3(0.0, 0.80, -0.35), Vector3.UP)
+	cam.fov = lerpf(cam.fov, cam_fov_target, minf(1.0, delta * 6.0))
+	cam.look_at(cam_look_target, Vector3.UP)
+	var conversation_cover := _conversation_camera_blend > 0.35
 
 	if _world_mode == "home" and _fan_blades.size() > 0 and ("kipas_angin" in _save.get("unlocked_kos_upgrades", [])):
 		for fb in _fan_blades:
@@ -1772,14 +2629,15 @@ func _process(delta: float) -> void:
 			if is_instance_valid(tn):
 				StreetTraffic.sync_vehicle_node(tn, _traffic_items[ti], _cur_phase == "malam")
 
-	if _world_mode == "street" and _street_npcs_data.size() > 0:
+	if (_world_mode == "street" or _world_mode == "market" or _world_mode == "hall" or _world_mode == "warung") and _street_npcs_data.size() > 0:
 		StreetPatrols.step_patrols(_street_npcs_data, _street_cfg, player.position, delta, _cur_weather == "hujan")
+	_update_character_gaze()
 
 	var np := _nearest_portal()
 	var sn := _nearest_street_npc()
 	var modal_cover := _modal_backdrop != null and _modal_backdrop.visible
 	# Wayfinding Label3D fade: hide during UI overlays/dialogue/phone/spotlight, overlapping player, or when _world_prompt announces the portal
-	var hide_labels := ui_cover or modal_cover or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible) or (_spotlight_wrap != null and _spotlight_wrap.visible)
+	var hide_labels := ui_cover or modal_cover or conversation_cover or _emote_open or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible) or (_spotlight_wrap != null and _spotlight_wrap.visible)
 	for pnode in _portal_nodes:
 		if is_instance_valid(pnode):
 			var p_lbl3d := pnode.find_child("_Label3D", false, false) as Label3D
@@ -1793,8 +2651,8 @@ func _process(delta: float) -> void:
 			if n_lbl3d != null:
 				n_lbl3d.visible = (not hide_labels) and sn_node.position.distance_to(player.position) <= 3.2
 
-	var show_key := _show_keyboard_hints()
-	if _photo_mode or ui_cover or modal_cover or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible):
+	var show_key := _input_mode == "keyboard"
+	if _photo_mode or ui_cover or modal_cover or conversation_cover or _emote_open or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible):
 		if _world_prompt != null:
 			_world_prompt.visible = false
 	elif not _in_shift:
@@ -1804,7 +2662,7 @@ func _process(delta: float) -> void:
 				var pk := "p:" + p_lbl + ":" + str(show_key)
 				if pk != _last_prompt_key:
 					_last_prompt_key = pk
-					_world_prompt.text = Atmosphere.format_action_prompt(p_lbl, _loc(), show_key)
+					_world_prompt.text = Atmosphere.format_action_prompt(p_lbl, _loc(), show_key, _input_mode)
 				_position_world_prompt(np.global_position + Vector3(0.0, 0.72, 0.0))
 				_world_prompt.visible = true
 				var short_lbl := p_lbl.split(" ")[0] if p_lbl.length() > 8 else p_lbl
@@ -1818,10 +2676,17 @@ func _process(delta: float) -> void:
 					var nk := "s:" + n_lbl + ":" + str(show_key)
 					if nk != _last_prompt_key:
 						_last_prompt_key = nk
-						_world_prompt.text = Atmosphere.format_action_prompt("%s %s" % [_t("Ngobrol:", "Chat:"), n_lbl], _loc(), show_key)
+						var prompt_lbl := ""
+						if _world_mode == "market":
+							prompt_lbl = _t("Beli di %s" % n_lbl, "Shop at %s" % n_lbl)
+						elif _world_mode == "warung":
+							prompt_lbl = _t("Buku Warung · %s" % n_lbl, "Warung Ledger · %s" % n_lbl)
+						else:
+							prompt_lbl = "%s %s" % [_t("Ngobrol:", "Chat:"), n_lbl]
+						_world_prompt.text = Atmosphere.format_action_prompt(prompt_lbl, _loc(), show_key, _input_mode)
 					_position_world_prompt(npos + Vector3(0.0, 1.55, 0.0))
 					_world_prompt.visible = true
-					var chat_lbl := _t("Ngobrol", "Chat")
+					var chat_lbl := _t("Belanja", "Shop") if _world_mode == "market" or _world_mode == "warung" else _t("Ngobrol", "Chat")
 					if _last_dock_action_key != chat_lbl:
 						_last_dock_action_key = chat_lbl
 						_set_dock_label("action", chat_lbl)
@@ -1829,7 +2694,7 @@ func _process(delta: float) -> void:
 					_world_prompt.visible = false
 			else:
 				_world_prompt.visible = false
-				var idle_lbl := _t("Masuk", "Enter") if _world_mode == "street" else _t("Keluar", "Outside")
+				var idle_lbl := _t("Masuk", "Enter") if _world_mode == "street" else (_t("Belanja", "Shop") if _world_mode == "market" or _world_mode == "warung" else (_t("Karier", "Career") if _world_mode == "office" else _t("Keluar", "Outside")))
 				if _last_dock_action_key != idle_lbl:
 					_last_dock_action_key = idle_lbl
 					_set_dock_label("action", idle_lbl)
@@ -1847,13 +2712,13 @@ func _process(delta: float) -> void:
 		if c is ChoreHotspotScene:
 			c.set_highlighted(c == near)
 	if _world_prompt != null:
-		if _photo_mode or ui_cover or modal_cover or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible):
+		if _photo_mode or ui_cover or modal_cover or conversation_cover or (_dialogue_bar != null and _dialogue_bar.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible):
 			_world_prompt.visible = false
 		elif _near_jemuran() and _active_chore_id == "" and not cam.is_position_behind(_jemuran_node.global_position):
 			var j_sec := int(ceil(float(_jemuran_state.get("remaining_s", 0.0))))
 			var j_lbl := _t("Selamatkan Jemuran! (%dd)" % j_sec, "Save Laundry! (%ds)" % j_sec)
 			_last_prompt_key = "j:" + str(j_sec)
-			_world_prompt.text = Atmosphere.format_action_prompt(j_lbl, _loc(), show_key)
+			_world_prompt.text = Atmosphere.format_action_prompt(j_lbl, _loc(), show_key, _input_mode)
 			_position_world_prompt(_jemuran_node.global_position + Vector3(0.0, 0.95, 0.0))
 			_world_prompt.visible = true
 			var j_btn_lbl := _t("Jemuran", "Rescue")
@@ -1865,7 +2730,7 @@ func _process(delta: float) -> void:
 			var clk := "cl:" + cl_lbl + ":" + str(show_key)
 			if clk != _last_prompt_key:
 				_last_prompt_key = clk
-				_world_prompt.text = Atmosphere.format_action_prompt(cl_lbl, _loc(), show_key)
+				_world_prompt.text = Atmosphere.format_action_prompt(cl_lbl, _loc(), show_key, _input_mode)
 			_position_world_prompt(_clue_node.global_position + Vector3(0.0, 0.45, 0.0))
 			_world_prompt.visible = true
 			var cl_btn_lbl := _t("Periksa", "Inspect")
@@ -1877,7 +2742,7 @@ func _process(delta: float) -> void:
 			var wk := "c:" + w_lbl + ":" + str(show_key)
 			if wk != _last_prompt_key:
 				_last_prompt_key = wk
-				_world_prompt.text = Atmosphere.format_action_prompt(w_lbl, _loc(), show_key)
+				_world_prompt.text = Atmosphere.format_action_prompt(w_lbl, _loc(), show_key, _input_mode)
 			_position_world_prompt(near.global_position + Vector3(0.0, 0.65, 0.0))
 			_world_prompt.visible = true
 			var ch_lbl := _t("Kerjakan", "Chore")
@@ -1893,7 +2758,7 @@ func _process(delta: float) -> void:
 					var shk := "sh:" + sh_lbl + ":" + str(show_key)
 					if shk != _last_prompt_key:
 						_last_prompt_key = shk
-						_world_prompt.text = Atmosphere.format_action_prompt("%s %s" % [_t("Sapa:", "Greet:"), sh_lbl], _loc(), show_key)
+						_world_prompt.text = Atmosphere.format_action_prompt("%s %s" % [_t("Sapa:", "Greet:"), sh_lbl], _loc(), show_key, _input_mode)
 					_position_world_prompt(sh_pos + Vector3(0.0, 1.55, 0.0))
 					_world_prompt.visible = true
 					var gr_lbl := _t("Sapa", "Greet")
@@ -2007,16 +2872,100 @@ func _process(delta: float) -> void:
 			_play_sfx(_wav_ring)
 			_refresh_hud()
 
+func _refresh_dialogue_hint() -> void:
+	if _dlg_next == null:
+		return
+	if _input_mode == "gamepad":
+		_dlg_next.text = _t("A: LANJUT ▸", "A: CONTINUE ▸")
+	elif _input_mode == "touch":
+		_dlg_next.text = _t("KETUK UNTUK LANJUT ▸", "TAP TO CONTINUE ▸")
+	else:
+		_dlg_next.text = _t("SPASI / KLIK UNTUK LANJUT ▸", "SPACE / CLICK TO CONTINUE ▸")
+
+func _input(event: InputEvent) -> void:
+	var mode := _input_mode
+	if event is InputEventJoypadButton:
+		if event.pressed:
+			mode = "gamepad"
+	elif event is InputEventJoypadMotion:
+		if absf(event.axis_value) >= 0.45:
+			mode = "gamepad"
+	elif event is InputEventKey:
+		if event.pressed:
+			mode = "keyboard"
+	elif event is InputEventScreenTouch or event is InputEventScreenDrag:
+		mode = "touch"
+	if mode != _input_mode:
+		_input_mode = mode
+		_last_prompt_key = ""
+		if _dialogue_bar != null and _dialogue_bar.visible:
+			_refresh_dialogue_hint()
+		_refresh_hud()
+
+func _is_world_action_event(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and event.keycode in [KEY_E, KEY_SPACE]
+	if event is InputEventJoypadButton:
+		return event.pressed and event.button_index == JOY_BUTTON_A
+	return false
+
+func _is_dialogue_advance_event(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
+	if event is InputEventJoypadButton:
+		return event.pressed and event.button_index == JOY_BUTTON_A
+	return false
+
+func _is_gamepad_back(event: InputEvent) -> bool:
+	return event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_B
+
+func _is_emote_toggle_event(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and event.keycode == KEY_Q
+	if event is InputEventJoypadButton:
+		return event.pressed and event.button_index == JOY_BUTTON_Y
+	return false
+
+func _is_back_event(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and event.keycode == KEY_ESCAPE
+	return _is_gamepad_back(event)
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch:
+	if event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventJoypadButton:
 		_unlock_audio()
+	if _emote_open:
+		if _is_emote_toggle_event(event) or _is_back_event(event):
+			_close_emote_wheel()
+		return
 	if _photo_mode:
-		if event is InputEventKey and event.pressed and event.keycode in [KEY_ESCAPE, KEY_E, KEY_SPACE]:
+		if _is_back_event(event) or _is_world_action_event(event) or _is_dialogue_advance_event(event):
 			_set_photo_mode(false)
 		return
-	if _is_sleeping or (_onboarding_wrap != null and _onboarding_wrap.visible) or (_modal_backdrop != null and _modal_backdrop.visible):
+	if _practice_active:
+		if _is_back_event(event):
+			_close_practice_activity()
 		return
-	if event is InputEventKey and event.pressed and event.keycode in [KEY_E, KEY_SPACE]:
+	if _dialogue_bar != null and _dialogue_bar.visible:
+		if _is_dialogue_advance_event(event):
+			_advance_dialogue()
+		return
+	if _phone_os_wrap != null and _phone_os_wrap.visible:
+		if _is_back_event(event):
+			_phone_os_wrap.visible = false
+			_refresh_hud()
+		return
+	if _modal_backdrop != null and _modal_backdrop.visible:
+		if _is_back_event(event) and (_btn_modal_close == null or _btn_modal_close.visible):
+			_modal_backdrop.visible = false
+			_refresh_tutorial_banner()
+		return
+	if _is_sleeping or (_onboarding_wrap != null and _onboarding_wrap.visible):
+		return
+	if _is_emote_toggle_event(event):
+		_open_emote_wheel()
+		return
+	if _is_world_action_event(event):
 		if _in_shift and bool(_call_state.get("active_call", false)):
 			_on_answer_call()
 		else:
@@ -2189,8 +3138,9 @@ func _refresh_hud() -> void:
 	var dlg_active := _dialogue_bar != null and _dialogue_bar.visible
 	var phone_os_active := _phone_os_wrap != null and _phone_os_wrap.visible
 	var modal_active := _modal_backdrop != null and _modal_backdrop.visible
-	var ui_cover := title_active or ob_active
-	var overlay_cover := ui_cover or dlg_active or phone_os_active or modal_active
+	var practice_active := _practice_active
+	var ui_cover := title_active or ob_active or practice_active
+	var overlay_cover := ui_cover or dlg_active or phone_os_active or modal_active or _emote_open
 	var vp := _effective_window_size()
 	var canvas_sz := get_viewport().get_visible_rect().size
 	if canvas_sz.x <= 1.0:
@@ -2230,13 +3180,13 @@ func _refresh_hud() -> void:
 	if hotspots_root != null:
 		hotspots_root.visible = not ui_cover
 	if _tl_card != null:
-		_tl_card.visible = not ui_cover
+		_tl_card.visible = not ui_cover and not _emote_open
 	if _tr_vbox != null:
-		_tr_vbox.visible = not ui_cover
+		_tr_vbox.visible = not ui_cover and not _emote_open
 	if _br_vbox != null:
-		_br_vbox.visible = (not ui_cover) and (not dlg_active) and (not phone_os_active)
+		_br_vbox.visible = (not ui_cover) and (not dlg_active) and (not phone_os_active) and (not _emote_open)
 	if _joy_base != null:
-		_joy_base.visible = show_joy and (not ui_cover) and (not dlg_active) and (not phone_os_active)
+		_joy_base.visible = show_joy and (not ui_cover) and (not dlg_active) and (not phone_os_active) and (not _emote_open)
 	if _courier_toast != null:
 		_courier_toast.offset_left = 14.0 + pad_l
 		if show_joy:
@@ -2309,13 +3259,13 @@ func _refresh_hud() -> void:
 			var mark := "✓" if bool(item["done"]) else "○"
 			var reward_rp := int(ChoreEngine.CHORES.get(cid, {}).get("base_rp", 12000))
 			row.text = "%s %s (%s)" % [mark, String(item["label"]), I18n.format_balance(reward_rp, _loc())]
-			row.add_theme_font_size_override("font_size", 12)
+			row.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 			row.add_theme_color_override("font_color", Color(0.118, 0.420, 0.259) if bool(item["done"]) else Color(0.176, 0.129, 0.094))
 			_tasks_list.add_child(row)
 		var hint_row := Label.new()
 		hint_row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hint_row.text = Atmosphere.format_tasks_hint(_loc(), _show_keyboard_hints())
-		hint_row.add_theme_font_size_override("font_size", 11)
+		hint_row.text = Atmosphere.format_tasks_hint(_loc(), _input_mode == "keyboard", _input_mode)
+		hint_row.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 		hint_row.add_theme_color_override("font_color", Color(0.420, 0.341, 0.267))
 		_tasks_list.add_child(hint_row)
 		_tasks_list.visible = not _tasks_collapsed
@@ -2352,7 +3302,7 @@ func _refresh_hud() -> void:
 			(_dock_icons["shift"] as TextureRect).texture = Portraits.get_ui_icon("icon_broom")
 		_set_dock_label("shift", _t("Shift", "Shift"))
 		_btn_action.visible = true
-		if _world_mode == "street":
+		if _world_mode == "street" or _world_mode == "market" or _world_mode == "hall" or _world_mode == "garden" or _world_mode == "warung" or _world_mode == "office":
 			var near_p := _nearest_portal()
 			var near_n := _nearest_street_npc()
 			if near_p != null:
@@ -2360,10 +3310,22 @@ func _refresh_hud() -> void:
 				_set_dock_label("action", p_raw.split(" ")[0] if p_raw.length() > 8 else p_raw)
 				if _dock_icons.has("action"):
 					(_dock_icons["action"] as TextureRect).texture = Portraits.get_ui_icon("icon_door")
+			elif _world_mode == "market" or _world_mode == "warung":
+				_set_dock_label("action", _t("Belanja", "Shop"))
+				if _dock_icons.has("action"):
+					(_dock_icons["action"] as TextureRect).texture = Portraits.get_ui_icon("app_shop")
+			elif _world_mode == "office":
+				_set_dock_label("action", _t("Karier", "Career"))
+				if _dock_icons.has("action"):
+					(_dock_icons["action"] as TextureRect).texture = Portraits.get_ui_icon("app_dreams")
 			elif not near_n.is_empty():
 				_set_dock_label("action", _t("Ngobrol", "Chat"))
 				if _dock_icons.has("action"):
 					(_dock_icons["action"] as TextureRect).texture = Portraits.get_ui_icon("app_chat")
+			elif _world_mode == "hall" or _world_mode == "garden":
+				_set_dock_label("action", _t("Keluar", "Outside"))
+				if _dock_icons.has("action"):
+					(_dock_icons["action"] as TextureRect).texture = Portraits.get_ui_icon("icon_door")
 			else:
 				_set_dock_label("action", _t("Ngobrol", "Chat"))
 				if _dock_icons.has("action"):
@@ -2379,6 +3341,9 @@ func _refresh_hud() -> void:
 		_btn_map.text = _t("Peta", "Map")
 	if _btn_photo != null:
 		_btn_photo.text = _t("Foto", "Photo")
+	if _btn_emote != null:
+		_btn_emote.text = _t("Gaya", "Emote")
+		_btn_emote.disabled = not _can_open_emote_wheel()
 	if _btn_settings != null:
 		var has_rw := Retention.has_unclaimed_daily_reward(_save, _today_date_str())
 		_btn_settings.text = _t("Menu ★" if has_rw else "Menu", "Menu ★" if has_rw else "Menu")
@@ -2389,7 +3354,8 @@ func _refresh_hud() -> void:
 		if typeof(ord) == TYPE_DICTIONARY and float(ord.get("remaining_s", 1.0)) <= 0.01:
 			ready_orders += 1
 	var rem_st := WishlistStory.get_remittance_goal_status(_save, _loc())
-	var tot_phone_badge := badge_n + ready_orders + (0 if bool(rem_st["completed"]) else 1)
+	var unread_letters := VillageLetters.unread_count(_save, int(_save.get("day", 1)))
+	var tot_phone_badge := badge_n + ready_orders + (0 if bool(rem_st["completed"]) else 1) + unread_letters
 	_lbl_phone_badge.text = str(tot_phone_badge) if tot_phone_badge <= 9 else "9+"
 	_lbl_phone_badge.visible = tot_phone_badge > 0
 
@@ -2410,6 +3376,9 @@ func _refresh_hud() -> void:
 	_set_dock_label("upgrade", _t("Upgrade", "Upgrade"))
 	_btn_modal_close.text = "×"
 	_refresh_courier_toast()
+	_refresh_world_label_texts()
+	if _practice_active:
+		_refresh_practice_header_texts()
 	_refresh_tutorial_banner()
 	_refresh_onboarding_texts()
 	_refresh_call_banner()
@@ -2428,12 +3397,19 @@ func _find_first_enabled_button(root: Node) -> Button:
 			return nested
 	return null
 
+func _defer_grab_focus(ctrl: Control) -> void:
+	# Deferred focus can run after the owning modal has been cleared or hidden.
+	# Validate at execution time instead of letting Godot emit not-in-tree errors.
+	if ctrl == null or not is_instance_valid(ctrl) or not ctrl.is_inside_tree() or ctrl.is_queued_for_deletion() or not ctrl.is_visible_in_tree():
+		return
+	ctrl.grab_focus()
+
 func _add_cozy_pill(parent: Control, txt: String, bg: Color, fg: Color) -> PanelContainer:
 	var pill := PanelContainer.new()
-	pill.add_theme_stylebox_override("panel", _make_box(bg, Color(bg.r * 0.9, bg.g * 0.9, bg.b * 0.9, 0.65), 14, 10, 4))
+	pill.add_theme_stylebox_override("panel", _make_box(bg, Color(bg.r * 0.9, bg.g * 0.9, bg.b * 0.9, 0.65), UiScale.RADIUS_PILL, UiScale.SPACE_3, UiScale.SPACE_1))
 	var lbl := Label.new()
 	lbl.text = txt
-	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	lbl.add_theme_color_override("font_color", fg)
 	pill.add_child(lbl)
 	parent.add_child(pill)
@@ -2442,15 +3418,15 @@ func _add_cozy_pill(parent: Control, txt: String, bg: Color, fg: Color) -> Panel
 func _add_segmented_tabs(tabs: Array, active_id: String, on_pick: Callable) -> void:
 	var outer := PanelContainer.new()
 	outer.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	outer.add_theme_stylebox_override("panel", _make_box(Color(0.937, 0.890, 0.824), Color(0.86, 0.78, 0.68), 12, 4, 4))
+	outer.add_theme_stylebox_override("panel", _make_box(Color(0.937, 0.890, 0.824), Color(0.86, 0.78, 0.68), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	row.add_theme_constant_override("separation", UiScale.SPACE_1)
 	for td in tabs:
 		var tid := String(td["id"])
 		var is_act := tid == active_id
 		var b := Button.new()
 		b.text = String(td["label"])
-		b.custom_minimum_size = Vector2(0, 44)
+		b.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 		b.set_meta("skip_auto_style", true)
 		b.set_meta("skip_autowrap", true)
 		if is_act:
@@ -2458,7 +3434,7 @@ func _add_segmented_tabs(tabs: Array, active_id: String, on_pick: Callable) -> v
 		else:
 			_style_btn(b, Color(0.937, 0.890, 0.824), Color(0.937, 0.890, 0.824), Color(0.431, 0.337, 0.255))
 		b.pressed.connect(func():
-			_play_sfx(_wav_click)
+			_play_foley("ui_tab")
 			on_pick.call(tid)
 		)
 		row.add_child(b)
@@ -2472,26 +3448,26 @@ func _build_cozy_grid() -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 2 if (vp_sz.x >= 900.0 and vp_sz.x > vp_sz.y) else 1
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("h_separation", UiScale.SPACE_3)
+	grid.add_theme_constant_override("v_separation", UiScale.SPACE_3)
 	return grid
 
-func _build_cozy_item_card(icon_tex: Texture2D, title: String, badge_txt: String, badge_bg: Color, badge_fg: Color, right_ctrl: Control = null, bottom_ctrl: Control = null) -> PanelContainer:
+func _build_cozy_item_card(icon_tex: Texture2D, title: String, badge_txt: String, badge_bg: Color, badge_fg: Color, right_ctrl: Control = null, bottom_ctrl: Control = null, badge_wrap: bool = false) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 	var outer_v := VBoxContainer.new()
-	outer_v.add_theme_constant_override("separation", 6)
+	outer_v.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	if icon_tex != null:
 		var ic_wrap := PanelContainer.new()
 		ic_wrap.custom_minimum_size = Vector2(40, 40)
 		ic_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ic_wrap.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.91, 0.84, 0.74), 10, 5, 5))
+		ic_wrap.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.91, 0.84, 0.74), UiScale.RADIUS_SM, UiScale.SPACE_1, UiScale.SPACE_1))
 		var ic := TextureRect.new()
 		ic.texture = icon_tex
-		ic.custom_minimum_size = Vector2(28, 28)
+		ic.custom_minimum_size = Vector2(UiScale.ICON_LG, UiScale.ICON_LG)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic_wrap.add_child(ic)
@@ -2499,16 +3475,21 @@ func _build_cozy_item_card(icon_tex: Texture2D, title: String, badge_txt: String
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	body.add_theme_constant_override("separation", 4)
+	body.add_theme_constant_override("separation", UiScale.SPACE_1)
 	var tl := Label.new()
 	tl.text = title
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tl.add_theme_font_size_override("font_size", 13)
+	tl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	tl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	body.add_child(tl)
 	if badge_txt != "":
 		var b_wrap := HBoxContainer.new()
-		_add_cozy_pill(b_wrap, badge_txt, badge_bg, badge_fg)
+		var badge_pill := _add_cozy_pill(b_wrap, badge_txt, badge_bg, badge_fg)
+		if badge_wrap:
+			badge_pill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var badge_lbl := badge_pill.get_child(0) as Label
+			if badge_lbl != null:
+				badge_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_child(b_wrap)
 	row.add_child(body)
 	if right_ctrl != null:
@@ -2524,9 +3505,13 @@ func _auto_style_modal_buttons(node: Node) -> void:
 	for ch in node.get_children():
 		if ch is Button:
 			var b := ch as Button
+			# Let a drag that starts on a list button continue to the modal
+			# ScrollContainer. The project's 30 px touch deadzone keeps short
+			# taps as button presses; longer drags become scrolling.
+			b.mouse_filter = Control.MOUSE_FILTER_PASS
 			if not b.has_meta("skip_autowrap"):
 				b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, 44.0)
+			b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, float(UiScale.TOUCH_MIN))
 			if not b.has_theme_stylebox_override("normal") and not b.has_meta("skip_auto_style"):
 				var bg_c := Color(0.925, 0.894, 0.847) if b.disabled else Color(1.0, 1.0, 1.0)
 				var bd_c := Color(0.82, 0.76, 0.68) if b.disabled else Color(0.84, 0.74, 0.62)
@@ -2534,6 +3519,19 @@ func _auto_style_modal_buttons(node: Node) -> void:
 				_style_btn(b, bg_c, bd_c, fg_c)
 		elif ch.get_child_count() > 0:
 			_auto_style_modal_buttons(ch)
+
+# A scroll list can contain PanelContainer cards and custom-drawn controls, not
+# just Buttons. Those default to MOUSE_FILTER_STOP and swallow a touch drag
+# before the ScrollContainer sees it. Let drags pass through cards while keeping
+# text fields and sliders interactive (their own drags matter).
+func _enable_drag_scroll_content(node: Node) -> void:
+	for ch in node.get_children():
+		if ch is Control:
+			var c := ch as Control
+			if c.mouse_filter == Control.MOUSE_FILTER_STOP and not (c is LineEdit) and not (c is TextEdit) and not (c is Range):
+				c.mouse_filter = Control.MOUSE_FILTER_PASS
+		if ch.get_child_count() > 0:
+			_enable_drag_scroll_content(ch)
 
 func _fit_modal_scroll_height(allow_defer: bool = true) -> void:
 	if _modal_scroll == null or _modal_list == null:
@@ -2572,6 +3570,7 @@ func _show_modal() -> void:
 		_modal_card.custom_minimum_size = Vector2(card_w, 0.0)
 	if _modal_list != null:
 		_auto_style_modal_buttons(_modal_list)
+		_enable_drag_scroll_content(_modal_list)
 	if _modal_scroll != null:
 		_fit_modal_scroll_height()
 	if _modal_backdrop != null:
@@ -2584,16 +3583,24 @@ func _show_modal() -> void:
 	_refresh_courier_toast()
 	call_deferred("_fit_modal_scroll_height")
 	if _btn_modal_close != null and _btn_modal_close.visible:
-		_btn_modal_close.call_deferred("grab_focus")
+		call_deferred("_defer_grab_focus", _btn_modal_close)
 	elif _modal_list != null:
 		var fb := _find_first_enabled_button(_modal_list)
 		if fb != null:
-			fb.call_deferred("grab_focus")
+			call_deferred("_defer_grab_focus", fb)
 	_refresh_tutorial_banner()
 
 func _refresh_call_banner() -> void:
 	var active_call := _in_shift and bool(_call_state.get("active_call", false))
-	_call_banner.visible = active_call
+	var blocking_layer := (
+		_practice_active
+		or (_modal_backdrop != null and _modal_backdrop.visible)
+		or (_phone_os_wrap != null and _phone_os_wrap.visible)
+		or (_dialogue_bar != null and _dialogue_bar.visible)
+		or (_title_wrap != null and _title_wrap.visible)
+		or (_onboarding_wrap != null and _onboarding_wrap.visible)
+	)
+	_call_banner.visible = active_call and not blocking_layer
 	if active_call and _toast_panel != null:
 		_toast_panel.visible = false
 	_refresh_tutorial_banner()
@@ -2603,7 +3610,8 @@ func _refresh_call_banner() -> void:
 		var rem := maxf(0.0, pat - float(_call_state.get("call_elapsed_s", 0.0)))
 		if _call_portrait != null:
 			var prof_id := String(_save.get("active_profile_id", "ibu_kos_melati"))
-			var spk := "ibu_melati" if "melati" in prof_id else ("ibu_citra" if "citra" in prof_id else ("pak_hendra" if "hendra" in prof_id else ("pak_budi" if "budi" in prof_id else "ibu_sari")))
+			var active_prof := MajikanProfiles.get_profile(prof_id)
+			var spk := String(active_prof.get("portrait_id", "ibu_melati"))
 			_call_portrait.texture = Portraits.get_portrait(spk, "strict")
 		_lbl_call_title.text = "%s: %s (%.0fs)" % [_t("MAJIKAN", "EMPLOYER"), String(_call_state.get("call_reason", "")), rem]
 		_bar_call.max_value = pat
@@ -2631,13 +3639,13 @@ func _open_career_modal() -> void:
 	var rank_str := Economy.get_career_rank(xp, _loc())
 	var bonus_pct := int(round(Progression.get_level_tip_bonus(xp) * 100.0))
 	var sum_card := PanelContainer.new()
-	sum_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 14, 10))
+	sum_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
 	var sum_v := VBoxContainer.new()
-	sum_v.add_theme_constant_override("separation", 6)
+	sum_v.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var rank_lbl := Label.new()
 	rank_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rank_lbl.text = "%s · Lv.%d (%d/%d XP) · +%d%% %s" % [rank_str, int(xpp["level"]), int(xpp["xp_in_level"]), int(xpp["xp_needed"]), bonus_pct, _t("Kontrak", "Contract")]
-	rank_lbl.add_theme_font_size_override("font_size", 13)
+	rank_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	rank_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
 	sum_v.add_child(rank_lbl)
 	var xp_bar := ProgressBar.new()
@@ -2658,7 +3666,7 @@ func _open_career_modal() -> void:
 		_t("Masak", "Cook"), Progression.skill_level_from_xp(int(sk.get("cooking", 0))),
 		_t("Setrika", "Iron"), Progression.skill_level_from_xp(int(sk.get("laundry", 0))),
 	]
-	sk_lbl.add_theme_font_size_override("font_size", 12)
+	sk_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	sk_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	sum_v.add_child(sk_lbl)
 	var perk_lbl := Label.new()
@@ -2667,7 +3675,7 @@ func _open_career_modal() -> void:
 		"Perk Lv.3: Sapu (+1 Boost) · Rapikan (0.85s Boost) · Masak (Bekal Gratis) · Setrika (+10% Tip)",
 		"Lv.3 Perks: Sweep (+1 Boost) · Tidy (0.85s Boost) · Cook (Free Meal) · Iron (+10% Tip)"
 	)
-	perk_lbl.add_theme_font_size_override("font_size", 11)
+	perk_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	perk_lbl.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 	sum_v.add_child(perk_lbl)
 	sum_card.add_child(sum_v)
@@ -2694,7 +3702,7 @@ func _open_career_modal() -> void:
 		var btn := Button.new()
 		btn.set_meta("skip_auto_style", true)
 		btn.set_meta("skip_autowrap", true)
-		btn.custom_minimum_size = Vector2(88, 44)
+		btn.custom_minimum_size = Vector2(88, UiScale.BUTTON_SM)
 		btn.disabled = not unlocked
 		if is_act:
 			btn.text = _t("✓ Aktif", "✓ Active")
@@ -2720,12 +3728,14 @@ func _open_career_modal() -> void:
 				_maybe_show_chapter_modal(tid)
 		)
 		var b_bg := Color(0.910, 0.961, 0.925) if unlocked else Color(0.945, 0.918, 0.878)
-		var b_fg := Color(0.129, 0.431, 0.263) if unlocked else Color(0.49, 0.41, 0.34)
-		grid.add_child(_build_cozy_item_card(Portraits.get_ui_icon("icon_career"), h_name, badge_txt, b_bg, b_fg, btn))
+		var b_fg := Color(0.129, 0.431, 0.263) if unlocked else Color(0.47, 0.39, 0.32)
+		grid.add_child(_build_cozy_item_card(Portraits.get_ui_icon("icon_career"), h_name, badge_txt, b_bg, b_fg, btn, null, true))
 	_modal_list.add_child(grid)
+	_add_career_certifications()
+	_add_employer_households()
 
 	var row_extra := HBoxContainer.new()
-	row_extra.add_theme_constant_override("separation", 8)
+	row_extra.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var btn_wish := Button.new()
 	btn_wish.set_meta("skip_auto_style", true)
 	btn_wish.text = _t("★ Impian (%d/4)" % (_save.get("unlocked_wishlist", []) as Array).size(), "★ Dreams (%d/4)" % (_save.get("unlocked_wishlist", []) as Array).size())
@@ -2740,7 +3750,7 @@ func _open_career_modal() -> void:
 	btn_book.pressed.connect(_open_storybook_modal)
 	var btn_misi := Button.new()
 	btn_misi.set_meta("skip_auto_style", true)
-	btn_misi.text = _t("Misi & Streak", "Missions & Streak")
+	btn_misi.text = _t("Misi & Papan Rezeki", "Missions & Blessing Board")
 	btn_misi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(btn_misi, Color(0.902, 0.937, 0.969), Color(0.72, 0.81, 0.90), Color(0.141, 0.329, 0.490))
 	btn_misi.pressed.connect(_open_retention_modal)
@@ -2750,11 +3760,301 @@ func _open_career_modal() -> void:
 	_modal_list.add_child(row_extra)
 	_show_modal()
 
+func _add_career_certifications() -> void:
+	var cert_status: Array = Certifications.get_all(_save)
+	var claimed_n := 0
+	for cert_row in cert_status:
+		if bool(cert_row.get("claimed", false)):
+			claimed_n += 1
+	_add_modal_section(_t("SERTIFIKASI KARIER (%d/%d)" % [claimed_n, cert_status.size()], "CAREER CERTIFICATIONS (%d/%d)" % [claimed_n, cert_status.size()]))
+	var hint := Label.new()
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.text = _t("Lima sertifikat ini melengkapi lima tingkatan karier menjadi sepuluh tonggak karier. Setiap sertifikat hanya dapat diklaim sekali.", "These five certifications complete the five career tiers as ten visible career milestones. Each certificate can be claimed once.")
+	hint.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	hint.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+	_modal_list.add_child(hint)
+	for cert in cert_status:
+		var cert_id := String(cert["id"])
+		var cert_claimed := bool(cert.get("claimed", false))
+		var cert_claimable := bool(cert.get("can_claim", false))
+		var cert_card := PanelContainer.new()
+		var card_bg := Color(0.910, 0.961, 0.925) if cert_claimed else (Color(1.0, 0.973, 0.933) if cert_claimable else Color(1.0, 1.0, 1.0))
+		var card_bd := Color(0.65, 0.84, 0.72) if cert_claimed else (Color(0.776, 0.612, 0.427) if cert_claimable else Color(0.898, 0.831, 0.745))
+		cert_card.add_theme_stylebox_override("panel", _make_box(card_bg, card_bd, UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", UiScale.SPACE_1)
+		var ch_row := HBoxContainer.new()
+		ch_row.add_theme_constant_override("separation", UiScale.SPACE_2)
+		var title_lbl := Label.new()
+		title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title_lbl.text = String(cert["title_en"] if _loc() == "en" else cert["title_id"])
+		title_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+		title_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+		ch_row.add_child(title_lbl)
+		var status_lbl := Label.new()
+		status_lbl.text = _t("✓ Dimiliki", "✓ Earned") if cert_claimed else (_t("Siap diklaim", "Ready") if cert_claimable else _t("Terkunci", "Locked"))
+		status_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		status_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if (cert_claimed or cert_claimable) else Color(0.361, 0.263, 0.188))
+		ch_row.add_child(status_lbl)
+		cv.add_child(ch_row)
+		var desc_lbl := Label.new()
+		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.text = String(cert["desc_en"] if _loc() == "en" else cert["desc_id"])
+		desc_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		desc_lbl.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+		cv.add_child(desc_lbl)
+		var req_parts: Array = []
+		for req in cert.get("requirements", []):
+			var mark := "✓" if bool(req.get("met", false)) else "○"
+			req_parts.append("%s %s" % [mark, String(req["label_en"] if _loc() == "en" else req["label_id"])])
+		var req_lbl := Label.new()
+		req_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		req_lbl.text = _t("Syarat: ", "Requirements: ") + " · ".join(req_parts)
+		req_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		req_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+		cv.add_child(req_lbl)
+		var reward_parts: Array = []
+		if int(cert.get("reward_rp", 0)) > 0:
+			reward_parts.append("+" + I18n.format_balance(int(cert["reward_rp"]), _loc()))
+		if int(cert.get("reward_xp", 0)) > 0:
+			reward_parts.append("+%d XP" % int(cert["reward_xp"]))
+		if float(cert.get("tip_bonus_pct", 0.0)) > 0.0:
+			reward_parts.append("+%d%% %s" % [int(round(float(cert["tip_bonus_pct"]) * 100.0)), _t("Tip", "Tips")])
+		if int(cert.get("energy_bonus", 0)) > 0:
+			reward_parts.append("+%d %s" % [int(cert["energy_bonus"]), _t("Energi", "Energy")])
+		var reward_lbl := Label.new()
+		reward_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		reward_lbl.text = _t("Hadiah: ", "Reward: ") + " · ".join(reward_parts)
+		reward_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		reward_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		cv.add_child(reward_lbl)
+		var claim_btn := Button.new()
+		claim_btn.set_meta("skip_auto_style", true)
+		claim_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
+		claim_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		claim_btn.disabled = not cert_claimable
+		if cert_claimed:
+			claim_btn.text = _t("✓ Sertifikat Dimiliki", "✓ Certificate Earned")
+			_style_btn(claim_btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
+		elif cert_claimable:
+			claim_btn.text = _t("Klaim Sertifikat", "Claim Certificate")
+			_style_btn(claim_btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+			claim_btn.pressed.connect(_claim_certification.bind(cert_id))
+		else:
+			claim_btn.text = _t("Lengkapi Syarat", "Complete Requirements")
+			_style_btn(claim_btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
+		cv.add_child(claim_btn)
+		cert_card.add_child(cv)
+		_modal_list.add_child(cert_card)
+
+func _claim_certification(cert_id: String) -> void:
+	var res := Certifications.claim(_save, cert_id)
+	if not bool(res.get("ok", false)):
+		return
+	_save = res["save"]
+	_save = Settings.append_daily_log(_save, {
+		"day": int(_save.get("day", 1)),
+		"kind": "certification",
+		"title_id": "Sertifikasi: " + cert_id,
+		"title_en": "Certification: " + cert_id,
+		"delta_rp": int(res.get("reward_rp", 0)),
+	})
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_fanfare)
+	_refresh_hud()
+	call_deferred("_open_career_modal")
+
+func _add_employer_households() -> void:
+	var tier_id := String(_save.get("active_tier_id", "kamar_kos"))
+	var profiles: Array = MajikanProfiles.get_profiles_for_tier(tier_id)
+	if profiles.is_empty():
+		return
+	var active_id := String(_save.get("active_profile_id", ""))
+	_add_modal_section(_t("KELUARGA MAJIKAN (%d)" % profiles.size(), "EMPLOYER HOUSEHOLDS (%d)" % profiles.size()))
+	var hint := Label.new()
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.text = _t("Pilih keluarga untuk tingkatan aktif. Gaji, watak, jadwal, suasana rumah, dan cerita mereka berbeda.", "Choose a household for your active tier. Their pay, personality, schedule, home atmosphere and story differ.")
+	hint.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	hint.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+	_modal_list.add_child(hint)
+	for profile in profiles:
+		var pid := String(profile["id"])
+		var is_active := pid == active_id
+		var pers: Dictionary = MajikanProfiles.get_personality(String(profile.get("personality", "ramah")))
+		var card := PanelContainer.new()
+		var card_bg := Color(0.910, 0.961, 0.925) if is_active else Color(1.0, 1.0, 1.0)
+		var card_bd := Color(0.65, 0.84, 0.72) if is_active else Color(0.898, 0.831, 0.745)
+		card.add_theme_stylebox_override("panel", _make_box(card_bg, card_bd, UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", UiScale.SPACE_3)
+		var portrait_frame := PanelContainer.new()
+		portrait_frame.custom_minimum_size = Vector2(56, UiScale.BUTTON_LG)
+		portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		portrait_frame.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), UiScale.RADIUS_SM, UiScale.SPACE_1, UiScale.SPACE_1))
+		var portrait_rect := TextureRect.new()
+		portrait_rect.texture = Portraits.get_portrait(String(profile.get("portrait_id", "ibu_melati")), "neutral")
+		portrait_rect.custom_minimum_size = Vector2(50, 50)
+		portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		portrait_frame.add_child(portrait_rect)
+		row.add_child(portrait_frame)
+		var pv := VBoxContainer.new()
+		pv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pv.add_theme_constant_override("separation", UiScale.SPACE_1)
+		var name_row := HBoxContainer.new()
+		name_row.add_theme_constant_override("separation", UiScale.SPACE_2)
+		var name_lbl := Label.new()
+		name_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_lbl.text = String(profile.get("name", pid))
+		name_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
+		name_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+		name_row.add_child(name_lbl)
+		var status_lbl := Label.new()
+		status_lbl.text = _t("✓ Aktif", "✓ Active") if is_active else _t("Tersedia", "Available")
+		status_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		status_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if is_active else Color(0.541, 0.322, 0.118))
+		name_row.add_child(status_lbl)
+		pv.add_child(name_row)
+		var meta_lbl := Label.new()
+		meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		meta_lbl.text = _t("%s · Gaji kontrak %s" % [String(pers.get("label_id", "")), I18n.format_balance(int(profile.get("base_pay_rp", 0)), _loc())], "%s · Contract pay %s" % [String(pers.get("label_en", "")), I18n.format_balance(int(profile.get("base_pay_rp", 0)), _loc())])
+		meta_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		meta_lbl.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+		pv.add_child(meta_lbl)
+		var sched_lbl := Label.new()
+		sched_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sched_lbl.text = _t("Jadwal: %s" % String(profile.get("schedule_en" if _loc() == "en" else "schedule_id", "")), "Schedule: %s" % String(profile.get("schedule_en" if _loc() == "en" else "schedule_id", "")))
+		sched_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		sched_lbl.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+		pv.add_child(sched_lbl)
+		var hook_lbl := Label.new()
+		hook_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hook_lbl.text = _t("Cerita keluarga: %s" % String(profile.get("story_hook_en" if _loc() == "en" else "story_hook_id", "")), "Family story: %s" % String(profile.get("story_hook_en" if _loc() == "en" else "story_hook_id", "")))
+		hook_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		hook_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		pv.add_child(hook_lbl)
+		var choose_btn := Button.new()
+		choose_btn.set_meta("skip_auto_style", true)
+		choose_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
+		choose_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if is_active:
+			choose_btn.text = _t("✓ Sedang Bekerja di Sini", "✓ Currently Working Here")
+			choose_btn.disabled = true
+			_style_btn(choose_btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
+		elif _in_shift:
+			choose_btn.text = _t("Selesaikan Shift Dulu", "Finish the Shift First")
+			choose_btn.disabled = true
+			_style_btn(choose_btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
+		else:
+			choose_btn.text = _t("Pilih Keluarga", "Choose Household")
+			_style_btn(choose_btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+			choose_btn.pressed.connect(_choose_employer_household.bind(pid))
+		pv.add_child(choose_btn)
+		row.add_child(pv)
+		card.add_child(row)
+		_modal_list.add_child(card)
+
+func _choose_employer_household(profile_id: String) -> void:
+	var res := Progression.select_employer_profile(_save, profile_id)
+	if not bool(res.get("ok", false)):
+		_show_toast(_t("Keluarga ini belum bisa dipilih sekarang.", "This household cannot be selected right now."))
+		return
+	_save = res["save"]
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_click)
+	_refresh_hud()
+	call_deferred("_open_career_modal")
+
+func _claim_rezeki(track: String) -> void:
+	var res := Retention.claim_board_reward(_save, _today_date_str(), track)
+	if not bool(res.get("ok", false)):
+		return
+	_save = res["save"]
+	SaveStore.save_to_slot(_save, _active_slot)
+	var reward: Dictionary = res.get("reward", {})
+	var toast_txt := ""
+	if track == "hemat":
+		toast_txt = _t("Papan Rezeki: +%s · +%d XP", "Blessing Board: +%s · +%d XP") % [I18n.format_balance(int(reward["rp"]), _loc()), int(reward["xp"])]
+	else:
+		toast_txt = _t("Papan Rezeki: +%d semangat · +%d energi", "Blessing Board: +%d mood · +%d energy") % [int(reward["mood"]), int(reward["energy"])]
+	if bool(res.get("cycle_completed", false)):
+		toast_txt += _t(" · siklus selesai!", " · cycle complete!")
+	_play_sfx(_wav_fanfare if bool(res.get("cycle_completed", false)) else _wav_coin)
+	_show_toast(toast_txt, "player", "happy")
+	call_deferred("_open_retention_modal")
+	_refresh_hud()
+
 func _open_retention_modal() -> void:
 	_clear_modal()
 	var today_s := _today_date_str()
 	_save = Retention.sync_daily_login(_save, today_s)["save"]
-	_modal_title.text = _t("Misi Harian, Streak & Lencana", "Daily Missions, Streak & Badges")
+	_modal_title.text = _t("Papan Rezeki, Misi & Lencana", "Blessing Board, Missions & Badges")
+
+	var board_state: Dictionary = Retention.get_board_state(_save, today_s)
+	var board_day := int(board_state["day"])
+	var board_can_claim := bool(board_state["can_claim"])
+	var board_reason := String(board_state["reason"])
+	_add_modal_section(_t("PAPAN REZEKI · 30 CAP", "BLESSING BOARD · 30 STAMPS"))
+	var board_intro := Label.new()
+	board_intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	board_intro.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	board_intro.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	board_intro.text = _t("Satu cap setiap hari. Pilih satu jalur: Hemat (uang & XP) atau Tenang (semangat & energi). Jalur lain hangus untuk hari itu.", "One stamp per day. Choose one track: Savings (money & XP) or Calm (mood & energy). The other track is forfeited for that day.")
+	_modal_list.add_child(board_intro)
+	var board_scene := RetentionBoardScene.new()
+	_modal_list.add_child(board_scene)
+	board_scene.configure(board_day, int(board_state["cycle"]), String(board_state["marks"]), board_can_claim, board_reason == "claimed_today")
+	var board_status := Label.new()
+	board_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	board_status.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	if board_can_claim:
+		board_status.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+		board_status.text = _t("Siklus %d · Cap %d/30 tersedia hari ini." % [int(board_state["cycle"]) + 1, board_day], "Cycle %d · Stamp %d/30 is available today." % [int(board_state["cycle"]) + 1, board_day])
+	elif board_reason == "claimed_today":
+		board_status.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+		if board_day == 1 and int(board_state["cycle"]) > 0:
+			board_status.text = _t("Siklus %d selesai! Siklus %d dimulai besok." % [int(board_state["cycle"]), int(board_state["cycle"]) + 1], "Cycle %d complete! Cycle %d starts tomorrow." % [int(board_state["cycle"]), int(board_state["cycle"]) + 1])
+		else:
+			board_status.text = _t("Siklus %d · Cap %d/30 sudah dicap hari ini; cap %d/30 berikutnya besok." % [int(board_state["cycle"]) + 1, board_day - 1, board_day], "Cycle %d · Stamp %d/30 stamped today; next stamp %d/30 tomorrow." % [int(board_state["cycle"]) + 1, board_day - 1, board_day])
+	else:
+		board_status.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+		board_status.text = _t("Jam perangkat mundur — cap belum bisa diklaim.", "Device clock is behind — the stamp cannot be claimed yet.")
+	_modal_list.add_child(board_status)
+	var stamp_prefix := _t("Cap %d · ", "Stamp %d · ") % board_day
+	if not board_can_claim:
+		if board_reason == "claimed_today":
+			stamp_prefix = _t("Besok · Cap %d · ", "Tomorrow · Stamp %d · ") % board_day
+		else:
+			stamp_prefix = _t("Terkunci · Cap %d · ", "Locked · Stamp %d · ") % board_day
+	var board_hemat: Dictionary = Retention.get_board_reward(board_day, "hemat")
+	var board_tenang: Dictionary = Retention.get_board_reward(board_day, "tenang")
+	var btn_board_hemat := Button.new()
+	btn_board_hemat.set_meta("skip_auto_style", true)
+	btn_board_hemat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_board_hemat.custom_minimum_size = Vector2(0, UiScale.BUTTON_MD)
+	btn_board_hemat.text = stamp_prefix + _t("Hemat: +%s · +%d XP", "Savings: +%s · +%d XP") % [I18n.format_balance(int(board_hemat["rp"]), _loc()), int(board_hemat["xp"])]
+	if board_can_claim:
+		_style_btn(btn_board_hemat, Color(0.86, 0.66, 0.24), Color(0.74, 0.55, 0.17), Color(0.176, 0.129, 0.094))
+	else:
+		btn_board_hemat.disabled = true
+		_style_btn(btn_board_hemat, Color(0.98, 0.94, 0.86), Color(0.84, 0.76, 0.60), Color(0.49, 0.38, 0.26))
+	btn_board_hemat.pressed.connect(func(): _claim_rezeki("hemat"))
+	_modal_list.add_child(btn_board_hemat)
+	var btn_board_tenang := Button.new()
+	btn_board_tenang.set_meta("skip_auto_style", true)
+	btn_board_tenang.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_board_tenang.custom_minimum_size = Vector2(0, UiScale.BUTTON_MD)
+	btn_board_tenang.text = stamp_prefix + _t("Tenang: +%d Semangat · +%d Energi", "Calm: +%d Mood · +%d Energy") % [int(board_tenang["mood"]), int(board_tenang["energy"])]
+	if board_can_claim:
+		_style_btn(btn_board_tenang, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
+	else:
+		btn_board_tenang.disabled = true
+		_style_btn(btn_board_tenang, Color(0.910, 0.961, 0.925), Color(0.75, 0.86, 0.78), Color(0.24, 0.46, 0.32))
+	btn_board_tenang.pressed.connect(func(): _claim_rezeki("tenang"))
+	_modal_list.add_child(btn_board_tenang)
+	_add_modal_section(_t("STREAK 7 HARI", "7-DAY STREAK"))
 
 	var streak_day := clampi(int(_save.get("login_streak", 1)), 1, 7)
 	var rw: Dictionary = Retention.STREAK_REWARDS[streak_day - 1]
@@ -2784,6 +4084,7 @@ func _open_retention_modal() -> void:
 	)
 	_modal_list.add_child(btn_streak)
 
+	_add_modal_section(_t("MISI HARIAN", "DAILY MISSIONS"))
 	for m in Retention.get_active_missions(_save, today_s, _loc()):
 		var mid := String(m["id"])
 		var btn_m := Button.new()
@@ -2812,9 +4113,9 @@ func _open_retention_modal() -> void:
 
 	var unlocked_bd: Array = _save.get("unlocked_badges", [])
 	var bd_card := PanelContainer.new()
-	bd_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+	bd_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 	var bd_v := VBoxContainer.new()
-	bd_v.add_theme_constant_override("separation", 5)
+	bd_v.add_theme_constant_override("separation", UiScale.SPACE_1)
 	var bd_lbl := Label.new()
 	var bd_names: Array = []
 	for raw_bid in unlocked_bd:
@@ -2823,7 +4124,7 @@ func _open_retention_modal() -> void:
 			bd_names.append(String(Retention.BADGES[bid]["label_en" if _loc() == "en" else "label_id"]))
 	bd_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bd_lbl.text = "★ %s (%d/%d): %s" % [_t("Lencana", "Badges"), unlocked_bd.size(), Retention.BADGES.size(), ", ".join(bd_names) if bd_names.size() > 0 else _t("Belum ada", "None yet")]
-	bd_lbl.add_theme_font_size_override("font_size", 12)
+	bd_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	bd_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	var bd_bar := ProgressBar.new()
 	bd_bar.custom_minimum_size = Vector2(0, 8)
@@ -2980,7 +4281,7 @@ func _open_low_energy_modal(cur_e: int) -> void:
 	_modal_title.text = _t("Energi Menipis (%d%%)" % cur_e, "Low Energy (%d%%)" % cur_e)
 	var lbl := Label.new()
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	lbl.text = _t("Energi tinggal %d%%! Sebaiknya pulang ke kamar dan Tidur di Kasur (Gratis, 100%%) sebelum kerja shift baru." % cur_e, "Energy is at %d%%! Head to your room and sleep in bed (Free, 100%%) before starting a shift." % cur_e)
 	_modal_list.add_child(lbl)
@@ -3009,7 +4310,7 @@ func _open_storybook_modal() -> void:
 	var sub := Label.new()
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.text = _t("Setiap langkah kariermu dari kamar kos hingga Cluster Elite tercatat di sini.", "Every milestone from your simple kos room to Cluster Elite is recorded here.")
-	sub.add_theme_font_size_override("font_size", 12)
+	sub.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	sub.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 	_modal_list.add_child(sub)
 	for entry in WishlistStory.get_storybook_entries(_save, _loc()):
@@ -3032,7 +4333,7 @@ func _open_storybook_modal() -> void:
 		var empty_cl := Label.new()
 		empty_cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_cl.text = _t("Cari kilauan emas saat shift untuk menemukan cerita hangat di balik rumah majikan.", "Inspect golden sparkles during shifts to uncover hidden stories inside each household.")
-		empty_cl.add_theme_font_size_override("font_size", 12)
+		empty_cl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		empty_cl.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 		_modal_list.add_child(empty_cl)
 	else:
@@ -3042,17 +4343,17 @@ func _open_storybook_modal() -> void:
 				continue
 			var cl_d: Dictionary = HouseholdClues.CLUES[scid]
 			var cl_card := PanelContainer.new()
-			cl_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+			cl_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 			var cl_v := VBoxContainer.new()
-			cl_v.add_theme_constant_override("separation", 3)
+			cl_v.add_theme_constant_override("separation", UiScale.SPACE_1)
 			var cl_t := Label.new()
 			cl_t.text = "★ %s" % String(cl_d["title_en" if _loc() == "en" else "title_id"])
-			cl_t.add_theme_font_size_override("font_size", 13)
+			cl_t.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 			cl_t.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 			var cl_b := Label.new()
 			cl_b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			cl_b.text = String(cl_d["story_en" if _loc() == "en" else "story_id"])
-			cl_b.add_theme_font_size_override("font_size", 11)
+			cl_b.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 			cl_b.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 			cl_v.add_child(cl_t)
 			cl_v.add_child(cl_b)
@@ -3066,6 +4367,42 @@ func _open_storybook_modal() -> void:
 	_modal_list.add_child(cult_btn)
 	_show_modal()
 
+func _open_village_letters_modal(letter_id: String = "") -> void:
+	var day := int(_save.get("day", 1))
+	var seen := VillageLetters.mark_seen(_save, day)
+	if bool(seen.get("changed", false)):
+		_save = seen["save"]
+		SaveStore.save_to_slot(_save, _active_slot)
+	_clear_modal()
+	_modal_title.text = _t("Surat dari Kampung", "Letters from Home")
+	var board := VillageLettersBoardScene.new()
+	_modal_list.add_child(board)
+	board.setup(_save, _loc(), letter_id)
+	board.reply_requested.connect(_reply_village_letter)
+	_show_modal()
+
+func _reply_village_letter(letter_id: String, reply_index: int) -> void:
+	var res := VillageLetters.reply(_save, letter_id, reply_index, int(_save.get("day", 1)))
+	if not bool(res.get("ok", false)):
+		match String(res.get("reason", "")):
+			"already_replied":
+				_show_toast(_t("Surat ini sudah kamu balas.", "You have already replied to this letter."))
+			"letter_locked":
+				_show_toast(_t("Surat ini belum terbuka.", "This letter has not opened yet."))
+			_:
+				_show_toast(_t("Balasan belum bisa dikirim.", "The reply could not be sent."))
+		return
+	_save = res["save"]
+	_play_sfx(_wav_click)
+	var mood_gain := int(res.get("mood_gain", 0))
+	_show_toast(_t(
+		"Balasanmu dikirim ke kampung. +%d semangat." % mood_gain,
+		"Your reply is on its way home. +%d mood." % mood_gain
+	), "player", "happy")
+	SaveStore.save_to_slot(_save, _active_slot)
+	_open_village_letters_modal(letter_id)
+	_refresh_hud()
+
 func _open_dilemma_modal(dilemma: Dictionary) -> void:
 	if dilemma.is_empty():
 		return
@@ -3075,16 +4412,16 @@ func _open_dilemma_modal(dilemma: Dictionary) -> void:
 	var did := String(dilemma.get("id", ""))
 	_modal_title.text = String(dilemma["title_en" if _loc() == "en" else "title_id"])
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 14, 12))
+	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	var p_frame := PanelContainer.new()
-	p_frame.custom_minimum_size = Vector2(68, 68)
+	p_frame.custom_minimum_size = Vector2(68, UiScale.BUTTON_PRIMARY)
 	p_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	p_frame.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), 12, 3, 3))
+	p_frame.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
 	var p_rect := TextureRect.new()
 	p_rect.texture = Portraits.get_portrait(String(dilemma.get("speaker_id", "player")), "neutral")
-	p_rect.custom_minimum_size = Vector2(62, 62)
+	p_rect.custom_minimum_size = Vector2(62, UiScale.BUTTON_PRIMARY)
 	p_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	p_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	p_frame.add_child(p_rect)
@@ -3093,7 +4430,7 @@ func _open_dilemma_modal(dilemma: Dictionary) -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.text = String(dilemma["prompt_en" if _loc() == "en" else "prompt_id"])
-	body.add_theme_font_size_override("font_size", 13)
+	body.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	body.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	row.add_child(body)
 	card.add_child(row)
@@ -3152,11 +4489,11 @@ func _open_neighbor_quest_modal(quest: Dictionary, npc: Dictionary) -> void:
 	_modal_title.text = "%s · %s" % [String(npc.get("label_en" if _loc() == "en" else "label_id")), q_title]
 
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	var prt := TextureRect.new()
-	prt.custom_minimum_size = Vector2(56, 56)
+	prt.custom_minimum_size = Vector2(56, UiScale.BUTTON_LG)
 	prt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	prt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	prt.texture = Portraits.get_portrait(nid, "neutral")
@@ -3164,13 +4501,13 @@ func _open_neighbor_quest_modal(quest: Dictionary, npc: Dictionary) -> void:
 
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 4)
+	v.add_theme_constant_override("separation", UiScale.SPACE_1)
 
 	var prompt := Label.new()
 	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prompt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prompt.text = String(quest.get("prompt_en" if _loc() == "en" else "prompt_id", ""))
-	prompt.add_theme_font_size_override("font_size", 12)
+	prompt.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	prompt.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	v.add_child(prompt)
 
@@ -3182,7 +4519,7 @@ func _open_neighbor_quest_modal(quest: Dictionary, npc: Dictionary) -> void:
 	if rew_rp > 0:
 		stat_txt += " · +%s" % I18n.format_balance(rew_rp, _loc())
 	stat_info.text = stat_txt
-	stat_info.add_theme_font_size_override("font_size", 11)
+	stat_info.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	stat_info.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	v.add_child(stat_info)
 
@@ -3232,15 +4569,15 @@ func _open_street_incident_modal(inc: Dictionary) -> void:
 	_modal_title.text = "★ %s" % inc_name
 
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 	var desc := Label.new()
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	desc.text = String(inc.get("desc_en" if _loc() == "en" else "desc_id", ""))
-	desc.add_theme_font_size_override("font_size", 13)
+	desc.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	desc.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	v.add_child(desc)
 	card.add_child(v)
@@ -3252,7 +4589,7 @@ func _open_street_incident_modal(inc: Dictionary) -> void:
 		var ch_id := String(ch.get("id", ""))
 		var cbtn := Button.new()
 		cbtn.set_meta("skip_auto_style", true)
-		cbtn.custom_minimum_size = Vector2(0, 44)
+		cbtn.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 		cbtn.text = String(ch.get("label_en" if _loc() == "en" else "label_id", ""))
 		var e_cost := int(ch.get("energy_cost", 0))
 		var rew_cost := int(ch.get("reward_rp", 0))
@@ -3323,22 +4660,22 @@ func _open_cultural_notes_modal() -> void:
 	var sub := Label.new()
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.text = _t("Mengenal istilah khas kehidupan perantau & rumah tangga Indonesia.", "A warm guide to authentic Indonesian daily life & household traditions in Cozy Homekeeper.")
-	sub.add_theme_font_size_override("font_size", 12)
+	sub.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	sub.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 	_modal_list.add_child(sub)
 	for note in CulturalNotes.get_notes(_loc()):
 		var nc := PanelContainer.new()
-		nc.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+		nc.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 		var nv := VBoxContainer.new()
-		nv.add_theme_constant_override("separation", 3)
+		nv.add_theme_constant_override("separation", UiScale.SPACE_1)
 		var nt := Label.new()
 		nt.text = "★ %s" % String(note["title"])
-		nt.add_theme_font_size_override("font_size", 13)
+		nt.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		nt.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		var nb := Label.new()
 		nb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		nb.text = String(note["body"])
-		nb.add_theme_font_size_override("font_size", 11)
+		nb.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 		nb.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 		nv.add_child(nt)
 		nv.add_child(nb)
@@ -3360,13 +4697,13 @@ func _open_chapter_modal(ch: Dictionary) -> void:
 	SaveStore.save_to_slot(_save, _active_slot)
 	_modal_title.text = String(ch["title_en"] if _loc() == "en" else ch["title_id"])
 	var story_card := PanelContainer.new()
-	story_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 14, 12))
+	story_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
 	var hdr_row := HBoxContainer.new()
-	hdr_row.add_theme_constant_override("separation", 12)
+	hdr_row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	var p_frame := PanelContainer.new()
 	p_frame.custom_minimum_size = Vector2(72, 72)
 	p_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	p_frame.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), 12, 3, 3))
+	p_frame.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
 	var p_rect := TextureRect.new()
 	p_rect.texture = _get_player_portrait_tex("happy")
 	p_rect.custom_minimum_size = Vector2(66, 66)
@@ -3378,7 +4715,7 @@ func _open_chapter_modal(ch: Dictionary) -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.text = String(ch["body_en"] if _loc() == "en" else ch["body_id"])
-	body.add_theme_font_size_override("font_size", 13)
+	body.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	body.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	hdr_row.add_child(body)
 	story_card.add_child(hdr_row)
@@ -3387,23 +4724,93 @@ func _open_chapter_modal(ch: Dictionary) -> void:
 	var q_txt := WishlistStory.get_tier_milestone_quote(ch_tier, _loc())
 	if q_txt != "":
 		var q_card := PanelContainer.new()
-		q_card.add_theme_stylebox_override("panel", _make_box(Color(0.961, 0.910, 0.827), Color(0.84, 0.72, 0.56), 12, 12, 8))
+		q_card.add_theme_stylebox_override("panel", _make_box(Color(0.961, 0.910, 0.827), Color(0.84, 0.72, 0.56), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
 		var qlbl := Label.new()
 		qlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		qlbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		qlbl.text = q_txt
-		qlbl.add_theme_font_size_override("font_size", 13)
+		qlbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		qlbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		q_card.add_child(qlbl)
 		_modal_list.add_child(q_card)
+	var ch_id := String(ch.get("id", ""))
+	var chapter_choices: Array = WishlistStory.get_chapter_choices(ch_id)
+	if not chapter_choices.is_empty():
+		var chosen_map: Dictionary = _save.get("chapter_choices", {})
+		if chosen_map.has(ch_id):
+			var chosen_id := String(chosen_map[ch_id])
+			var chosen_choice: Dictionary = {}
+			for chapter_choice in chapter_choices:
+				if String(chapter_choice.get("id", "")) == chosen_id:
+					chosen_choice = chapter_choice
+					break
+			if not chosen_choice.is_empty():
+				var outcome_card := PanelContainer.new()
+				outcome_card.add_theme_stylebox_override("panel", _make_box(Color(0.910, 0.961, 0.925), Color(0.65, 0.84, 0.72), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
+				var outcome_v := VBoxContainer.new()
+				outcome_v.add_theme_constant_override("separation", UiScale.SPACE_1)
+				var chosen_lbl := Label.new()
+				chosen_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				chosen_lbl.text = _t("PILIHANMU: %s" % String(chosen_choice["label_id"]), "YOUR CHOICE: %s" % String(chosen_choice["label_en"]))
+				chosen_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+				chosen_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+				outcome_v.add_child(chosen_lbl)
+				var outcome_lbl := Label.new()
+				outcome_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				outcome_lbl.text = String(chosen_choice["outcome_en"] if _loc() == "en" else chosen_choice["outcome_id"])
+				outcome_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+				outcome_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+				outcome_v.add_child(outcome_lbl)
+				outcome_card.add_child(outcome_v)
+				_modal_list.add_child(outcome_card)
+		else:
+			var choice_prompt := Label.new()
+			choice_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			choice_prompt.text = _t("Apa yang Sari lakukan?", "What does Sari do?")
+			choice_prompt.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+			choice_prompt.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+			_modal_list.add_child(choice_prompt)
+			for chapter_choice_idx in range(chapter_choices.size()):
+				var chapter_choice: Dictionary = chapter_choices[chapter_choice_idx]
+				var reward_parts: Array = []
+				if int(chapter_choice.get("xp", 0)) > 0:
+					reward_parts.append("+%d XP" % int(chapter_choice.get("xp", 0)))
+				if int(chapter_choice.get("mood", 0)) > 0:
+					reward_parts.append("+%d %s" % [int(chapter_choice.get("mood", 0)), _t("Semangat", "Mood")])
+				var reward_suffix := ("  ·  " + " / ".join(reward_parts)) if not reward_parts.is_empty() else ""
+				var choice_btn := Button.new()
+				choice_btn.set_meta("skip_auto_style", true)
+				choice_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				choice_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
+				choice_btn.text = String(chapter_choice["label_en" if _loc() == "en" else "label_id"]) + reward_suffix
+				_style_btn(choice_btn, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+				choice_btn.pressed.connect(_choose_chapter_choice.bind(ch_id, chapter_choice_idx, ch))
+				_modal_list.add_child(choice_btn)
 	_show_modal()
+
+func _choose_chapter_choice(chapter_id: String, choice_idx: int, ch: Dictionary) -> void:
+	var res := WishlistStory.resolve_chapter_choice(_save, chapter_id, choice_idx)
+	if not bool(res.get("ok", false)):
+		return
+	_save = res["save"]
+	_save = Settings.append_daily_log(_save, {
+		"day": int(_save.get("day", 1)),
+		"kind": "story",
+		"title_id": "Pilihan cerita: " + String((res.get("outcome_id", "") as String)).left(48),
+		"title_en": "Story choice: " + String((res.get("outcome_en", "") as String)).left(48),
+		"delta_rp": 0,
+	})
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_coin)
+	_refresh_hud()
+	_open_chapter_modal(ch)
 
 func _open_wishlist_modal(tab: String = "dreams") -> void:
 	_clear_modal()
 	_modal_title.text = _t("Impian ART & Target Tabungan", "ART Dreams & Milestone Goals")
 	var bal_now_w := int(_save.get("balance_rp", 0))
 	var top_pills := HBoxContainer.new()
-	top_pills.add_theme_constant_override("separation", 8)
+	top_pills.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_add_cozy_pill(top_pills, "%s: %s" % [_t("Dompet", "Wallet"), I18n.format_balance(bal_now_w, _loc())], Color(0.894, 0.957, 0.906), Color(0.118, 0.420, 0.231))
 	_add_cozy_pill(top_pills, _t("%d/4 Impian" % (_save.get("unlocked_wishlist", []) as Array).size(), "%d/4 Dreams" % (_save.get("unlocked_wishlist", []) as Array).size()), Color(0.961, 0.910, 0.827), Color(0.541, 0.322, 0.118))
 	_modal_list.add_child(top_pills)
@@ -3431,7 +4838,7 @@ func _open_wishlist_modal(tab: String = "dreams") -> void:
 			var cta := Button.new()
 			cta.set_meta("skip_auto_style", true)
 			cta.set_meta("skip_autowrap", true)
-			cta.custom_minimum_size = Vector2(96, 44)
+			cta.custom_minimum_size = Vector2(96, UiScale.BUTTON_SM)
 			cta.disabled = is_done or not can_buy_w
 			if is_done:
 				cta.text = _t("✓ Selesai", "✓ Done")
@@ -3464,11 +4871,11 @@ func _open_wishlist_modal(tab: String = "dreams") -> void:
 					_refresh_hud()
 			)
 			var bot := VBoxContainer.new()
-			bot.add_theme_constant_override("separation", 4)
+			bot.add_theme_constant_override("separation", UiScale.SPACE_1)
 			var dl := Label.new()
 			dl.text = desc
 			dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			dl.add_theme_font_size_override("font_size", 11)
+			dl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 			dl.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 			bot.add_child(dl)
 			if not is_done:
@@ -3497,7 +4904,7 @@ func _open_wishlist_modal(tab: String = "dreams") -> void:
 			var ibtn := Button.new()
 			ibtn.set_meta("skip_auto_style", true)
 			ibtn.set_meta("skip_autowrap", true)
-			ibtn.custom_minimum_size = Vector2(96, 44)
+			ibtn.custom_minimum_size = Vector2(96, UiScale.BUTTON_SM)
 			ibtn.disabled = owned_flag or not can_inv
 			if owned_flag:
 				ibtn.text = _t("✓ Aktif", "✓ Active")
@@ -3521,7 +4928,7 @@ func _open_wishlist_modal(tab: String = "dreams") -> void:
 			var il := Label.new()
 			il.text = idesc
 			il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			il.add_theme_font_size_override("font_size", 11)
+			il.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 			il.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 			inv_grid.add_child(_build_cozy_item_card(Portraits.get_ui_icon("icon_upgrade"), ititle, badge_i, Color(0.961, 0.910, 0.827), Color(0.541, 0.322, 0.118), ibtn, il))
 		_modal_list.add_child(inv_grid)
@@ -3541,7 +4948,7 @@ func _open_wishlist_modal(tab: String = "dreams") -> void:
 			var rbtn := Button.new()
 			rbtn.set_meta("skip_auto_style", true)
 			rbtn.set_meta("skip_autowrap", true)
-			rbtn.custom_minimum_size = Vector2(96, 44)
+			rbtn.custom_minimum_size = Vector2(96, UiScale.BUTTON_SM)
 			rbtn.disabled = rk_hired or not can_hire
 			if rk_hired:
 				rbtn.text = _t("✓ Aktif", "✓ Hired")
@@ -3572,7 +4979,7 @@ func _open_wishlist_modal(tab: String = "dreams") -> void:
 			var rl := Label.new()
 			rl.text = rdesc
 			rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			rl.add_theme_font_size_override("font_size", 11)
+			rl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 			rl.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 			ag_grid.add_child(_build_cozy_item_card(Portraits.get_ui_icon("icon_career"), rtitle, badge_r, Color(0.902, 0.937, 0.969), Color(0.141, 0.329, 0.490), rbtn, rl))
 		_modal_list.add_child(ag_grid)
@@ -3585,12 +4992,12 @@ func _open_wardrobe_modal() -> void:
 	var cur_oid := String(_save.get("equipped_outfit_id", "starter_kasual"))
 	var cur_col := String(_save.get("outfit_color_hex", "#4E7D63"))
 	var pv_card := PanelContainer.new()
-	pv_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+	pv_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 	var pv_row := HBoxContainer.new()
-	pv_row.add_theme_constant_override("separation", 12)
+	pv_row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	var pv_frame := PanelContainer.new()
-	pv_frame.custom_minimum_size = Vector2(56, 56)
-	pv_frame.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), 12, 3, 3))
+	pv_frame.custom_minimum_size = Vector2(56, UiScale.BUTTON_LG)
+	pv_frame.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
 	var pv_tex := TextureRect.new()
 	pv_tex.texture = _get_player_portrait_tex("happy")
 	pv_tex.custom_minimum_size = Vector2(50, 50)
@@ -3606,7 +5013,7 @@ func _open_wardrobe_modal() -> void:
 			cur_o_lbl = String(ot.get("label_en" if _loc() == "en" else "label_id", cur_oid))
 			break
 	pv_lbl.text = _t("Seragam Aktif: %s · Warna: %s" % [cur_o_lbl, Progression.get_color_label(cur_col, "id")], "Active Uniform: %s · Color: %s" % [cur_o_lbl, Progression.get_color_label(cur_col, "en")])
-	pv_lbl.add_theme_font_size_override("font_size", 13)
+	pv_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	pv_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	pv_row.add_child(pv_frame)
 	pv_row.add_child(pv_lbl)
@@ -3616,17 +5023,17 @@ func _open_wardrobe_modal() -> void:
 		var oid := String(o["id"])
 		var unlocked := CareerTiers.can_equip_outfit(oid, xp)
 		var o_card := PanelContainer.new()
-		o_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+		o_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 		var o_v := VBoxContainer.new()
-		o_v.add_theme_constant_override("separation", 6)
+		o_v.add_theme_constant_override("separation", UiScale.SPACE_2)
 		var o_hdr := HBoxContainer.new()
-		o_hdr.add_theme_constant_override("separation", 8)
+		o_hdr.add_theme_constant_override("separation", UiScale.SPACE_2)
 		var lbl := Label.new()
 		var name_txt := String(o["label_en"] if _loc() == "en" else o["label_id"])
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl.text = name_txt
-		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if oid == cur_oid else (Color(0.176, 0.129, 0.094) if unlocked else Color(0.420, 0.355, 0.295)))
 		o_hdr.add_child(lbl)
 		var pill_txt := _t("✓ Dipakai", "✓ Equipped") if oid == cur_oid else (_t("Terbuka", "Unlocked") if unlocked else _t("Terkunci · %d XP" % int(o["min_xp"]), "Locked · %d XP" % int(o["min_xp"])))
@@ -3635,20 +5042,20 @@ func _open_wardrobe_modal() -> void:
 		_add_cozy_pill(o_hdr, pill_txt, pill_bg, pill_fg)
 		o_v.add_child(o_hdr)
 		var hbox := HBoxContainer.new()
-		hbox.add_theme_constant_override("separation", 6)
+		hbox.add_theme_constant_override("separation", UiScale.SPACE_2)
 		for hex in o["customizable_colors"]:
 			var ch := String(hex)
 			var col_val := Color.html(ch)
 			var is_light := col_val.get_luminance() > 0.52
 			var b := Button.new()
 			b.set_meta("skip_auto_style", true)
-			b.custom_minimum_size = Vector2(0, 44)
+			b.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.add_theme_font_size_override("font_size", 11)
+			b.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 			var is_cur_swatch := (oid == cur_oid and ch.to_upper() == cur_col.to_upper())
 			b.text = ("✓ " if is_cur_swatch else "") + Progression.get_color_label(ch, _loc())
 			b.disabled = not unlocked
-			_style_btn(b, col_val, Color(0.176, 0.478, 0.325) if is_cur_swatch else Color(0.776, 0.612, 0.427), Color(0.10, 0.08, 0.06) if is_light else Color(0.98, 0.97, 0.94))
+			_style_btn(b, col_val, Color(0.176, 0.478, 0.325) if is_cur_swatch else Color(0.776, 0.612, 0.427), Color(0.10, 0.08, 0.06) if is_light else Color(1.0, 1.0, 1.0))
 			b.pressed.connect(func():
 				var res := Progression.equip_outfit(_save, oid, ch)
 				if res["ok"]:
@@ -3670,7 +5077,7 @@ func _open_kos_modal(tab: String = "facilities") -> void:
 	_modal_title.text = Progression.get_room_upgrade_title(tier, _loc())
 	var bal_now_k := int(_save.get("balance_rp", 0))
 	var top_pills := HBoxContainer.new()
-	top_pills.add_theme_constant_override("separation", 8)
+	top_pills.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_add_cozy_pill(top_pills, I18n.format_balance(bal_now_k, _loc()), Color(0.894, 0.957, 0.906), Color(0.118, 0.420, 0.231))
 	_add_cozy_pill(top_pills, _t("Maks %d Energi" % int(Progression.get_max_energy(_save)), "Max %d Energy" % int(Progression.get_max_energy(_save))), Color(0.961, 0.910, 0.827), Color(0.541, 0.322, 0.118))
 	_modal_list.add_child(top_pills)
@@ -3703,7 +5110,7 @@ func _open_kos_modal(tab: String = "facilities") -> void:
 			var cta := Button.new()
 			cta.set_meta("skip_auto_style", true)
 			cta.set_meta("skip_autowrap", true)
-			cta.custom_minimum_size = Vector2(96, 44)
+			cta.custom_minimum_size = Vector2(96, UiScale.BUTTON_SM)
 			cta.disabled = is_owned or not can_buy_u
 			if is_owned:
 				cta.text = _t("✓ Terpasang", "✓ Installed")
@@ -3753,11 +5160,11 @@ func _open_kos_modal(tab: String = "facilities") -> void:
 				var d_entry: Dictionary = dec_layout.get(did, {"slot": int(di["default_slot"]), "rot_deg": 0})
 				var badge_d := _t("Spot %d · %d°" % [int(d_entry.get("slot", 0)) + 1, int(d_entry.get("rot_deg", 0))], "Spot %d · %d°" % [int(d_entry.get("slot", 0)) + 1, int(d_entry.get("rot_deg", 0))])
 				var d_row := HBoxContainer.new()
-				d_row.add_theme_constant_override("separation", 6)
+				d_row.add_theme_constant_override("separation", UiScale.SPACE_2)
 				var b_mv := Button.new()
 				b_mv.set_meta("skip_auto_style", true)
 				b_mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				b_mv.custom_minimum_size = Vector2(90, 44)
+				b_mv.custom_minimum_size = Vector2(90, UiScale.BUTTON_SM)
 				b_mv.text = _t("Geser Posisi", "Move Spot")
 				_style_btn(b_mv, Color(0.902, 0.937, 0.969), Color(0.72, 0.81, 0.90), Color(0.141, 0.329, 0.490))
 				b_mv.pressed.connect(func():
@@ -3773,7 +5180,7 @@ func _open_kos_modal(tab: String = "facilities") -> void:
 				var b_rt := Button.new()
 				b_rt.set_meta("skip_auto_style", true)
 				b_rt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				b_rt.custom_minimum_size = Vector2(90, 44)
+				b_rt.custom_minimum_size = Vector2(90, UiScale.BUTTON_SM)
 				b_rt.text = _t("Putar 45°", "Rotate 45°")
 				_style_btn(b_rt, Color(0.961, 0.910, 0.827), Color(0.84, 0.72, 0.56), Color(0.486, 0.310, 0.125))
 				b_rt.pressed.connect(func():
@@ -3794,7 +5201,7 @@ func _open_kos_modal(tab: String = "facilities") -> void:
 				var dbtn := Button.new()
 				dbtn.set_meta("skip_auto_style", true)
 				dbtn.set_meta("skip_autowrap", true)
-				dbtn.custom_minimum_size = Vector2(96, 44)
+				dbtn.custom_minimum_size = Vector2(96, UiScale.BUTTON_SM)
 				dbtn.text = I18n.format_price(dcost, _loc())
 				dbtn.disabled = not can_buy_d
 				if can_buy_d:
@@ -3827,23 +5234,23 @@ func _open_summary_modal(res: Dictionary) -> void:
 	_clear_modal()
 	_modal_title.text = _t("Ringkasan Shift Selesai", "Shift Summary")
 	var sum_card := PanelContainer.new()
-	sum_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 14, 12))
+	sum_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
 	var sv := VBoxContainer.new()
-	sv.add_theme_constant_override("separation", 6)
+	sv.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var l1 := Label.new()
 	l1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l1.text = "%s: %s" % [_t("Total Pendapatan", "Total Earned"), I18n.format_balance(int(res["payout_rp"]), _loc())]
-	l1.add_theme_font_size_override("font_size", 16)
+	l1.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 	l1.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
 	var l2 := Label.new()
 	l2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l2.text = "+%d XP (Lv.%d)" % [int(res["xp_gained"]), Progression.level_from_xp(int(_save.get("xp", 0)))]
-	l2.add_theme_font_size_override("font_size", 13)
+	l2.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	l2.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	var l3 := Label.new()
 	l3.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l3.text = _t("Status: Dipecat (gaji kontrak hangus)" if bool(res["fired"]) else "Status: Shift Bagus!", "Status: Fired (contract forfeited)" if bool(res["fired"]) else "Status: Great Shift!")
-	l3.add_theme_font_size_override("font_size", 13)
+	l3.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	l3.add_theme_color_override("font_color", Color(0.690, 0.243, 0.165) if bool(res["fired"]) else Color(0.176, 0.129, 0.094))
 	sv.add_child(l1)
 	sv.add_child(l2)
@@ -3852,7 +5259,7 @@ func _open_summary_modal(res: Dictionary) -> void:
 	var l_clean := Label.new()
 	l_clean.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l_clean.text = _t("★ Kebersihan Rumah: 0%% → %d%% %s" % [clean_sum, "BERKILAU!" if clean_sum >= 100 else ""], "★ Room Cleanliness: 0%% → %d%% %s" % [clean_sum, "SPARKLING!" if clean_sum >= 100 else ""])
-	l_clean.add_theme_font_size_override("font_size", 13)
+	l_clean.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	l_clean.add_theme_color_override("font_color", Color(0.141, 0.329, 0.490))
 	sv.add_child(l_clean)
 	var meal_rp := int(res.get("meal_cost_rp", 0))
@@ -3860,12 +5267,12 @@ func _open_summary_modal(res: Dictionary) -> void:
 		var l_meal := Label.new()
 		l_meal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l_meal.text = _t("Uang Makan & Transport: -%s" % I18n.format_balance(meal_rp, "id"), "Daily Meal & Commute: -%s" % I18n.format_balance(meal_rp, "en"))
-		l_meal.add_theme_font_size_override("font_size", 12)
+		l_meal.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		l_meal.add_theme_color_override("font_color", Color(0.690, 0.243, 0.165))
 		sv.add_child(l_meal)
 	var btn_ok := Button.new()
 	btn_ok.text = _t("Kembali ke Kos", "Return to Kos")
-	btn_ok.custom_minimum_size = Vector2(0, 44)
+	btn_ok.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 	_style_btn(btn_ok, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	btn_ok.pressed.connect(func():
 		_btn_modal_close.emit_signal("pressed")
@@ -3879,18 +5286,18 @@ func _open_levelup_modal(new_lv: int, res: Dictionary) -> void:
 	_clear_modal()
 	_modal_title.text = _t("Selamat! Naik ke Level %d" % new_lv, "Level Up! Now Level %d" % new_lv)
 	var lv_card := PanelContainer.new()
-	lv_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 14, 12))
+	lv_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
 	var lv_v := VBoxContainer.new()
-	lv_v.add_theme_constant_override("separation", 6)
+	lv_v.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var sub := Label.new()
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.text = _t("Majikan makin menghargai kerja keras %s." % String(_save.get("player_name", "Mbak Sari")), "Employers appreciate %s's hard work!" % String(_save.get("player_name", "Mbak Sari")))
-	sub.add_theme_font_size_override("font_size", 13)
+	sub.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	sub.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	var pay_lbl := Label.new()
 	var st_txt := _t("Dipecat" if bool(res.get("fired", false)) else "Shift Bagus!", "Fired" if bool(res.get("fired", false)) else "Great Shift!")
 	pay_lbl.text = "%s: %s · +%d XP (%s)" % [_t("Pendapatan Shift", "Shift Earnings"), I18n.format_balance(int(res.get("payout_rp", 0)), _loc()), int(res.get("xp_gained", 0)), st_txt]
-	pay_lbl.add_theme_font_size_override("font_size", 13)
+	pay_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	pay_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
 	lv_v.add_child(sub)
 	lv_v.add_child(pay_lbl)
@@ -3898,12 +5305,12 @@ func _open_levelup_modal(new_lv: int, res: Dictionary) -> void:
 		var ul_lbl := Label.new()
 		ul_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ul_lbl.text = "★ %s" % String(ul)
-		ul_lbl.add_theme_font_size_override("font_size", 13)
+		ul_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		ul_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		lv_v.add_child(ul_lbl)
 	var btn_lv_ok := Button.new()
 	btn_lv_ok.text = _t("Lanjut Bekerja", "Continue")
-	btn_lv_ok.custom_minimum_size = Vector2(0, 44)
+	btn_lv_ok.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 	_style_btn(btn_lv_ok, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	btn_lv_ok.pressed.connect(func():
 		_btn_modal_close.emit_signal("pressed")
@@ -3918,15 +5325,15 @@ func _open_rent_modal(res: Dictionary = {}, leveled_up_to: int = 0) -> void:
 	_clear_modal()
 	_modal_title.text = _t("Ibu Melati Menagih Sewa Kos", "Ibu Melati: Weekly Kos Rent")
 	var hdr_card := PanelContainer.new()
-	hdr_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+	hdr_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 	var hdr_row := HBoxContainer.new()
-	hdr_row.add_theme_constant_override("separation", 12)
+	hdr_row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	var p_frame := PanelContainer.new()
-	p_frame.custom_minimum_size = Vector2(68, 68)
-	p_frame.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), 12, 3, 3))
+	p_frame.custom_minimum_size = Vector2(68, UiScale.BUTTON_PRIMARY)
+	p_frame.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
 	var p_rect := TextureRect.new()
 	p_rect.texture = Portraits.get_portrait("ibu_melati", "strict")
-	p_rect.custom_minimum_size = Vector2(62, 62)
+	p_rect.custom_minimum_size = Vector2(62, UiScale.BUTTON_PRIMARY)
 	p_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	p_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	p_frame.add_child(p_rect)
@@ -3935,7 +5342,7 @@ func _open_rent_modal(res: Dictionary = {}, leveled_up_to: int = 0) -> void:
 	quote_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quote_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quote_lbl.text = _t("\"Waktunya bayar sewa kamar mingguan ya, Neng.\"", "\"Time for your weekly kos room rent.\"")
-	quote_lbl.add_theme_font_size_override("font_size", 13)
+	quote_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	quote_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	hdr_row.add_child(quote_lbl)
 	hdr_card.add_child(hdr_row)
@@ -3944,14 +5351,14 @@ func _open_rent_modal(res: Dictionary = {}, leveled_up_to: int = 0) -> void:
 		var lv_lbl := Label.new()
 		lv_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lv_lbl.text = _t("★ Naik ke Level %d!" % leveled_up_to, "★ Level Up to %d!" % leveled_up_to)
-		lv_lbl.add_theme_font_size_override("font_size", 13)
+		lv_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		lv_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		_modal_list.add_child(lv_lbl)
 		for ul in _pending_level_unlocks:
 			var ul_lbl := Label.new()
 			ul_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			ul_lbl.text = "• %s" % String(ul)
-			ul_lbl.add_theme_font_size_override("font_size", 12)
+			ul_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 			ul_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
 			_modal_list.add_child(ul_lbl)
 		_pending_level_unlocks = []
@@ -3960,7 +5367,7 @@ func _open_rent_modal(res: Dictionary = {}, leveled_up_to: int = 0) -> void:
 		sum_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var st_txt := _t("Dipecat" if bool(res.get("fired", false)) else "Shift Bagus", "Fired" if bool(res.get("fired", false)) else "Great Shift")
 		sum_lbl.text = "%s: +%s · +%d XP (%s)" % [_t("Hasil Shift", "Shift Result"), I18n.format_balance(int(res.get("payout_rp", 0)), _loc()), int(res.get("xp_gained", 0)), st_txt]
-		sum_lbl.add_theme_font_size_override("font_size", 12)
+		sum_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		sum_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
 		_modal_list.add_child(sum_lbl)
 	var pending := int(_save.get("pending_rent_rp", 0))
@@ -3973,7 +5380,7 @@ func _open_rent_modal(res: Dictionary = {}, leveled_up_to: int = 0) -> void:
 		"Tagihan sewa kamar kos: %s\nSaldo dompetmu: %s" % [I18n.format_balance(rent_rp, "id"), I18n.format_balance(bal, "id")],
 		"Kos room rent due: %s\nYour wallet: %s" % [I18n.format_balance(rent_rp, "en"), I18n.format_balance(bal, "en")]
 	)
-	info.add_theme_font_size_override("font_size", 13)
+	info.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	info.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	_modal_list.add_child(info)
 
@@ -4021,7 +5428,388 @@ func _open_rent_modal(res: Dictionary = {}, leveled_up_to: int = 0) -> void:
 	if _btn_modal_close != null:
 		_btn_modal_close.visible = false
 	_show_modal()
-	btn_pay.call_deferred("grab_focus") if not btn_pay.disabled else btn_later.call_deferred("grab_focus")
+	call_deferred("_defer_grab_focus", btn_later if btn_pay.disabled else btn_pay)
+
+func _open_market_modal(vendor: Dictionary = {}) -> void:
+	_clear_modal()
+	var vendor_name := String(vendor.get("label_en" if _loc() == "en" else "label_id", ""))
+	if vendor_name == "":
+		_modal_title.text = _t("Pasar Pagi · Semua Lapak", "Pasar Pagi · All Stalls")
+	else:
+		_modal_title.text = _t("Pasar Pagi · %s" % vendor_name, "Pasar Pagi · %s" % vendor_name)
+	var board := MarketBoardScene.new()
+	_modal_list.add_child(board)
+	board.setup(int(_save.get("day", 1)), _save, _loc(), String(vendor.get("id", "")))
+	board.buy_requested.connect(_buy_market_offer)
+	_show_modal()
+
+func _buy_market_offer(vendor_id: String, item_id: String) -> void:
+	var res := PasarPagi.buy_offer(_save, vendor_id, item_id)
+	if not bool(res.get("ok", false)):
+		match String(res.get("reason", "")):
+			"insufficient_funds":
+				_show_toast(_t("Saldo belum cukup untuk menu ini.", "Not enough balance for this item."))
+			"sold_out":
+				_show_toast(_t("Lapak ini sudah habis untuk hari ini.", "This stall is sold out for today."))
+			_:
+				_show_toast(_t("Lapak sedang sibuk. Coba lagi.", "The stall is busy. Try again."))
+		return
+	_save = res["save"]
+	var item: Dictionary = Progression.SUPPLY_SHOP_ITEMS.get(item_id, {})
+	var title_id := String(item.get("label_id", item_id))
+	var title_en := String(item.get("label_en", item_id))
+	_save = Settings.append_daily_log(_save, {
+		"day": int(_save.get("day", 1)),
+		"kind": "market",
+		"title_id": "Pasar Pagi · %s" % title_id,
+		"title_en": "Pasar Pagi · %s" % title_en,
+		"delta_rp": -int(res.get("price_rp", 0)),
+	})
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_coin)
+	var e_gain := int(res.get("energy_after", 0)) - int(res.get("energy_before", 0))
+	var m_gain := int(res.get("mood_after", 0)) - int(res.get("mood_before", 0))
+	var bought_name := title_en if _loc() == "en" else title_id
+	_show_toast(_t("%s dibeli — +%d energi, +%d semangat.", "%s bought — +%d energy, +%d mood.") % [bought_name, e_gain, m_gain])
+	_open_market_modal(PasarPagi.get_vendor(vendor_id))
+	_refresh_hud()
+
+func _open_hall_modal() -> void:
+	_clear_modal()
+	_modal_title.text = _t("Papan Warga · Balai RT 04", "Community Board · RT 04 Hall")
+	var board := BalaiBoardScene.new()
+	_modal_list.add_child(board)
+	board.setup(int(_save.get("day", 1)), _save, _loc())
+	board.notice_claim_requested.connect(_claim_hall_notice)
+	board.donate_requested.connect(_donate_hall_fund)
+	board.seasonal_event_requested.connect(_claim_seasonal_event)
+	_show_modal()
+
+func _claim_hall_notice() -> void:
+	var day := int(_save.get("day", 1))
+	var res := BalaiWarga.claim_notice(_save, day)
+	if not bool(res.get("ok", false)):
+		return
+	_save = res["save"]
+	_save = Settings.append_daily_log(_save, {
+		"day": day,
+		"kind": "community",
+		"title_id": "Baca Papan Warga",
+		"title_en": "Read Community Board",
+		"delta_rp": 0,
+	})
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_click)
+	var mood_gain := int(res.get("mood_after", 0)) - int(res.get("mood_before", 0))
+	_show_toast(_t("Warta dibaca — +%d semangat, +%d XP.", "Notice read — +%d mood, +%d XP.") % [mood_gain, int(res.get("xp_gain", 0))], "pak_rt", "happy")
+	_open_hall_modal()
+	_refresh_hud()
+
+func _donate_hall_fund(amount_rp: int) -> void:
+	var day := int(_save.get("day", 1))
+	var res := BalaiWarga.donate(_save, amount_rp, day)
+	if not bool(res.get("ok", false)):
+		match String(res.get("reason", "")):
+			"insufficient_funds":
+				_show_toast(_t("Saldo belum cukup untuk iuran ini.", "Not enough balance for this contribution."))
+			"already_donated":
+				_show_toast(_t("Iuran hari ini sudah masuk. Kembali besok, ya.", "Today's contribution is already in. Come back tomorrow."))
+			"fund_complete":
+				_show_toast(_t("Kas warga sudah lengkap.", "The community fund is already complete."))
+			"amount_exceeds_remaining":
+				_show_toast(_t("Nominal itu melebihi sisa kas warga.", "That amount is more than the fund still needs."))
+			_:
+				_show_toast(_t("Iuran belum bisa dicatat. Coba lagi.", "The contribution could not be recorded. Try again."))
+		return
+	_save = res["save"]
+	_save = Settings.append_daily_log(_save, {
+		"day": day,
+		"kind": "community",
+		"title_id": "Iuran Kas Warga",
+		"title_en": "Community Fund Contribution",
+		"delta_rp": -amount_rp,
+	})
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_coin)
+	var mood_gain := int(res.get("mood_after", 0)) - int(res.get("mood_before", 0))
+	var xp_gain := int(res.get("xp_gain", 0))
+	var rp_txt := I18n.format_balance(amount_rp, "id")
+	var message := _t("Iuran %s dicatat — +%d XP, +%d semangat." % [rp_txt, xp_gain, mood_gain], "Contribution %s recorded — +%d XP, +%d mood." % [rp_txt, xp_gain, mood_gain])
+	if bool(res.get("tier_unlocked", false)):
+		var tier_cfg := BalaiWarga.tier_config(int(res.get("tier_after", 0)))
+		if not tier_cfg.is_empty():
+			message = _t("Tahap balai terbuka: %s!" % String(tier_cfg["label_id"]), "Hall tier unlocked: %s!" % String(tier_cfg["label_en"]))
+			_refresh_hall_props()
+			_burst_chore_sparkles(player.position)
+	elif bool(res.get("fund_complete", false)):
+		message = _t("Kas warga lengkap — terima kasih, warga!", "The community fund is complete — thank you, neighbors!")
+	_show_toast(message, "pak_rt", "happy")
+	_open_hall_modal()
+	_refresh_hud()
+
+func _claim_seasonal_event() -> void:
+	var day := int(_save.get("day", 1))
+	var res := SeasonalEvents.claim(_save, day)
+	if not bool(res.get("ok", false)):
+		match String(res.get("reason", "")):
+			"already_claimed":
+				_show_toast(_t("Agenda hari ini sudah kamu ikuti.", "You've already joined today's event."))
+			"insufficient_funds":
+				_show_toast(_t("Saldo belum cukup untuk patungan ini.", "Not enough balance to chip in."))
+			_:
+				_show_toast(_t("Hari ini tidak ada agenda musiman.", "There is no seasonal event today."))
+		return
+	_save = res["save"]
+	var event: Dictionary = res.get("event", {})
+	var cost_rp := int(res.get("cost_rp", 0))
+	var xp_gain := int(res.get("xp_gain", 0))
+	var mood_gain := int(res.get("mood_after", 0)) - int(res.get("mood_before", 0))
+	var event_id := String(res.get("event_id", ""))
+	_save = Settings.append_daily_log(_save, {
+		"day": day,
+		"kind": "seasonal",
+		"title_id": String(event.get("title_id", "Agenda Warga")),
+		"title_en": String(event.get("title_en", "Community Event")),
+		"delta_rp": -cost_rp,
+	})
+	if not _smoke_mode:
+		SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_fanfare if event_id == "lebaran_open_house" else _wav_click)
+	var message := ""
+	if cost_rp > 0:
+		message = _t(
+			"%s — patungan %s, +%d semangat, +%d XP." % [String(event.get("title_id", "")), I18n.format_balance(cost_rp, "id"), mood_gain, xp_gain],
+			"%s — chipped in %s, +%d mood, +%d XP." % [String(event.get("title_en", "")), I18n.format_balance(cost_rp, "en"), mood_gain, xp_gain]
+		)
+	else:
+		message = _t(
+			"%s — +%d semangat, +%d XP." % [String(event.get("title_id", "")), mood_gain, xp_gain],
+			"%s — +%d mood, +%d XP." % [String(event.get("title_en", "")), mood_gain, xp_gain]
+		)
+	_show_toast(message, "pak_rt", "happy")
+	_open_hall_modal()
+	_refresh_hud()
+
+func _open_warung_modal() -> void:
+	_clear_modal()
+	_modal_title.text = _t("Buku Warung · Warung Bu Tini", "Warung Ledger · Bu Tini's Shop")
+	var board := WarungBuTiniBoardScene.new()
+	_modal_list.add_child(board)
+	board.setup(int(_save.get("day", 1)), _save, _loc())
+	board.buy_requested.connect(_buy_warung_item)
+	board.kasbon_requested.connect(_take_warung_kasbon)
+	board.pay_requested.connect(_pay_warung_debt)
+	board.loan_requested.connect(_borrow_warung_loan)
+	_show_modal()
+
+func _buy_warung_item(item_id: String) -> void:
+	var res := WarungBuTini.buy_cash(_save, item_id)
+	if not bool(res.get("ok", false)):
+		if String(res.get("reason", "")) == "insufficient_funds":
+			_show_toast(_t("Saldo belum cukup untuk barang ini.", "Not enough balance for this item."))
+		else:
+			_show_toast(_t("Barang ini belum tersedia.", "This item is not available."))
+		return
+	_save = res["save"]
+	var item: Dictionary = res.get("item", {})
+	var cost_rp := int(res.get("cost_rp", 0))
+	var title_id := String(item.get("label_id", item_id))
+	var title_en := String(item.get("label_en", item_id))
+	_save = Settings.append_daily_log(_save, {
+		"day": int(_save.get("day", 1)),
+		"kind": "warung",
+		"title_id": "Warung Bu Tini · %s" % title_id,
+		"title_en": "Warung Bu Tini · %s" % title_en,
+		"delta_rp": -cost_rp,
+	})
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_coin)
+	var e_gain := int(res.get("energy_after", 0)) - int(res.get("energy_before", 0))
+	var m_gain := int(res.get("mood_after", 0)) - int(res.get("mood_before", 0))
+	var bought_name := title_en if _loc() == "en" else title_id
+	_show_toast(_t("%s dibeli — +%d energi, +%d semangat.", "%s bought — +%d energy, +%d mood.") % [bought_name, e_gain, m_gain], "ibu_tini", "happy")
+	_open_warung_modal()
+	_refresh_hud()
+
+func _take_warung_kasbon() -> void:
+	var day := int(_save.get("day", 1))
+	var res := WarungBuTini.take_kasbon(_save, day)
+	if not bool(res.get("ok", false)):
+		match String(res.get("reason", "")):
+			"already_claimed":
+				_show_toast(_t("Kasbon hari ini sudah diambil. Kembali besok, ya.", "Today's credit is already taken. Come back tomorrow."))
+			"debt_cap_exceeded":
+				_show_toast(_t("Batas kasbon tercapai. Lunasi sebagian dulu, ya.", "The credit limit is full. Settle some of it first."))
+			_:
+				_show_toast(_t("Kasbon belum bisa dicatat.", "The credit could not be recorded."))
+		return
+	_save = res["save"]
+	var debt_added := int(res.get("debt_added_rp", 0))
+	_save = Settings.append_daily_log(_save, {
+		"day": day,
+		"kind": "kasbon",
+		"title_id": "Kasbon · Nasi Bungkus Bu Tini",
+		"title_en": "On Credit · Bu Tini's Rice Pack",
+		"delta_rp": 0,
+	})
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_click)
+	var e_gain := int(res.get("energy_after", 0)) - int(res.get("energy_before", 0))
+	var m_gain := int(res.get("mood_after", 0)) - int(res.get("mood_before", 0))
+	var amount_text := I18n.format_balance(debt_added, "id")
+	_show_toast(_t("Nasi bungkus dikasbon %s — +%d energi, +%d semangat. Bayar lewat Buku Kasbon.", "Rice pack on credit for %s — +%d energy, +%d mood. Pay later through the ledger.") % [amount_text, e_gain, m_gain], "ibu_tini", "happy")
+	_open_warung_modal()
+	_refresh_hud()
+
+func _pay_warung_debt(debt_id: String) -> void:
+	var pk := Progression.pay_kasbon(_save, debt_id)
+	if not bool(pk.get("ok", false)):
+		match String(pk.get("reason", "")):
+			"insufficient_funds":
+				_show_toast(_t("Saldo belum cukup untuk melunasi kasbon ini.", "Not enough balance to pay off this credit."))
+			"already_paid":
+				_show_toast(_t("Kasbon ini sudah lunas.", "This credit is already paid off."))
+			_:
+				_show_toast(_t("Catatan kasbon tidak ditemukan.", "The credit record was not found."))
+		return
+	_save = pk["save"]
+	var amount := int(pk.get("amount_rp", 0))
+	_save = Settings.append_daily_log(_save, {
+		"day": int(_save.get("day", 1)),
+		"kind": "kasbon",
+		"title_id": "Lunasi Kasbon Warung",
+		"title_en": "Settle Warung Credit",
+		"delta_rp": -amount,
+	})
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_coin)
+	var xp_gain := int(pk.get("xp_gained", 0))
+	var msg := _t("Kasbon %s lunas — +%d XP." % [I18n.format_balance(amount, "id"), xp_gain], "Credit of %s paid off — +%d XP." % [I18n.format_balance(amount, "id"), xp_gain])
+	if xp_gain <= 0:
+		msg = _t("Kasbon %s lunas. Terima kasih, ya!" % I18n.format_balance(amount, "id"), "Credit of %s paid off. Thank you!" % I18n.format_balance(amount, "id"))
+	_show_toast(msg, "ibu_tini", "happy")
+	_open_warung_modal()
+	_refresh_hud()
+
+func _borrow_warung_loan() -> void:
+	var res := Progression.record_kasbon(_save, "Warung Bu Tini", WarungBuTini.EMERGENCY_LOAN_RP)
+	if not bool(res.get("ok", false)):
+		if String(res.get("reason", "")) == "debt_cap_exceeded":
+			_show_toast(_t("Batas kasbon tercapai. Lunasi sebagian dulu, ya.", "The credit limit is full. Settle some of it first."))
+		else:
+			_show_toast(_t("Pinjaman darurat belum bisa dicatat.", "The emergency loan could not be recorded."))
+		return
+	_save = res["save"]
+	_save = Settings.append_daily_log(_save, {
+		"day": int(_save.get("day", 1)),
+		"kind": "kasbon",
+		"title_id": "Pinjam Darurat · Warung Bu Tini",
+		"title_en": "Emergency Loan · Bu Tini's Shop",
+		"delta_rp": 0,
+	})
+	SaveStore.save_to_slot(_save, _active_slot)
+	_play_sfx(_wav_coin)
+	var amount_text := I18n.format_balance(WarungBuTini.EMERGENCY_LOAN_RP, "id")
+	_show_toast(_t("Pinjam darurat %s dicatat di Buku Kasbon. Tidak ada bunga." % amount_text, "Emergency loan of %s recorded in the ledger. No interest." % amount_text), "ibu_tini", "neutral")
+	_open_warung_modal()
+	_refresh_hud()
+
+func _open_garden_modal() -> void:
+	_clear_modal()
+	_modal_title.text = _t("Papan Taman · Taman Bibit RT 04", "Garden Board · RT 04 Seed Garden")
+	var board := TamanBibitBoardScene.new()
+	_modal_list.add_child(board)
+	board.setup(int(_save.get("day", 1)), _save, _loc())
+	board.tend_requested.connect(_tend_garden_plot)
+	_show_modal()
+
+func _tend_garden_plot(plot_index: int) -> void:
+	var day := int(_save.get("day", 1))
+	var res := TamanBibit.tend(_save, plot_index, day)
+	if not bool(res.get("ok", false)):
+		match String(res.get("reason", "")):
+			"insufficient_funds":
+				_show_toast(_t("Saldo belum cukup untuk bibit ini.", "Not enough balance for these seeds."))
+			"already_watered":
+				_show_toast(_t("Bed ini sudah disiram hari ini.", "This bed was already watered today."))
+			_:
+				_show_toast(_t("Bed ini belum bisa dirawat.", "This bed cannot be tended right now."))
+		return
+	_save = res["save"]
+	var bed := TamanBibit.get_bed(plot_index)
+	var crop_id := String(bed.get("label_id", ""))
+	var crop_en := String(bed.get("label_en", ""))
+	var action := String(res.get("action", ""))
+	var message := ""
+	if action == "planted":
+		_save = Settings.append_daily_log(_save, {
+			"day": day,
+			"kind": "garden",
+			"title_id": "Tanam %s" % crop_id,
+			"title_en": "Plant %s" % crop_en,
+			"delta_rp": -int(res.get("cost_rp", 0)),
+		})
+		_play_sfx(_wav_click)
+		message = _t("Bibit %s ditanam. Siram sekali sehari." % crop_id, "%s seedlings planted. Water once a day." % crop_en)
+	elif action == "harvested":
+		_save = Settings.append_daily_log(_save, {
+			"day": day,
+			"kind": "garden",
+			"title_id": "Panen %s" % crop_id,
+			"title_en": "Harvest %s" % crop_en,
+			"delta_rp": int(res.get("reward_rp", 0)),
+		})
+		_play_sfx(_wav_coin)
+		if player != null:
+			_burst_chore_sparkles(player.position)
+		var mood_gain := int(res.get("mood_after", 0)) - int(res.get("mood_before", 0))
+		message = _t(
+			"Panen %s! +%s, +%d XP, +%d semangat." % [crop_id, I18n.format_balance(int(res.get("reward_rp", 0)), "id"), int(res.get("xp_gain", 0)), mood_gain],
+			"Harvested %s! +%s, +%d XP, +%d mood." % [crop_en, I18n.format_balance(int(res.get("reward_rp", 0)), "id"), int(res.get("xp_gain", 0)), mood_gain]
+		)
+	else:
+		_play_sfx(_wav_click)
+		message = _t(
+			"%s disiram (%d/%d)." % [crop_id, int(res.get("water", 0)), int(res.get("water_need", 0))],
+			"%s watered (%d/%d)." % [crop_en, int(res.get("water", 0)), int(res.get("water_need", 0))]
+		)
+	SaveStore.save_to_slot(_save, _active_slot)
+	_show_toast(message)
+	_refresh_garden_props()
+	_open_garden_modal()
+	_refresh_hud()
+
+func _open_office_modal() -> void:
+	_clear_modal()
+	_modal_title.text = _t("Papan Karier · Kantor Agensi ART", "Career Board · ART Agency Office")
+	var board := CareerOfficeBoardScene.new()
+	_modal_list.add_child(board)
+	board.setup(int(_save.get("day", 1)), _save, _loc())
+	board.consult_requested.connect(_consult_office)
+	_show_modal()
+
+func _consult_office() -> void:
+	var day := int(_save.get("day", 1))
+	var res := CareerOffice.consult(_save, day)
+	if not bool(res.get("ok", false)):
+		_show_toast(_t("Kamu sudah konsultasi hari ini. Kembali besok ya.", "You already consulted today. Come back tomorrow."))
+		return
+	_save = res["save"]
+	_save = Settings.append_daily_log(_save, {
+		"day": day,
+		"kind": "career",
+		"title_id": "Konsultasi Karier di Kantor Agensi",
+		"title_en": "Career consultation at the Agency Office",
+		"delta_rp": 0,
+	})
+	_play_sfx(_wav_click)
+	_show_toast(_t(
+		"Konsultasi karier: +%d XP, +%d semangat." % [int(res.get("xp_gain", 0)), int(res.get("mood_gain", 0))],
+		"Career consultation: +%d XP, +%d mood." % [int(res.get("xp_gain", 0)), int(res.get("mood_gain", 0))]
+	), "player", "happy")
+	SaveStore.save_to_slot(_save, _active_slot)
+	_open_office_modal()
+	_refresh_hud()
 
 func _open_map_modal() -> void:
 	if _is_sleeping:
@@ -4030,8 +5818,12 @@ func _open_map_modal() -> void:
 	_modal_title.text = _t("Peta Lingkungan & Wilayah Kerja", "Neighborhood & District Map")
 	var nodes := Portraits.get_map_destinations(_save, _world_mode)
 	_add_modal_section(_t("LOKASI SAAT INI (KETUK UNTUK PINDAH)", "NEARBY PLACES (TAP TO TRAVEL)"))
-	var place_row := HBoxContainer.new()
-	place_row.add_theme_constant_override("separation", 8)
+	var narrow_places := get_viewport() != null and get_viewport().get_visible_rect().size.x < 720.0
+	var place_row := GridContainer.new()
+	place_row.columns = 2 if narrow_places else 4
+	place_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	place_row.add_theme_constant_override("h_separation", UiScale.SPACE_2)
+	place_row.add_theme_constant_override("v_separation", UiScale.SPACE_2)
 	for node in nodes:
 		if String(node.get("kind", "")) != "place":
 			continue
@@ -4053,6 +5845,16 @@ func _open_map_modal() -> void:
 				_enter_home_mode()
 			elif act == "street" and not _in_shift:
 				_enter_street_mode(_world_mode)
+			elif act == "market" and not _in_shift:
+				_enter_market_mode()
+			elif act == "hall" and not _in_shift:
+				_enter_hall_mode()
+			elif act == "garden" and not _in_shift:
+				_enter_garden_mode()
+			elif act == "warung" and not _in_shift:
+				_enter_warung_mode()
+			elif act == "office" and not _in_shift:
+				_enter_office_mode()
 			elif act == "shift" and not _in_shift:
 				_start_shift()
 		)
@@ -4101,14 +5903,14 @@ func _open_log_modal() -> void:
 		var empty_lbl := Label.new()
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_lbl.text = _t("Belum ada catatan hari ini. Sapa tetangga atau mulai shift!", "No activity logged yet. Chat with neighbors or start a shift!")
-		empty_lbl.add_theme_font_size_override("font_size", 12)
+		empty_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		empty_lbl.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 		_modal_list.add_child(empty_lbl)
 	else:
 		var log_card := PanelContainer.new()
-		log_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+		log_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 		var lv_log := VBoxContainer.new()
-		lv_log.add_theme_constant_override("separation", 5)
+		lv_log.add_theme_constant_override("separation", UiScale.SPACE_1)
 		for idx in range(entries.size() - 1, -1, -1):
 			var e: Dictionary = entries[idx]
 			var row := Label.new()
@@ -4121,7 +5923,7 @@ func _open_log_modal() -> void:
 			elif drp < 0:
 				rp_txt = "  -%s" % I18n.format_balance(absi(drp), _loc())
 			row.text = "%s %d · %s%s" % [_t("Hari", "Day"), int(e["day"]), title, rp_txt]
-			row.add_theme_font_size_override("font_size", 12)
+			row.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 			row.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if drp > 0 else (Color(0.690, 0.243, 0.165) if drp < 0 else Color(0.176, 0.129, 0.094)))
 			lv_log.add_child(row)
 		log_card.add_child(lv_log)
@@ -4137,7 +5939,7 @@ func _open_log_modal() -> void:
 func _add_modal_section(title_txt: String) -> void:
 	var sec := Label.new()
 	sec.text = title_txt
-	sec.add_theme_font_size_override("font_size", 11)
+	sec.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	sec.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	_modal_list.add_child(sec)
 
@@ -4156,7 +5958,7 @@ func _open_settings_modal() -> void:
 	btn_prof.text = _t("Edit Profil & Karakter ART", "Edit ART Profile & Look")
 	btn_prof.icon = Portraits.get_ui_icon("icon_wardrobe")
 	btn_prof.expand_icon = true
-	btn_prof.add_theme_constant_override("icon_max_width", 24)
+	btn_prof.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 	btn_prof.disabled = _in_shift
 	btn_prof.pressed.connect(func():
 		_modal_backdrop.visible = false
@@ -4165,11 +5967,28 @@ func _open_settings_modal() -> void:
 	)
 	_modal_list.add_child(btn_prof)
 
+	var btn_live := Button.new()
+	var live_name := String(_live_ops.user.get("display_name", "")) if _live_ops != null and _live_ops.is_authenticated() else ""
+	btn_live.text = _t("Akun & Cloud: %s" % live_name, "Account & Cloud: %s" % live_name) if not live_name.is_empty() else _t("Akun & Cloud: Belum Masuk", "Account & Cloud: Not Signed In")
+	btn_live.icon = Portraits.get_ui_icon("app_profile")
+	btn_live.expand_icon = true
+	btn_live.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
+	btn_live.pressed.connect(_open_live_ops_modal)
+	_modal_list.add_child(btn_live)
+
+	var btn_privacy := Button.new()
+	btn_privacy.text = _t("Pusat Privasi & Data", "Privacy & Data Center")
+	btn_privacy.icon = Portraits.get_ui_icon("app_settings")
+	btn_privacy.expand_icon = true
+	btn_privacy.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
+	btn_privacy.pressed.connect(_open_privacy_center_modal)
+	_modal_list.add_child(btn_privacy)
+
 	var btn_log := Button.new()
 	btn_log.text = _t("Catatan Harian ART (%d)" % Settings.get_daily_log(_save).size(), "Daily ART Log (%d)" % Settings.get_daily_log(_save).size())
 	btn_log.icon = Portraits.get_ui_icon("app_debt")
 	btn_log.expand_icon = true
-	btn_log.add_theme_constant_override("icon_max_width", 24)
+	btn_log.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 	btn_log.pressed.connect(_open_log_modal)
 	_modal_list.add_child(btn_log)
 
@@ -4177,7 +5996,7 @@ func _open_settings_modal() -> void:
 	btn_wish.text = _t("Impian ART (%d/4)" % (_save.get("unlocked_wishlist", []) as Array).size(), "ART Dreams (%d/4)" % (_save.get("unlocked_wishlist", []) as Array).size())
 	btn_wish.icon = Portraits.get_ui_icon("app_dreams")
 	btn_wish.expand_icon = true
-	btn_wish.add_theme_constant_override("icon_max_width", 24)
+	btn_wish.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 	btn_wish.pressed.connect(_open_wishlist_modal)
 	_modal_list.add_child(btn_wish)
 
@@ -4185,15 +6004,15 @@ func _open_settings_modal() -> void:
 	btn_book.text = _t("Buku Cerita ART", "ART Story Book")
 	btn_book.icon = Portraits.get_ui_icon("app_story")
 	btn_book.expand_icon = true
-	btn_book.add_theme_constant_override("icon_max_width", 24)
+	btn_book.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 	btn_book.pressed.connect(_open_storybook_modal)
 	_modal_list.add_child(btn_book)
 
 	var btn_ret := Button.new()
-	btn_ret.text = _t("★ Misi Harian, Streak & Lencana" if Retention.has_unclaimed_daily_reward(_save, _today_date_str()) else "Misi Harian, Streak & Lencana", "★ Daily Missions, Streak & Badges" if Retention.has_unclaimed_daily_reward(_save, _today_date_str()) else "Daily Missions, Streak & Badges")
+	btn_ret.text = _t("★ Papan Rezeki, Misi & Lencana" if Retention.has_unclaimed_daily_reward(_save, _today_date_str()) else "Papan Rezeki, Misi & Lencana", "★ Blessing Board, Missions & Badges" if Retention.has_unclaimed_daily_reward(_save, _today_date_str()) else "Blessing Board, Missions & Badges")
 	btn_ret.icon = Portraits.get_ui_icon("app_missions")
 	btn_ret.expand_icon = true
-	btn_ret.add_theme_constant_override("icon_max_width", 24)
+	btn_ret.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 	btn_ret.pressed.connect(_open_retention_modal)
 	_modal_list.add_child(btn_ret)
 
@@ -4204,7 +6023,7 @@ func _open_settings_modal() -> void:
 		btn_pray_now.text = _t("Sholat / Doa (+12 Semangat)" + (" & Buka Puasa" if LifeRhythm.get_season(int(_save.get("day", 1))) == "ramadhan" else ""), "Pray (+12 Mood)" + (" & Break Fast" if LifeRhythm.get_season(int(_save.get("day", 1))) == "ramadhan" else ""))
 		btn_pray_now.icon = Portraits.get_ui_icon("star_filled")
 		btn_pray_now.expand_icon = true
-		btn_pray_now.add_theme_constant_override("icon_max_width", 24)
+		btn_pray_now.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 		btn_pray_now.pressed.connect(func():
 			_modal_backdrop.visible = false
 			_trigger_prayer_action()
@@ -4215,7 +6034,7 @@ func _open_settings_modal() -> void:
 	btn_pr_tog.text = _t("Pengingat Waktu Sholat: Aktif" if pray_on else "Pengingat Waktu Sholat: Mati", "Prayer Reminders: On" if pray_on else "Prayer Reminders: Off")
 	btn_pr_tog.icon = Portraits.get_ui_icon("app_guide")
 	btn_pr_tog.expand_icon = true
-	btn_pr_tog.add_theme_constant_override("icon_max_width", 24)
+	btn_pr_tog.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 	btn_pr_tog.pressed.connect(func():
 		_save["prayer_reminders"] = not pray_on
 		SaveStore.save_to_slot(_save, _active_slot)
@@ -4230,7 +6049,7 @@ func _open_settings_modal() -> void:
 	btn_lang.text = _t("Bahasa: Indonesia (Ubah ke EN)", "Language: English (Switch to ID)")
 	btn_lang.icon = Portraits.get_ui_icon("app_map")
 	btn_lang.expand_icon = true
-	btn_lang.add_theme_constant_override("icon_max_width", 24)
+	btn_lang.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 	btn_lang.pressed.connect(func():
 		_play_sfx(_wav_click)
 		_save["locale"] = "en" if _loc() == "id" else "id"
@@ -4240,11 +6059,45 @@ func _open_settings_modal() -> void:
 	)
 	_modal_list.add_child(btn_lang)
 
+	var ui_scale_cur := Settings.sanitize_ui_scale(_save.get("ui_scale", "100"))
+	var btn_ui_scale := Button.new()
+	btn_ui_scale.text = _t("Ukuran Teks & UI: %s%%" % ui_scale_cur, "Text & UI Size: %s%%" % ui_scale_cur)
+	btn_ui_scale.icon = Portraits.get_ui_icon("app_settings")
+	btn_ui_scale.expand_icon = true
+	btn_ui_scale.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
+	btn_ui_scale.pressed.connect(func():
+		_play_sfx(_wav_click)
+		_save["ui_scale"] = Settings.next_ui_scale(_save.get("ui_scale", "100"))
+		SaveStore.save_to_slot(_save, _active_slot)
+		_apply_ui_scale()
+		_open_settings_modal()
+	)
+	_modal_list.add_child(btn_ui_scale)
+
+	var rm_on := bool(_save.get("reduce_motion", false))
+	var btn_motion := Button.new()
+	btn_motion.text = _t("Kurangi Gerakan Kamera: Aktif" if rm_on else "Kurangi Gerakan Kamera: Mati", "Reduce Camera Motion: On" if rm_on else "Reduce Camera Motion: Off")
+	btn_motion.icon = Portraits.get_ui_icon("app_guide")
+	btn_motion.expand_icon = true
+	btn_motion.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
+	btn_motion.pressed.connect(func():
+		_play_sfx(_wav_click)
+		var turning_on := not rm_on
+		_save["reduce_motion"] = turning_on
+		SaveStore.save_to_slot(_save, _active_slot)
+		if turning_on:
+			_home_idle_seconds = 0.0
+			_home_hero_blend = 0.0
+			_cam_punch = 0.0
+		_open_settings_modal()
+	)
+	_modal_list.add_child(btn_motion)
+
 	var btn_sfx := Button.new()
 	btn_sfx.text = _t("Efek Suara: Mati" if _muted else "Efek Suara: Aktif", "Sound SFX: Off" if _muted else "Sound SFX: On")
 	btn_sfx.icon = Portraits.get_ui_icon("icon_phone")
 	btn_sfx.expand_icon = true
-	btn_sfx.add_theme_constant_override("icon_max_width", 24)
+	btn_sfx.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 	btn_sfx.pressed.connect(func():
 		_muted = not _muted
 		_save["muted"] = _muted
@@ -4259,7 +6112,7 @@ func _open_settings_modal() -> void:
 	btn_bgm.text = _t("Musik Latar (BGM): Aktif" if bgm_on else "Musik Latar (BGM): Mati", "Background Music: On" if bgm_on else "Background Music: Off")
 	btn_bgm.icon = Portraits.get_ui_icon("app_chat")
 	btn_bgm.expand_icon = true
-	btn_bgm.add_theme_constant_override("icon_max_width", 24)
+	btn_bgm.add_theme_constant_override("icon_max_width", UiScale.ICON_MD)
 	btn_bgm.pressed.connect(func():
 		_play_sfx(_wav_click)
 		_save["bgm_enabled"] = not bgm_on
@@ -4294,6 +6147,18 @@ func _open_settings_modal() -> void:
 	)
 	_modal_list.add_child(btn_wfx)
 
+	_add_modal_section(_t("KONTROL", "CONTROLS"))
+	var controls_help := Label.new()
+	controls_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	controls_help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls_help.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	controls_help.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	controls_help.text = _t(
+		"Papan ketik: WASD / panah · E / Spasi: aksi · Q: gerakan · Esc: kembali\nSentuh: joystick & ketuk\nGamepad: stik kiri / D-pad · A: aksi & konfirmasi · B: kembali · Y: gerakan",
+		"Keyboard: WASD / arrows · E / Space: act · Q: emotes · Esc: back\nTouch: joystick & tap\nGamepad: left stick / D-pad · A: act & confirm · B: back · Y: emotes"
+	)
+	_modal_list.add_child(controls_help)
+
 	var btn_rst := Button.new()
 	btn_rst.set_meta("skip_auto_style", true)
 	btn_rst.text = _t("Mulai Ulang Karier (Reset Save)", "Reset Career Save")
@@ -4315,6 +6180,7 @@ func _open_settings_modal() -> void:
 		_in_shift = false
 		SaveStore.save_to_slot(_save, _active_slot)
 		Settings.apply_graphics_quality(sun_light, world_env.environment if world_env != null else null, String(_save.get("gfx_quality", "high")))
+		_apply_ui_scale()
 		_modal_backdrop.visible = false
 		_enter_home_mode()
 		_sync_player_outfit()
@@ -4327,10 +6193,608 @@ func _open_settings_modal() -> void:
 			var sb := ch as Button
 			if sb.icon != null:
 				sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				sb.add_theme_constant_override("h_separation", 12)
+				sb.add_theme_constant_override("h_separation", UiScale.SPACE_3)
 	_show_modal()
 
-func _make_box(bg: Color, border: Color, radius: int = 12, pad_h: int = 12, pad_v: int = 8) -> StyleBoxFlat:
+func _open_privacy_center_modal() -> void:
+	if _is_sleeping:
+		return
+	_title_was_active_before_modal = (_title_wrap != null and _title_wrap.visible)
+	if _title_wrap != null:
+		_title_wrap.visible = false
+	_clear_modal()
+	_modal_title.text = _t("Pusat Privasi & Data", "Privacy & Data Center")
+	var intro := Label.new()
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.text = _t(
+		"Ringkasan ini menjelaskan cara kerja build saat ini. Data tidak dikirim ke layanan daring kecuali kamu memilih masuk dan memakai fitur daring.",
+		"This summary explains how the current build works. Data is not sent to an online service unless you choose to sign in and use online features."
+	)
+	intro.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	intro.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	_modal_list.add_child(intro)
+	for raw_section in PrivacyCenter.SECTIONS:
+		var section: Dictionary = raw_section
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", UiScale.SPACE_1)
+		var title_lbl := Label.new()
+		title_lbl.text = String(section.get("title_en" if _loc() == "en" else "title_id", ""))
+		title_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+		title_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+		v.add_child(title_lbl)
+		var body_lbl := Label.new()
+		body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body_lbl.text = String(section.get("body_en" if _loc() == "en" else "body_id", ""))
+		body_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+		body_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+		v.add_child(body_lbl)
+		card.add_child(v)
+		_modal_list.add_child(card)
+	_add_modal_section(_t("KENDALI DATA", "DATA CONTROLS"))
+	var btn_account := Button.new()
+	btn_account.set_meta("skip_auto_style", true)
+	btn_account.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_account.text = _t("Buka Akun & Cloud", "Open Account & Cloud")
+	_style_btn(btn_account, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+	btn_account.pressed.connect(_open_live_ops_modal)
+	_modal_list.add_child(btn_account)
+	var btn_back := Button.new()
+	btn_back.set_meta("skip_auto_style", true)
+	btn_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_back.text = _t("Kembali ke Menu", "Back to Menu")
+	_style_btn(btn_back, Color(0.961, 0.910, 0.827), Color(0.84, 0.72, 0.56), Color(0.361, 0.263, 0.188))
+	btn_back.pressed.connect(_open_settings_modal)
+	_modal_list.add_child(btn_back)
+	_show_modal()
+
+func _open_live_ops_modal() -> void:
+	if _is_sleeping or _live_ops == null:
+		return
+	_clear_modal()
+	_live_msg_label = null
+	_live_url_edit = null
+	_live_email_edit = null
+	_live_name_edit = null
+	_live_password_edit = null
+	_live_delete_password = null
+	_modal_title.text = _t("Akun & Simpanan Daring ART", "ART Account & Online Save")
+	_live_msg_label = Label.new()
+	_live_msg_label.visible = false
+	_live_msg_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_live_msg_label.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	_live_msg_label.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+	_modal_list.add_child(_live_msg_label)
+	if _live_ops.is_authenticated():
+		_build_live_account_signed_in()
+	else:
+		_build_live_account_signed_out()
+	_show_modal()
+
+func _live_field_label(text: String) -> Label:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+	return lbl
+
+func _live_make_input(placeholder: String, value: String = "", secret: bool = false, max_length: int = 128) -> LineEdit:
+	var edit := LineEdit.new()
+	edit.placeholder_text = placeholder
+	edit.text = value
+	edit.secret = secret
+	edit.max_length = max_length
+	edit.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
+	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	edit.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	edit.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+	edit.add_theme_color_override("font_placeholder_color", Color(0.47, 0.39, 0.32))
+	edit.add_theme_stylebox_override("normal", _make_box(Color(1.0, 1.0, 1.0), Color(0.776, 0.612, 0.427, 0.92), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_2))
+	edit.add_theme_stylebox_override("focus", _make_box(Color(1.0, 1.0, 1.0), Color(0.176, 0.478, 0.325), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_2))
+	return edit
+
+func _build_live_account_signed_out() -> void:
+	var intro := Label.new()
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.text = _t("Akun bersifat opsional. Kamu tetap bisa bermain dan menyimpan progres secara lokal tanpa masuk. Masuk untuk menyimpan progres di layanan daring, bergabung di papan peringkat, dan mengelola izin analitik.", "An account is optional. You can keep playing and saving locally without signing in. Sign in to keep progress in the online service, join the leaderboard and manage analytics consent.")
+	intro.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	intro.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	_modal_list.add_child(intro)
+
+	_add_modal_section(_t("MASUK ATAU DAFTAR", "SIGN IN OR REGISTER"))
+	_modal_list.add_child(_live_field_label(_t("Alamat layanan", "Service address")))
+	_live_url_edit = _live_make_input(_t("https://layanan-art.example", "https://art-service.example"), _live_ops.base_url, false, 256)
+	_modal_list.add_child(_live_url_edit)
+	_modal_list.add_child(_live_field_label(_t("Email", "Email")))
+	_live_email_edit = _live_make_input(_t("nama@contoh.id", "name@example.com"), "", false, 254)
+	_modal_list.add_child(_live_email_edit)
+	_modal_list.add_child(_live_field_label(_t("Nama panggilan (untuk pendaftaran)", "Display name (for registration)")))
+	_live_name_edit = _live_make_input(_t("Mbak Sari", "Mbak Sari"), String(_save.get("player_name", "Mbak Sari")), false, 32)
+	_modal_list.add_child(_live_name_edit)
+	_modal_list.add_child(_live_field_label(_t("Kata sandi (minimal 8 karakter)", "Password (at least 8 characters)")))
+	_live_password_edit = _live_make_input(_t("Kata sandi", "Password"), "", true, 128)
+	_modal_list.add_child(_live_password_edit)
+
+	var action_row := HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", UiScale.SPACE_2)
+	var login_btn := Button.new()
+	login_btn.set_meta("skip_auto_style", true)
+	login_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	login_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
+	login_btn.text = _t("Masuk", "Sign In")
+	_style_btn(login_btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+	login_btn.pressed.connect(_live_login_requested)
+	action_row.add_child(login_btn)
+	var register_btn := Button.new()
+	register_btn.set_meta("skip_auto_style", true)
+	register_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	register_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
+	register_btn.text = _t("Daftar Akun Baru", "Create New Account")
+	_style_btn(register_btn, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	register_btn.pressed.connect(_live_register_requested)
+	action_row.add_child(register_btn)
+	_modal_list.add_child(action_row)
+
+	var note := Label.new()
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.text = _t("Saat mendaftar, data akun dikirim ke alamat layanan di atas. Progres lokal tidak diunggah otomatis. Gunakan alamat HTTPS untuk layanan produksi.", "When registering, account data is sent to the service address above. Local progress is not uploaded automatically. Use an HTTPS address for a production service.")
+	note.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	note.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+	_modal_list.add_child(note)
+
+func _build_live_account_signed_in() -> void:
+	var info_card := PanelContainer.new()
+	info_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
+	var iv := VBoxContainer.new()
+	iv.add_theme_constant_override("separation", UiScale.SPACE_1)
+	var who := Label.new()
+	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	who.text = _t("Masuk sebagai %s" % String(_live_ops.user.get("display_name", "")), "Signed in as %s" % String(_live_ops.user.get("display_name", "")))
+	who.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
+	who.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+	iv.add_child(who)
+	var email_lbl := Label.new()
+	email_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	email_lbl.text = "%s: %s" % [_t("Email", "Email"), String(_live_ops.user.get("email", ""))]
+	email_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	email_lbl.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	iv.add_child(email_lbl)
+	var server_lbl := Label.new()
+	server_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	server_lbl.text = "%s: %s" % [_t("Layanan", "Service"), _live_ops.base_url]
+	server_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	server_lbl.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+	iv.add_child(server_lbl)
+	var consent_on := bool(_live_ops.user.get("analytics_consent", false))
+	var meta_lbl := Label.new()
+	meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	meta_lbl.text = _t("Izin analitik: %s · Revisi daring terakhir: %d" % [_t("Aktif", "On") if consent_on else _t("Nonaktif", "Off"), _live_ops.last_revision], "Analytics consent: %s · Last known online revision: %d" % [_t("Aktif", "On") if consent_on else _t("Nonaktif", "Off"), _live_ops.last_revision])
+	meta_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	meta_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+	iv.add_child(meta_lbl)
+	if _live_ops.remote_config_loaded:
+		var cfg_lbl := Label.new()
+		cfg_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cfg_lbl.text = _t(
+			"Info layanan: papan peringkat hingga %d · hadiah iklan %d/hari" % [_live_ops.leaderboard_max_entries(), int((_live_ops.remote_config.get("ads", {}) as Dictionary).get("rewarded_energy_daily", 0))],
+			"Service info: leaderboard up to %d · rewarded ads %d/day" % [_live_ops.leaderboard_max_entries(), int((_live_ops.remote_config.get("ads", {}) as Dictionary).get("rewarded_energy_daily", 0))]
+		)
+		cfg_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		cfg_lbl.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+		iv.add_child(cfg_lbl)
+		var promo := _live_ops.promo_banner()
+		if not promo.is_empty():
+			var promo_lbl := Label.new()
+			promo_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			promo_lbl.text = promo
+			promo_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+			promo_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+			iv.add_child(promo_lbl)
+	info_card.add_child(iv)
+	_modal_list.add_child(info_card)
+
+	_add_modal_section(_t("SIMPANAN DARING", "ONLINE SAVE"))
+	var cloud_row := HBoxContainer.new()
+	cloud_row.add_theme_constant_override("separation", UiScale.SPACE_2)
+	var upload_btn := Button.new()
+	upload_btn.set_meta("skip_auto_style", true)
+	upload_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	upload_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
+	upload_btn.text = _t("Unggah Simpanan", "Upload Save")
+	_style_btn(upload_btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+	upload_btn.disabled = _in_shift
+	upload_btn.pressed.connect(_live_upload_requested)
+	cloud_row.add_child(upload_btn)
+	var download_btn := Button.new()
+	download_btn.set_meta("skip_auto_style", true)
+	download_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	download_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
+	download_btn.text = _t("Unduh Simpanan", "Download Save")
+	_style_btn(download_btn, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	download_btn.disabled = _in_shift
+	download_btn.pressed.connect(_live_download_requested)
+	cloud_row.add_child(download_btn)
+	_modal_list.add_child(cloud_row)
+	var shift_note := Label.new()
+	shift_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	shift_note.text = _t("Progres daring selalu diminta persetujuan sebelum menimpa simpanan lokal atau daring.", "Online progress always asks for confirmation before replacing a local or online save.")
+	shift_note.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	shift_note.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+	_modal_list.add_child(shift_note)
+	var refresh_cfg_btn := Button.new()
+	refresh_cfg_btn.set_meta("skip_auto_style", true)
+	refresh_cfg_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	refresh_cfg_btn.text = _t("Muat Info Layanan", "Load Service Info")
+	_style_btn(refresh_cfg_btn, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	refresh_cfg_btn.pressed.connect(_live_refresh_config_requested)
+	_modal_list.add_child(refresh_cfg_btn)
+
+	_add_modal_section(_t("PRIVASI & AKUN", "PRIVACY & ACCOUNT"))
+	var export_btn := Button.new()
+	export_btn.set_meta("skip_auto_style", true)
+	export_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	export_btn.text = _t("Ekspor Data Akun", "Export Account Data")
+	_style_btn(export_btn, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	export_btn.pressed.connect(_live_export_requested)
+	_modal_list.add_child(export_btn)
+	var flush_btn := Button.new()
+	flush_btn.set_meta("skip_auto_style", true)
+	flush_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flush_btn.text = _t("Kirim Analitik (%d)" % _live_ops.analytics_queue_size(), "Send Analytics (%d)" % _live_ops.analytics_queue_size())
+	flush_btn.disabled = not _live_ops.analytics_enabled() or _live_ops.analytics_queue_size() == 0
+	_style_btn(flush_btn, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	flush_btn.pressed.connect(_live_flush_requested)
+	_modal_list.add_child(flush_btn)
+	var consent_btn := Button.new()
+	consent_btn.set_meta("skip_auto_style", true)
+	consent_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	consent_btn.text = _t("Matikan Izin Analitik" if consent_on else "Aktifkan Izin Analitik", "Turn Analytics Consent Off" if consent_on else "Turn Analytics Consent On")
+	_style_btn(consent_btn, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	consent_btn.pressed.connect(_live_toggle_consent_requested)
+	_modal_list.add_child(consent_btn)
+	var logout_btn := Button.new()
+	logout_btn.set_meta("skip_auto_style", true)
+	logout_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	logout_btn.text = _t("Keluar dari Akun", "Sign Out")
+	_style_btn(logout_btn, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	logout_btn.pressed.connect(_live_logout_requested)
+	_modal_list.add_child(logout_btn)
+
+	_add_modal_section(_t("ZONA BERBAHAYA", "DANGER ZONE"))
+	var danger_note := Label.new()
+	danger_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	danger_note.text = _t("Menghapus akun daring akan menghapus simpanan daring, data analitik akun, dan data pembelian dari layanan. Simpanan lokal di perangkat ini tetap ada.", "Deleting the online account removes the online save, account analytics and purchase records from the service. The local save on this device remains.")
+	danger_note.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	danger_note.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+	_modal_list.add_child(danger_note)
+	_live_delete_password = _live_make_input(_t("Kata sandi akun", "Account password"), "", true, 128)
+	_modal_list.add_child(_live_delete_password)
+	var delete_btn := Button.new()
+	delete_btn.set_meta("skip_auto_style", true)
+	delete_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	delete_btn.text = _t("Hapus Akun Daring", "Delete Online Account")
+	_style_btn(delete_btn, Color(0.76, 0.24, 0.20), Color(0.64, 0.18, 0.15), Color(1.0, 1.0, 1.0))
+	delete_btn.disabled = _in_shift
+	delete_btn.pressed.connect(_live_delete_requested)
+	_modal_list.add_child(delete_btn)
+
+func _live_error_text(res: Dictionary) -> String:
+	match String(res.get("error", "")):
+		"invalid_email":
+			return _t("Alamat email belum benar.", "That email address is not valid.")
+		"invalid_password":
+			return _t("Kata sandi harus 8 sampai 128 karakter.", "Password must be 8 to 128 characters.")
+		"invalid_display_name":
+			return _t("Nama panggilan harus 1 sampai 32 karakter.", "Display name must be 1 to 32 characters.")
+		"email_in_use":
+			return _t("Email itu sudah terdaftar. Silakan masuk.", "That email is already registered. Try signing in.")
+		"invalid_credentials":
+			return _t("Email atau kata sandi tidak cocok.", "The email or password does not match.")
+		"not_signed_in":
+			return _t("Belum masuk akun.", "You are not signed in.")
+		"unauthorized":
+			return _t("Sesi sudah berakhir. Silakan masuk lagi.", "Your session ended. Please sign in again.")
+		"network":
+			return _t("Layanan tidak dapat dihubungi. Periksa alamat layanan atau koneksi.", "The service cannot be reached. Check the service address or connection.")
+		"busy":
+			return _t("Permintaan sebelumnya masih berjalan.", "A previous request is still in progress.")
+		"conflict":
+			return _t("Simpanan daring berubah di perangkat lain. Coba unggah atau unduh lagi.", "The online save changed elsewhere. Try uploading or downloading again.")
+		"invalid_server_url":
+			return _t("Alamat layanan harus diawali http:// atau https://.", "The service address must start with http:// or https://.")
+		"consent_required":
+			return _t("Izin analitik belum aktif.", "Analytics consent is not enabled.")
+		"invalid_payload":
+			return _t("Simpanan tidak dapat dibaca oleh layanan.", "The service could not read the save.")
+		"rate_limited":
+			return _t("Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.", "Too many requests. Wait a moment and try again.")
+		_:
+			return _t("Permintaan belum berhasil.", "The request did not succeed.")
+
+func _set_live_status(text: String, is_error: bool = false) -> void:
+	if not is_instance_valid(_live_msg_label):
+		return
+	_live_msg_label.visible = not text.is_empty()
+	_live_msg_label.text = text
+	_live_msg_label.add_theme_color_override("font_color", Color(0.690, 0.243, 0.165) if is_error else Color(0.129, 0.431, 0.263))
+
+func _open_confirm_action_modal(title_text: String, body_text: String, confirm_text: String, on_confirm: Callable, danger: bool = false) -> void:
+	_clear_modal()
+	_modal_title.text = title_text
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
+	var body := Label.new()
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.text = body_text
+	body.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	body.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+	card.add_child(body)
+	_modal_list.add_child(card)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", UiScale.SPACE_2)
+	var cancel_btn := Button.new()
+	cancel_btn.set_meta("skip_auto_style", true)
+	cancel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel_btn.text = _t("Batal", "Cancel")
+	_style_btn(cancel_btn, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+	cancel_btn.pressed.connect(func():
+		_modal_backdrop.visible = false
+	)
+	row.add_child(cancel_btn)
+	var confirm_btn := Button.new()
+	confirm_btn.set_meta("skip_auto_style", true)
+	confirm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	confirm_btn.text = confirm_text
+	if danger:
+		_style_btn(confirm_btn, Color(0.76, 0.24, 0.20), Color(0.64, 0.18, 0.15), Color(1.0, 1.0, 1.0))
+	else:
+		_style_btn(confirm_btn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
+	confirm_btn.pressed.connect(func():
+		_modal_backdrop.visible = false
+		if on_confirm.is_valid():
+			on_confirm.call()
+	)
+	row.add_child(confirm_btn)
+	_modal_list.add_child(row)
+	_show_modal()
+	if _btn_modal_close != null:
+		_btn_modal_close.visible = false
+	call_deferred("_defer_grab_focus", confirm_btn)
+
+func _live_track(event_name: String, properties: Dictionary = {}) -> void:
+	if _live_ops == null:
+		return
+	if not _live_ops.queue_analytics_event(event_name, properties):
+		return
+	if _live_ops.analytics_flush_due() and not _live_flush_busy:
+		_live_flush_analytics_async()
+
+func _live_flush_analytics_async() -> void:
+	if _live_ops == null or _live_flush_busy:
+		return
+	_live_flush_busy = true
+	await _live_ops.flush_analytics()
+	_live_flush_busy = false
+
+func _live_flush_requested() -> void:
+	if _live_ops == null or not _live_ops.is_authenticated():
+		return
+	_set_live_status(_t("Mengirim antrean analitik...", "Sending queued analytics..."))
+	var res: Dictionary = await _live_ops.flush_analytics()
+	_open_live_ops_modal()
+	if bool(res.get("ok", false)):
+		var accepted := int((res.get("data", {}) as Dictionary).get("accepted", 0))
+		_set_live_status(_t("%d peristiwa analitik terkirim." % accepted, "%d analytics events sent." % accepted))
+	else:
+		_set_live_status(_live_error_text(res), true)
+
+func _live_refresh_config_requested() -> void:
+	if _live_ops == null:
+		return
+	_set_live_status(_t("Memuat info layanan...", "Loading service info..."))
+	var res: Dictionary = await _live_ops.fetch_config()
+	if bool(res.get("ok", false)):
+		_open_live_ops_modal()
+		_set_live_status(_t("Info layanan diperbarui.", "Service info updated."))
+	else:
+		_set_live_status(_live_error_text(res), true)
+
+func _live_load_leaderboard_requested() -> void:
+	if _live_ops == null or not _live_ops.is_authenticated():
+		return
+	if _live_ops.service_in_maintenance():
+		_show_toast(_t("Layanan sedang dalam pemeliharaan. Coba lagi nanti.", "The service is under maintenance. Try again later."))
+		return
+	_show_toast(_t("Memuat peringkat daring...", "Loading the online leaderboard..."))
+	await _live_ops.fetch_config()
+	var res: Dictionary = await _live_ops.fetch_leaderboard()
+	if bool(res.get("ok", false)):
+		var count := int((res.get("data", {}) as Dictionary).get("entries", []).size())
+		if _phone_os_wrap != null and _phone_os_wrap.visible and _phone_os_app == "leaderboard":
+			_render_phone_app()
+		_show_toast(_t("Peringkat daring dimuat: %d ART." % count, "Online leaderboard loaded: %d ART." % count))
+	else:
+		_show_toast(_live_error_text(res))
+
+func _live_login_requested() -> void:
+	if _live_ops == null or _live_url_edit == null or _live_email_edit == null or _live_password_edit == null:
+		return
+	var url := _live_url_edit.text.strip_edges()
+	var email := _live_email_edit.text.strip_edges().to_lower()
+	var password := _live_password_edit.text
+	if url.is_empty() or email.is_empty() or password.is_empty():
+		_set_live_status(_t("Isi alamat layanan, email, dan kata sandi.", "Enter a service address, email and password."), true)
+		return
+	_live_ops.configure(url)
+	_set_live_status(_t("Menghubungi layanan...", "Contacting the service..."))
+	var res: Dictionary = await _live_ops.login(email, password)
+	if bool(res.get("ok", false)):
+		_open_live_ops_modal()
+		_set_live_status(_t("Berhasil masuk. Simpanan lokal belum diunggah.", "Signed in. Your local save has not been uploaded yet."))
+	else:
+		_set_live_status(_live_error_text(res), true)
+
+func _live_register_requested() -> void:
+	if _live_ops == null or _live_url_edit == null or _live_email_edit == null or _live_name_edit == null or _live_password_edit == null:
+		return
+	var url := _live_url_edit.text.strip_edges()
+	var email := _live_email_edit.text.strip_edges().to_lower()
+	var display_name := _live_name_edit.text.strip_edges()
+	var password := _live_password_edit.text
+	if url.is_empty() or email.is_empty() or display_name.is_empty() or password.is_empty():
+		_set_live_status(_t("Isi semua kolom pendaftaran.", "Fill in every registration field."), true)
+		return
+	_live_ops.configure(url)
+	_set_live_status(_t("Membuat akun...", "Creating the account..."))
+	var res: Dictionary = await _live_ops.register(email, display_name, password)
+	if bool(res.get("ok", false)):
+		_open_live_ops_modal()
+		_set_live_status(_t("Akun dibuat dan kamu sudah masuk.", "Account created and you are now signed in."))
+	else:
+		_set_live_status(_live_error_text(res), true)
+
+func _live_logout_requested() -> void:
+	if _live_ops == null:
+		return
+	_set_live_status(_t("Keluar dari akun...", "Signing out..."))
+	var res: Dictionary = await _live_ops.logout()
+	_open_live_ops_modal()
+	if bool(res.get("ok", false)):
+		_set_live_status(_t("Sesi berakhir dan token di perangkat ini sudah dihapus.", "Session ended and the token on this device has been removed."))
+	else:
+		_set_live_status(_t("Sesi lokal dihapus. Server belum mengonfirmasi karena tidak dapat dihubungi.", "Local session removed. The server could not be reached to confirm."), true)
+
+func _live_toggle_consent_requested() -> void:
+	if _live_ops == null or not _live_ops.is_authenticated() or _in_shift:
+		return
+	var next_consent := not bool(_live_ops.user.get("analytics_consent", false))
+	_set_live_status(_t("Menyimpan izin analitik...", "Saving analytics consent..."))
+	var res: Dictionary = await _live_ops.set_analytics_consent(next_consent)
+	if bool(res.get("ok", false)):
+		_open_live_ops_modal()
+		_set_live_status(_t("Izin analitik disimpan.", "Analytics consent saved."))
+	else:
+		_set_live_status(_live_error_text(res), true)
+
+func _live_export_requested() -> void:
+	if _live_ops == null or not _live_ops.is_authenticated():
+		return
+	_set_live_status(_t("Menyiapkan ekspor data akun...", "Preparing the account data export..."))
+	var res: Dictionary = await _live_ops.export_account()
+	if not bool(res.get("ok", false)):
+		_set_live_status(_live_error_text(res), true)
+		return
+	var export_file := FileAccess.open("user://akun_art_export.json", FileAccess.WRITE)
+	if export_file == null:
+		_set_live_status(_t("Berkas ekspor tidak dapat dibuat di perangkat ini.", "The export file could not be created on this device."), true)
+		return
+	export_file.store_string(JSON.stringify(res.get("data", {}), "  "))
+	export_file.close()
+	_set_live_status(_t("Data akun diekspor ke berkas akun_art_export.json di folder simpan game.", "Account data exported to akun_art_export.json in the game's save folder."))
+
+func _live_upload_requested() -> void:
+	if _live_ops == null or not _live_ops.is_authenticated() or _in_shift:
+		return
+	_set_live_status(_t("Memeriksa simpanan daring...", "Checking the online save..."))
+	var res: Dictionary = await _live_ops.fetch_save()
+	if not bool(res.get("ok", false)):
+		_set_live_status(_live_error_text(res), true)
+		return
+	var data: Dictionary = res.get("data", {})
+	var local_payload := SaveStore.serialize(_save)
+	if bool(data.get("exists", false)):
+		var server_payload := String(data.get("payload", ""))
+		if server_payload == local_payload:
+			_set_live_status(_t("Simpanan daring sudah sama dengan progres perangkat ini.", "The online save already matches this device's progress."))
+			return
+		var server_rev := int(data.get("revision", 0))
+		var server_when := String(data.get("updated_at", ""))
+		var body := _t(
+			"Simpanan daring revisi %d (diperbarui %s) akan diganti dengan progres perangkat ini. Simpanan daring lama tidak bisa dipulihkan." % [server_rev, server_when],
+			"Online save revision %d (updated %s) will be replaced with this device's progress. The old online save cannot be recovered." % [server_rev, server_when]
+		)
+		_open_confirm_action_modal(_t("Timpa Simpanan Daring?", "Overwrite Online Save?"), body, _t("Timpa Simpanan", "Overwrite Save"), func(): _live_upload_confirmed(local_payload, server_rev))
+	else:
+		await _live_upload_confirmed(local_payload, 0)
+
+func _live_upload_confirmed(payload: String, revision: int) -> void:
+	if _live_ops == null:
+		return
+	var res: Dictionary = await _live_ops.upload_save(payload, revision, Time.get_datetime_string_from_system(true))
+	_open_live_ops_modal()
+	if bool(res.get("ok", false)):
+		var new_revision := int((res.get("data", {}) as Dictionary).get("revision", 0))
+		_live_track("save_uploaded", {"revision": new_revision})
+		_set_live_status(_t("Simpanan daring diperbarui ke revisi %d." % new_revision, "Online save updated to revision %d." % new_revision))
+	else:
+		_set_live_status(_live_error_text(res), true)
+
+func _live_download_requested() -> void:
+	if _live_ops == null or not _live_ops.is_authenticated() or _in_shift:
+		return
+	_set_live_status(_t("Memeriksa simpanan daring...", "Checking the online save..."))
+	var res: Dictionary = await _live_ops.fetch_save()
+	if not bool(res.get("ok", false)):
+		_set_live_status(_live_error_text(res), true)
+		return
+	var data: Dictionary = res.get("data", {})
+	if not bool(data.get("exists", false)):
+		_set_live_status(_t("Belum ada simpanan daring untuk akun ini.", "There is no online save for this account yet."))
+		return
+	var payload := String(data.get("payload", ""))
+	if payload == SaveStore.serialize(_save):
+		_set_live_status(_t("Simpanan daring sudah sama dengan progres perangkat ini.", "The online save already matches this device's progress."))
+		return
+	var server_rev := int(data.get("revision", 0))
+	var server_when := String(data.get("updated_at", ""))
+	var body := _t(
+		"Simpanan daring revisi %d (diperbarui %s) akan menggantikan progres di perangkat ini. Progres lokal saat ini tidak otomatis dicadangkan." % [server_rev, server_when],
+		"Online save revision %d (updated %s) will replace the progress on this device. The current local progress is not backed up automatically." % [server_rev, server_when]
+	)
+	_open_confirm_action_modal(_t("Unduh & Ganti Progres Lokal?", "Download & Replace Local Progress?"), body, _t("Unduh & Ganti", "Download & Replace"), func(): _live_apply_cloud_payload(payload))
+
+func _live_apply_cloud_payload(payload: String) -> void:
+	_save = SaveStore.deserialize(payload)
+	_muted = bool(_save.get("muted", false))
+	SaveStore.save_to_slot(_save, _active_slot)
+	_modal_backdrop.visible = false
+	_enter_home_mode()
+	_sync_player_outfit()
+	_refresh_hud()
+	_sync_ambient_audio()
+	_live_track("save_downloaded", {"revision": _live_ops.last_revision})
+	_show_toast(_t("Simpanan daring berhasil diunduh ke perangkat ini.", "Online save downloaded to this device."))
+
+func _live_delete_requested() -> void:
+	if _live_ops == null or not _live_ops.is_authenticated() or _in_shift or _live_delete_password == null:
+		return
+	var password := _live_delete_password.text
+	if password.is_empty():
+		_set_live_status(_t("Masukkan kata sandi sebelum menghapus akun.", "Enter your password before deleting the account."), true)
+		return
+	_open_confirm_action_modal(
+		_t("Hapus Akun Daring?", "Delete Online Account?"),
+		_t("Simpanan daring, data analitik akun, dan data pembelian di layanan akan dihapus. Simpanan lokal di perangkat ini tetap ada.", "The online save, account analytics and purchase records on the service will be deleted. The local save on this device remains."),
+		_t("Hapus Permanen", "Delete Permanently"),
+		func(): _live_delete_confirmed(password),
+		true
+	)
+
+func _live_delete_confirmed(password: String) -> void:
+	if _live_ops == null:
+		return
+	_open_live_ops_modal()
+	_set_live_status(_t("Menghapus akun daring...", "Deleting the online account..."))
+	var res: Dictionary = await _live_ops.delete_account(password)
+	if bool(res.get("ok", false)):
+		_open_live_ops_modal()
+		_set_live_status(_t("Akun daring dihapus. Simpanan lokal di perangkat ini tetap ada.", "Online account deleted. The local save on this device remains."))
+	else:
+		_set_live_status(_live_error_text(res), true)
+
+func _make_box(bg: Color, border: Color, radius: int = UiScale.RADIUS_MD, pad_h: int = UiScale.SPACE_3, pad_v: int = UiScale.SPACE_2) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
 	sb.border_color = border
@@ -4343,16 +6807,16 @@ func _make_box(bg: Color, border: Color, radius: int = 12, pad_h: int = 12, pad_
 	return sb
 
 func _style_btn(btn: Button, bg: Color, border: Color, txt: Color = Color(0.98, 0.97, 0.94)) -> void:
-	btn.custom_minimum_size.y = maxf(btn.custom_minimum_size.y, 44.0)
-	btn.add_theme_stylebox_override("normal", _make_box(bg, border, 11, 12, 7))
-	btn.add_theme_stylebox_override("hover", _make_box(bg.lightened(0.08), border, 11, 12, 7))
-	btn.add_theme_stylebox_override("focus", _make_box(bg.lightened(0.06), border.lightened(0.12), 11, 12, 7))
-	btn.add_theme_stylebox_override("pressed", _make_box(bg.darkened(0.10), border, 11, 12, 7))
+	btn.custom_minimum_size.y = maxf(btn.custom_minimum_size.y, float(UiScale.TOUCH_MIN))
+	btn.add_theme_stylebox_override("normal", _make_box(bg, border, UiScale.RADIUS_SM, UiScale.SPACE_3, UiScale.SPACE_2))
+	btn.add_theme_stylebox_override("hover", _make_box(bg.lightened(0.08), border, UiScale.RADIUS_SM, UiScale.SPACE_3, UiScale.SPACE_2))
+	btn.add_theme_stylebox_override("focus", _make_box(bg.lightened(0.06), border.lightened(0.12), UiScale.RADIUS_SM, UiScale.SPACE_3, UiScale.SPACE_2))
+	btn.add_theme_stylebox_override("pressed", _make_box(bg.darkened(0.10), border, UiScale.RADIUS_SM, UiScale.SPACE_3, UiScale.SPACE_2))
 	var light_surface := bg.get_luminance() > 0.45 or txt.get_luminance() < 0.35
 	var dis_bg := Color(0.925, 0.894, 0.847, 0.98) if light_surface else Color(0.14, 0.12, 0.11, 0.92)
 	var dis_bdr := Color(0.82, 0.76, 0.68, 0.92) if light_surface else Color(0.42, 0.36, 0.30, 0.80)
 	var dis_txt := Color(0.361, 0.263, 0.188) if light_surface else Color(0.84, 0.82, 0.78)
-	btn.add_theme_stylebox_override("disabled", _make_box(dis_bg, dis_bdr, 11, 12, 7))
+	btn.add_theme_stylebox_override("disabled", _make_box(dis_bg, dis_bdr, UiScale.RADIUS_SM, UiScale.SPACE_3, UiScale.SPACE_2))
 	btn.add_theme_color_override("font_color", txt)
 	btn.add_theme_color_override("font_hover_color", txt)
 	btn.add_theme_color_override("font_focus_color", txt)
@@ -4362,10 +6826,10 @@ func _style_btn(btn: Button, bg: Color, border: Color, txt: Color = Color(0.98, 
 func _style_bar(bar: ProgressBar, fill_col: Color, bg_col: Color = Color(0.08, 0.08, 0.08, 0.65)) -> void:
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = bg_col
-	bg.set_corner_radius_all(6)
+	bg.set_corner_radius_all(UiScale.RADIUS_PILL)
 	var fg := StyleBoxFlat.new()
 	fg.bg_color = fill_col
-	fg.set_corner_radius_all(6)
+	fg.set_corner_radius_all(UiScale.RADIUS_PILL)
 	bar.add_theme_stylebox_override("background", bg)
 	bar.add_theme_stylebox_override("fill", fg)
 
@@ -4381,15 +6845,15 @@ func _shadow_label(lbl: Label, sz: int, col: Color, outline_sz: int = 5) -> void
 func _make_dock_icon_btn(key: String, icon_name: String, badge_col: Color = Color(0.76, 0.14, 0.12)) -> Dictionary:
 	var wrap := VBoxContainer.new()
 	wrap.alignment = BoxContainer.ALIGNMENT_CENTER
-	wrap.add_theme_constant_override("separation", 2)
+	wrap.add_theme_constant_override("separation", UiScale.SPACE_1)
 	var ic_box := Control.new()
-	ic_box.custom_minimum_size = Vector2(50, 44)
+	ic_box.custom_minimum_size = Vector2(50, UiScale.BUTTON_SM)
 	var btn := Button.new()
 	btn.set_anchors_preset(Control.PRESET_FULL_RECT)
 	btn.flat = true
 	btn.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	btn.add_theme_stylebox_override("hover", _make_box(Color(0.941, 0.878, 0.784, 0.92), Color(0.776, 0.612, 0.427, 0.85), 14, 2, 2))
-	btn.add_theme_stylebox_override("pressed", _make_box(Color(0.894, 0.812, 0.702, 0.96), Color(0.680, 0.490, 0.310, 0.95), 14, 2, 2))
+	btn.add_theme_stylebox_override("hover", _make_box(Color(0.941, 0.878, 0.784, 0.92), Color(0.776, 0.612, 0.427, 0.85), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
+	btn.add_theme_stylebox_override("pressed", _make_box(Color(0.894, 0.812, 0.702, 0.96), Color(0.680, 0.490, 0.310, 0.95), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
 	var icon_rect := TextureRect.new()
 	icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -4406,8 +6870,8 @@ func _make_dock_icon_btn(key: String, icon_name: String, badge_col: Color = Colo
 	badge.position = Vector2(31, -2)
 	badge.custom_minimum_size = Vector2(18, 18)
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.add_theme_stylebox_override("normal", _make_box(badge_col, Color(1, 1, 1), 9, 4, 1))
-	badge.add_theme_font_size_override("font_size", 10)
+	badge.add_theme_stylebox_override("normal", _make_box(badge_col, Color(1, 1, 1), UiScale.RADIUS_SM, UiScale.SPACE_1, UiScale.SPACE_0))
+	badge.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	badge.add_theme_color_override("font_color", Color(1, 1, 1))
 	ic_box.add_child(btn)
 	ic_box.add_child(icon_rect)
@@ -4415,7 +6879,7 @@ func _make_dock_icon_btn(key: String, icon_name: String, badge_col: Color = Colo
 	var lbl := Label.new()
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.custom_minimum_size = Vector2(54, 0)
-	_shadow_label(lbl, 12, Color(0.176, 0.129, 0.094), 0)
+	_shadow_label(lbl, UiScale.TYPE_BODY, Color(0.176, 0.129, 0.094), 0)
 	wrap.add_child(ic_box)
 	wrap.add_child(lbl)
 	_dock_labels[key] = lbl
@@ -4434,8 +6898,8 @@ func _build_hud() -> void:
 	vig.material = v_mat
 	hud.add_child(vig)
 
-	var obsidian_gold := _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), 16, 14, 10)
-	var gold_pill := _make_box(Color(0.957, 0.847, 0.580, 1.0), Color(0.84, 0.67, 0.36, 1.0), 12, 14, 7)
+	var obsidian_gold := _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), UiScale.RADIUS_LG, UiScale.SPACE_4, UiScale.SPACE_3)
+	var gold_pill := _make_box(Color(0.957, 0.847, 0.580, 1.0), Color(0.84, 0.67, 0.36, 1.0), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_2)
 	var dark_ink := Color(0.176, 0.129, 0.094)
 	var light_ink := Color(0.98, 0.97, 0.94)
 
@@ -4443,46 +6907,46 @@ func _build_hud() -> void:
 	var tl_panel := PanelContainer.new()
 	tl_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	tl_panel.position = Vector2(14, 10)
-	tl_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.93), Color(0.776, 0.612, 0.427, 0.95), 16, 13, 8))
+	tl_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.93), Color(0.776, 0.612, 0.427, 0.95), UiScale.RADIUS_LG, UiScale.SPACE_3, UiScale.SPACE_2))
 	_tl_card = tl_panel
 	var tl_v := VBoxContainer.new()
-	tl_v.add_theme_constant_override("separation", 4)
+	tl_v.add_theme_constant_override("separation", UiScale.SPACE_1)
 
 	var clock_row := HBoxContainer.new()
-	clock_row.add_theme_constant_override("separation", 10)
+	clock_row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	_lbl_meta = Label.new()
-	_shadow_label(_lbl_meta, 23, dark_ink, 0)
+	_shadow_label(_lbl_meta, UiScale.TYPE_TITLE, dark_ink, 0)
 	var day_col := VBoxContainer.new()
-	day_col.add_theme_constant_override("separation", 1)
+	day_col.add_theme_constant_override("separation", UiScale.SPACE_0)
 	_lbl_day_sub = Label.new()
-	_shadow_label(_lbl_day_sub, 11, Color(0.541, 0.322, 0.118), 0)
+	_shadow_label(_lbl_day_sub, UiScale.TYPE_CAPTION, Color(0.541, 0.322, 0.118), 0)
 	_lbl_trust = Label.new()
-	_shadow_label(_lbl_trust, 11, Color(0.361, 0.263, 0.188), 0)
+	_shadow_label(_lbl_trust, UiScale.TYPE_CAPTION, Color(0.361, 0.263, 0.188), 0)
 	day_col.add_child(_lbl_day_sub)
 	day_col.add_child(_lbl_trust)
 	clock_row.add_child(_lbl_meta)
 	clock_row.add_child(day_col)
 
 	_stars_row = HBoxContainer.new()
-	_stars_row.add_theme_constant_override("separation", 3)
+	_stars_row.add_theme_constant_override("separation", UiScale.SPACE_1)
 	var lbl_rating := Label.new()
 	lbl_rating.text = "Rating"
-	_shadow_label(lbl_rating, 10, Color(0.361, 0.263, 0.188), 0)
+	_shadow_label(lbl_rating, UiScale.TYPE_CAPTION, Color(0.361, 0.263, 0.188), 0)
 	_stars_row.add_child(lbl_rating)
 	for _si in range(5):
 		var st := TextureRect.new()
-		st.custom_minimum_size = Vector2(15, 15)
+		st.custom_minimum_size = Vector2(UiScale.ICON_SM, UiScale.ICON_SM)
 		st.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		st.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		st.texture = Portraits.get_ui_icon("star_empty")
 		_stars_row.add_child(st)
 
 	var bars_row := HBoxContainer.new()
-	bars_row.add_theme_constant_override("separation", 10)
+	bars_row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	var e_col := VBoxContainer.new()
-	e_col.add_theme_constant_override("separation", 2)
+	e_col.add_theme_constant_override("separation", UiScale.SPACE_1)
 	_lbl_energy = Label.new()
-	_shadow_label(_lbl_energy, 11, Color(0.118, 0.420, 0.231), 0)
+	_shadow_label(_lbl_energy, UiScale.TYPE_CAPTION, Color(0.118, 0.420, 0.231), 0)
 	_bar_energy = ProgressBar.new()
 	_bar_energy.custom_minimum_size = Vector2(114, 9)
 	_bar_energy.show_percentage = false
@@ -4491,9 +6955,9 @@ func _build_hud() -> void:
 	e_col.add_child(_bar_energy)
 
 	var m_col := VBoxContainer.new()
-	m_col.add_theme_constant_override("separation", 2)
+	m_col.add_theme_constant_override("separation", UiScale.SPACE_1)
 	_lbl_mood = Label.new()
-	_shadow_label(_lbl_mood, 11, dark_ink, 0)
+	_shadow_label(_lbl_mood, UiScale.TYPE_CAPTION, dark_ink, 0)
 	_bar_mood = ProgressBar.new()
 	_bar_mood.custom_minimum_size = Vector2(114, 9)
 	_bar_mood.show_percentage = false
@@ -4516,49 +6980,55 @@ func _build_hud() -> void:
 	_tr_vbox.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_tr_vbox.offset_right = -16
 	_tr_vbox.offset_top = 12
-	_tr_vbox.add_theme_constant_override("separation", 6)
+	_tr_vbox.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 	var top_r_row := HBoxContainer.new()
 	_tr_row1 = top_r_row
 	top_r_row.alignment = BoxContainer.ALIGNMENT_END
-	top_r_row.add_theme_constant_override("separation", 8)
+	top_r_row.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 	var lv_pill := PanelContainer.new()
-	lv_pill.add_theme_stylebox_override("panel", _make_box(Color(0.949, 0.761, 0.286, 0.98), Color(0.776, 0.580, 0.220), 12, 10, 6))
+	lv_pill.add_theme_stylebox_override("panel", _make_box(Color(0.949, 0.761, 0.286, 0.98), Color(0.776, 0.580, 0.220), UiScale.RADIUS_PILL, UiScale.SPACE_3, UiScale.SPACE_2))
 	_lbl_level_badge = Label.new()
-	_lbl_level_badge.add_theme_font_size_override("font_size", 13)
+	_lbl_level_badge.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_lbl_level_badge.add_theme_color_override("font_color", dark_ink)
 	lv_pill.add_child(_lbl_level_badge)
 
 	var bal_pill := PanelContainer.new()
-	bal_pill.add_theme_stylebox_override("panel", _make_box(Color(0.894, 0.957, 0.906, 0.96), Color(0.557, 0.761, 0.620), 12, 12, 5))
+	bal_pill.add_theme_stylebox_override("panel", _make_box(Color(0.894, 0.957, 0.906, 0.96), Color(0.557, 0.761, 0.620), UiScale.RADIUS_PILL, UiScale.SPACE_3, UiScale.SPACE_1))
 	_lbl_balance = Label.new()
-	_shadow_label(_lbl_balance, 18, Color(0.118, 0.420, 0.231), 0)
+	_shadow_label(_lbl_balance, UiScale.TYPE_SUBHEAD, Color(0.118, 0.420, 0.231), 0)
 	bal_pill.add_child(_lbl_balance)
 
 	_btn_map = Button.new()
 	_btn_settings = Button.new()
 	_btn_photo = Button.new()
-	_btn_map.custom_minimum_size = Vector2(64, 44)
-	_btn_photo.custom_minimum_size = Vector2(64, 44)
-	_btn_settings.custom_minimum_size = Vector2(76, 44)
+	_btn_emote = Button.new()
+	_btn_map.custom_minimum_size = Vector2(64, UiScale.BUTTON_SM)
+	_btn_photo.custom_minimum_size = Vector2(64, UiScale.BUTTON_SM)
+	_btn_emote.custom_minimum_size = Vector2(70, UiScale.BUTTON_SM)
+	_btn_settings.custom_minimum_size = Vector2(76, UiScale.BUTTON_SM)
 	_btn_photo.text = _t("Foto", "Photo")
+	_btn_emote.text = _t("Gaya", "Emote")
 	_style_btn(_btn_map, Color(1.0, 0.973, 0.933, 0.95), Color(0.776, 0.612, 0.427, 0.95), dark_ink)
 	_style_btn(_btn_photo, Color(1.0, 0.973, 0.933, 0.95), Color(0.776, 0.612, 0.427, 0.95), dark_ink)
+	_style_btn(_btn_emote, Color(1.0, 0.973, 0.933, 0.95), Color(0.776, 0.612, 0.427, 0.95), dark_ink)
 	_style_btn(_btn_settings, Color(1.0, 0.973, 0.933, 0.95), Color(0.776, 0.612, 0.427, 0.95), dark_ink)
 	_btn_map.pressed.connect(_open_map_modal)
 	_btn_photo.pressed.connect(func(): _set_photo_mode(true))
+	_btn_emote.pressed.connect(_open_emote_wheel)
 	_btn_settings.pressed.connect(_open_settings_modal)
 	top_r_row.add_child(lv_pill)
 	top_r_row.add_child(bal_pill)
 	top_r_row.add_child(_btn_map)
 	top_r_row.add_child(_btn_photo)
+	top_r_row.add_child(_btn_emote)
 	top_r_row.add_child(_btn_settings)
 	_tr_vbox.add_child(top_r_row)
 
 	_tr_row2 = HBoxContainer.new()
 	_tr_row2.alignment = BoxContainer.ALIGNMENT_END
-	_tr_row2.add_theme_constant_override("separation", 8)
+	_tr_row2.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_tr_row2.visible = false
 	_tr_vbox.add_child(_tr_row2)
 
@@ -4569,26 +7039,26 @@ func _build_hud() -> void:
 	_btn_photo_exit.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_btn_photo_exit.offset_right = -18
 	_btn_photo_exit.offset_bottom = -18
-	_btn_photo_exit.custom_minimum_size = Vector2(130, 44)
+	_btn_photo_exit.custom_minimum_size = Vector2(130, UiScale.BUTTON_SM)
 	_style_btn(_btn_photo_exit, Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427), dark_ink)
 	_btn_photo_exit.pressed.connect(func(): _set_photo_mode(false))
 	hud.add_child(_btn_photo_exit)
 
 	_tasks_card = PanelContainer.new()
-	_tasks_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.93), Color(0.776, 0.612, 0.427, 0.95), 14, 12, 8))
+	_tasks_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.93), Color(0.776, 0.612, 0.427, 0.95), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
 	var tk_v := VBoxContainer.new()
-	tk_v.add_theme_constant_override("separation", 3)
+	tk_v.add_theme_constant_override("separation", UiScale.SPACE_1)
 	_lbl_tasks_hdr = Label.new()
 	_lbl_tasks_hdr.visible = false
 	_btn_tasks_toggle = Button.new()
-	_btn_tasks_toggle.custom_minimum_size = Vector2(180, 44)
+	_btn_tasks_toggle.custom_minimum_size = Vector2(180, UiScale.BUTTON_SM)
 	_btn_tasks_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_btn_tasks_toggle.add_theme_font_size_override("font_size", 13)
+	_btn_tasks_toggle.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_btn_tasks_toggle.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	_btn_tasks_toggle.add_theme_color_override("font_hover_color", dark_ink)
 	_btn_tasks_toggle.add_theme_color_override("font_pressed_color", dark_ink)
 	_btn_tasks_toggle.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
-	_btn_tasks_toggle.add_theme_stylebox_override("hover", _make_box(Color(0.937, 0.890, 0.824, 0.8), Color(0, 0, 0, 0), 8, 6, 2))
+	_btn_tasks_toggle.add_theme_stylebox_override("hover", _make_box(Color(0.937, 0.890, 0.824, 0.8), Color(0, 0, 0, 0), UiScale.RADIUS_SM, UiScale.SPACE_2, UiScale.SPACE_1))
 	_btn_tasks_toggle.pressed.connect(func():
 		_tasks_collapsed = not _tasks_collapsed
 		_refresh_hud()
@@ -4597,10 +7067,10 @@ func _build_hud() -> void:
 	_lbl_shift_event.visible = false
 	_lbl_shift_event.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl_shift_event.custom_minimum_size = Vector2(180, 0)
-	_lbl_shift_event.add_theme_font_size_override("font_size", 11)
+	_lbl_shift_event.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	_lbl_shift_event.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	_tasks_list = VBoxContainer.new()
-	_tasks_list.add_theme_constant_override("separation", 2)
+	_tasks_list.add_theme_constant_override("separation", UiScale.SPACE_1)
 	tk_v.add_child(_btn_tasks_toggle)
 	tk_v.add_child(_lbl_tasks_hdr)
 	tk_v.add_child(_lbl_shift_event)
@@ -4619,25 +7089,25 @@ func _build_hud() -> void:
 	tc_center.offset_top = 10
 	tc_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tc_v := VBoxContainer.new()
-	tc_v.add_theme_constant_override("separation", 8)
+	tc_v.add_theme_constant_override("separation", UiScale.SPACE_2)
 	tc_v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	_call_banner = PanelContainer.new()
 	_call_banner.visible = false
-	_call_banner.add_theme_stylebox_override("panel", _make_box(Color(0.76, 0.22, 0.18, 0.96), Color(0.98, 0.86, 0.65), 14, 10, 7))
+	_call_banner.add_theme_stylebox_override("panel", _make_box(Color(0.76, 0.22, 0.18, 0.96), Color(0.98, 0.86, 0.65), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
 	var call_h := HBoxContainer.new()
-	call_h.add_theme_constant_override("separation", 8)
+	call_h.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_call_portrait = TextureRect.new()
-	_call_portrait.custom_minimum_size = Vector2(44, 44)
+	_call_portrait.custom_minimum_size = Vector2(44, UiScale.BUTTON_SM)
 	_call_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_call_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	call_h.add_child(_call_portrait)
 	var call_text_v := VBoxContainer.new()
-	call_text_v.add_theme_constant_override("separation", 3)
+	call_text_v.add_theme_constant_override("separation", UiScale.SPACE_1)
 	_lbl_call_title = Label.new()
 	_lbl_call_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_lbl_call_title.custom_minimum_size = Vector2(180, 0)
-	_lbl_call_title.add_theme_font_size_override("font_size", 12)
+	_lbl_call_title.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_lbl_call_title.add_theme_color_override("font_color", light_ink)
 	_bar_call = ProgressBar.new()
 	_bar_call.custom_minimum_size = Vector2(180, 9)
@@ -4646,7 +7116,7 @@ func _build_hud() -> void:
 	call_text_v.add_child(_lbl_call_title)
 	call_text_v.add_child(_bar_call)
 	_btn_answer = Button.new()
-	_btn_answer.custom_minimum_size = Vector2(96, 44)
+	_btn_answer.custom_minimum_size = Vector2(96, UiScale.BUTTON_SM)
 	_style_btn(_btn_answer, Color(0.18, 0.66, 0.42), Color(0.95, 0.90, 0.72))
 	_btn_answer.pressed.connect(_on_answer_call)
 	call_h.add_child(call_text_v)
@@ -4656,9 +7126,9 @@ func _build_hud() -> void:
 
 	_toast_panel = PanelContainer.new()
 	_toast_panel.visible = false
-	_toast_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), 16, 14, 9))
+	_toast_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), UiScale.RADIUS_LG, UiScale.SPACE_4, UiScale.SPACE_2))
 	var toast_h := HBoxContainer.new()
-	toast_h.add_theme_constant_override("separation", 8)
+	toast_h.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_toast_portrait = TextureRect.new()
 	_toast_portrait.visible = false
 	_toast_portrait.custom_minimum_size = Vector2(38, 38)
@@ -4676,12 +7146,12 @@ func _build_hud() -> void:
 	_street_ticker_panel = PanelContainer.new()
 	_street_ticker_panel.visible = false
 	_street_ticker_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_street_ticker_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.95), Color(0.72, 0.58, 0.44), 10, 10, 5))
+	_street_ticker_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.95), Color(0.72, 0.58, 0.44), UiScale.RADIUS_SM, UiScale.SPACE_3, UiScale.SPACE_1))
 	_street_ticker_lbl = Label.new()
 	_street_ticker_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_street_ticker_lbl.custom_minimum_size = Vector2(240, 0)
 	_street_ticker_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_street_ticker_lbl.add_theme_font_size_override("font_size", 11)
+	_street_ticker_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	_street_ticker_lbl.add_theme_color_override("font_color", Color(0.24, 0.17, 0.11))
 	_street_ticker_panel.add_child(_street_ticker_lbl)
 	tc_v.add_child(_street_ticker_panel)
@@ -4700,7 +7170,7 @@ func _build_hud() -> void:
 	_world_prompt.visible = false
 	_world_prompt.focus_mode = Control.FOCUS_NONE
 	_world_prompt.mouse_filter = Control.MOUSE_FILTER_STOP
-	_world_prompt.custom_minimum_size = Vector2(0, 44)
+	_world_prompt.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 	_style_btn(_world_prompt, Color(0.176, 0.478, 0.325, 0.96), Color(1.0, 0.973, 0.933, 0.95), Color(1.0, 1.0, 1.0))
 	_world_prompt.pressed.connect(_trigger_world_action)
 	hud.add_child(_world_prompt)
@@ -4740,13 +7210,13 @@ func _build_hud() -> void:
 	_joy_base.offset_top = -114
 	_joy_base.offset_right = 116
 	_joy_base.custom_minimum_size = Vector2(98, 98)
-	_joy_base.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.42), Color(0.776, 0.612, 0.427, 0.72), 49, 0, 0))
+	_joy_base.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.42), Color(0.776, 0.612, 0.427, 0.72), UiScale.RADIUS_PILL, UiScale.SPACE_0, UiScale.SPACE_0))
 	_joy_base.gui_input.connect(_on_joy_gui_input)
 	_joy_knob = Panel.new()
 	_joy_knob.custom_minimum_size = Vector2(34, 34)
 	_joy_knob.size = Vector2(34, 34)
 	_joy_knob.position = Vector2(32, 32)
-	_joy_knob.add_theme_stylebox_override("panel", _make_box(Color(0.949, 0.761, 0.286, 0.90), Color(1.0, 0.973, 0.933), 17, 0, 0))
+	_joy_knob.add_theme_stylebox_override("panel", _make_box(Color(0.949, 0.761, 0.286, 0.90), Color(1.0, 0.973, 0.933), UiScale.RADIUS_PILL, UiScale.SPACE_0, UiScale.SPACE_0))
 	_joy_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_joy_base.add_child(_joy_knob)
 	hud.add_child(_joy_base)
@@ -4758,7 +7228,7 @@ func _build_hud() -> void:
 	_br_vbox.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_br_vbox.offset_right = -14
 	_br_vbox.offset_bottom = -12
-	_br_vbox.add_theme_constant_override("separation", 8)
+	_br_vbox.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 	_phone_popup = PanelContainer.new()
 	_phone_popup.visible = false
@@ -4769,7 +7239,7 @@ func _build_hud() -> void:
 
 	var dock := HBoxContainer.new()
 	dock.alignment = BoxContainer.ALIGNMENT_END
-	dock.add_theme_constant_override("separation", 4)
+	dock.add_theme_constant_override("separation", UiScale.SPACE_1)
 
 	var d_act := _make_dock_icon_btn("action", "icon_door")
 	_btn_action = d_act["btn"]
@@ -4809,42 +7279,46 @@ func _build_hud() -> void:
 	for dw in [d_act["wrap"], d_shift["wrap"], d_car["wrap"], d_ward["wrap"], d_up["wrap"], d_ph["wrap"]]:
 		dock.add_child(dw)
 	var dock_scrim := PanelContainer.new()
-	dock_scrim.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.94), Color(0.776, 0.612, 0.427, 0.95), 18, 8, 5))
+	dock_scrim.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.94), Color(0.776, 0.612, 0.427, 0.95), UiScale.RADIUS_LG, UiScale.SPACE_2, UiScale.SPACE_1))
 	dock_scrim.add_child(dock)
 	_br_vbox.add_child(dock_scrim)
 	hud.add_child(_br_vbox)
 
 	_build_courier_toast()
+	_build_practice_overlay()
 
 	# Modal Backdrop (Warm Cream & Teak Cozy Sheet + Top-Right Circular Close)
 	_modal_backdrop = ColorRect.new()
 	_modal_backdrop.color = Color(0.09, 0.07, 0.05, 0.56)
 	_modal_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_modal_backdrop.visible = false
+	# Keep modal dialogs above the dialogue bar, call banner and other HUD strips.
+	_modal_backdrop.z_index = 20
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_modal_card = PanelContainer.new()
 	_modal_card.custom_minimum_size = Vector2(490, 260)
-	_modal_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.99), Color(0.776, 0.612, 0.427, 0.98), 18, 20, 14))
+	_modal_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.99), Color(0.776, 0.612, 0.427, 0.98), UiScale.RADIUS_LG, UiScale.SPACE_5, UiScale.SPACE_4))
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
+	vb.add_theme_constant_override("separation", UiScale.SPACE_3)
 	var hdr_row := HBoxContainer.new()
-	hdr_row.add_theme_constant_override("separation", 10)
+	hdr_row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	_modal_title = Label.new()
 	_modal_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_modal_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_modal_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_modal_title.add_theme_font_size_override("font_size", 17)
+	_modal_title.add_theme_font_override("font", _get_brand_font())
+	_modal_title.add_theme_font_size_override("font_size", UiScale.TYPE_SUBHEAD)
 	_modal_title.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	_btn_modal_close = Button.new()
 	_btn_modal_close.text = "×"
-	_btn_modal_close.custom_minimum_size = Vector2(44, 44)
-	_btn_modal_close.add_theme_font_size_override("font_size", 20)
+	_btn_modal_close.custom_minimum_size = Vector2(44, UiScale.BUTTON_SM)
+	_btn_modal_close.add_theme_font_size_override("font_size", UiScale.TYPE_SUBHEAD)
 	_style_btn(_btn_modal_close, Color(0.937, 0.886, 0.820), Color(0.84, 0.74, 0.62), Color(0.361, 0.263, 0.188))
-	_btn_modal_close.add_theme_stylebox_override("normal", _make_box(Color(0.937, 0.886, 0.820), Color(0.84, 0.74, 0.62), 22, 0, 0))
-	_btn_modal_close.add_theme_stylebox_override("hover", _make_box(Color(0.89, 0.82, 0.74), Color(0.776, 0.612, 0.427), 22, 0, 0))
-	_btn_modal_close.add_theme_stylebox_override("pressed", _make_box(Color(0.84, 0.75, 0.65), Color(0.70, 0.52, 0.36), 22, 0, 0))
+	_btn_modal_close.add_theme_stylebox_override("normal", _make_box(Color(0.937, 0.886, 0.820), Color(0.84, 0.74, 0.62), UiScale.RADIUS_PILL, UiScale.SPACE_0, UiScale.SPACE_0))
+	_btn_modal_close.add_theme_stylebox_override("hover", _make_box(Color(0.89, 0.82, 0.74), Color(0.776, 0.612, 0.427), UiScale.RADIUS_PILL, UiScale.SPACE_0, UiScale.SPACE_0))
+	_btn_modal_close.add_theme_stylebox_override("pressed", _make_box(Color(0.84, 0.75, 0.65), Color(0.70, 0.52, 0.36), UiScale.RADIUS_PILL, UiScale.SPACE_0, UiScale.SPACE_0))
 	_btn_modal_close.pressed.connect(func():
 		_play_sfx(_wav_click)
 		_modal_backdrop.visible = false
@@ -4874,7 +7348,7 @@ func _build_hud() -> void:
 	_modal_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_modal_list = VBoxContainer.new()
 	_modal_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_modal_list.add_theme_constant_override("separation", 9)
+	_modal_list.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_modal_scroll.add_child(_modal_list)
 	vb.add_child(hdr_row)
 	vb.add_child(hdr_div)
@@ -4889,6 +7363,14 @@ func _build_hud() -> void:
 	_build_phone_os_overlay()
 	_build_onboarding_overlay(obsidian_gold, gold_pill, dark_ink, light_ink)
 	_build_title_overlay(obsidian_gold, dark_ink, light_ink)
+	_emote_wheel = EmoteWheelScene.new()
+	_emote_wheel.name = "EmoteWheel"
+	_emote_wheel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_emote_wheel.z_index = 30
+	_emote_wheel.visible = false
+	_emote_wheel.connect("emote_chosen", _on_emote_chosen)
+	_emote_wheel.connect("dismissed", _close_emote_wheel)
+	hud.add_child(_emote_wheel)
 
 func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, dark_ink: Color, light_ink: Color) -> void:
 	_onboarding_wrap = Control.new()
@@ -4904,15 +7386,15 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	right_card.offset_left = -504
 	right_card.offset_top = -278
 	right_card.offset_bottom = 278
-	right_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.97), Color(0.776, 0.612, 0.427, 0.95), 22, 18, 16))
+	right_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.97), Color(0.776, 0.612, 0.427, 0.95), UiScale.RADIUS_XL, UiScale.SPACE_4, UiScale.SPACE_4))
 
 	var outer_v := VBoxContainer.new()
-	outer_v.add_theme_constant_override("separation", 8)
+	outer_v.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 	var hdr_row := HBoxContainer.new()
-	hdr_row.add_theme_constant_override("separation", 8)
+	hdr_row.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_ob_btn_back = Button.new()
-	_ob_btn_back.custom_minimum_size = Vector2(78, 44)
+	_ob_btn_back.custom_minimum_size = Vector2(78, UiScale.BUTTON_SM)
 	_style_btn(_ob_btn_back, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), dark_ink)
 	_ob_btn_back.pressed.connect(func():
 		_play_sfx(_wav_click)
@@ -4927,19 +7409,20 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	var title_box := VBoxContainer.new()
 	title_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	title_box.add_theme_constant_override("separation", 1)
+	title_box.add_theme_constant_override("separation", UiScale.SPACE_0)
 	_ob_title = Label.new()
 	_ob_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ob_title.add_theme_font_size_override("font_size", 18)
+	_ob_title.add_theme_font_override("font", _get_brand_font())
+	_ob_title.add_theme_font_size_override("font_size", UiScale.TYPE_TITLE)
 	_ob_title.add_theme_color_override("font_color", dark_ink)
 	_ob_subtitle = Label.new()
 	_ob_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ob_subtitle.add_theme_font_size_override("font_size", 11)
+	_ob_subtitle.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	_ob_subtitle.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	title_box.add_child(_ob_title)
 	title_box.add_child(_ob_subtitle)
 	_ob_btn_lang = Button.new()
-	_ob_btn_lang.custom_minimum_size = Vector2(48, 44)
+	_ob_btn_lang.custom_minimum_size = Vector2(48, UiScale.BUTTON_SM)
 	_style_btn(_ob_btn_lang, Color(1.0, 1.0, 1.0), Color(0.776, 0.612, 0.427), dark_ink)
 	_ob_btn_lang.pressed.connect(func():
 		_play_sfx(_wav_click)
@@ -4957,10 +7440,10 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	ob_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var vb := VBoxContainer.new()
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vb.add_theme_constant_override("separation", 8)
+	vb.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 	var story_box := PanelContainer.new()
-	var story_sb := _make_box(Color(0.969, 0.925, 0.863), Color(0.176, 0.478, 0.325), 12, 12, 9)
+	var story_sb := _make_box(Color(0.969, 0.925, 0.863), Color(0.176, 0.478, 0.325), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2)
 	story_sb.border_width_top = 0
 	story_sb.border_width_right = 0
 	story_sb.border_width_bottom = 0
@@ -4968,32 +7451,32 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	story_box.add_theme_stylebox_override("panel", story_sb)
 	_ob_story = Label.new()
 	_ob_story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ob_story.add_theme_font_size_override("font_size", 12)
+	_ob_story.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_ob_story.add_theme_color_override("font_color", Color(0.20, 0.14, 0.08))
 	story_box.add_child(_ob_story)
 	vb.add_child(story_box)
 
 	_ob_name_lbl = Label.new()
-	_ob_name_lbl.add_theme_font_size_override("font_size", 12)
+	_ob_name_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_ob_name_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	vb.add_child(_ob_name_lbl)
 
 	_ob_name_edit = LineEdit.new()
-	_ob_name_edit.custom_minimum_size = Vector2(0, 44)
+	_ob_name_edit.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 	_ob_name_edit.max_length = 24
-	_ob_name_edit.add_theme_stylebox_override("normal", _make_box(Color(1.0, 1.0, 1.0), Color(0.776, 0.612, 0.427, 0.92), 12, 14, 6))
+	_ob_name_edit.add_theme_stylebox_override("normal", _make_box(Color(1.0, 1.0, 1.0), Color(0.776, 0.612, 0.427, 0.92), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_2))
 	_ob_name_edit.add_theme_color_override("font_color", dark_ink)
 	vb.add_child(_ob_name_edit)
 
 	var seg_panel := PanelContainer.new()
-	seg_panel.add_theme_stylebox_override("panel", _make_box(Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62, 0.5), 14, 4, 4))
+	seg_panel.add_theme_stylebox_override("panel", _make_box(Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62, 0.5), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
 	var style_row := HBoxContainer.new()
-	style_row.add_theme_constant_override("separation", 6)
+	style_row.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_ob_btn_cepol = Button.new()
-	_ob_btn_cepol.custom_minimum_size = Vector2(0, 44)
+	_ob_btn_cepol.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 	_ob_btn_cepol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ob_btn_hijab = Button.new()
-	_ob_btn_hijab.custom_minimum_size = Vector2(0, 44)
+	_ob_btn_hijab.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 	_ob_btn_hijab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ob_btn_cepol.pressed.connect(func():
 		_play_sfx(_wav_click)
@@ -5011,11 +7494,11 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	vb.add_child(seg_panel)
 
 	_ob_skin_lbl = Label.new()
-	_ob_skin_lbl.add_theme_font_size_override("font_size", 12)
+	_ob_skin_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_ob_skin_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	vb.add_child(_ob_skin_lbl)
 	var skin_row := HBoxContainer.new()
-	skin_row.add_theme_constant_override("separation", 8)
+	skin_row.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_ob_skin_btns.clear()
 	for sk_cfg in [
 		{"id": "Kuning", "en": "Fair", "hex": "#EBB894"},
@@ -5028,20 +7511,20 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var b := Button.new()
 		b.flat = true
-		b.custom_minimum_size = Vector2(0, 44)
+		b.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var hb_s := HBoxContainer.new()
 		hb_s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hb_s.alignment = BoxContainer.ALIGNMENT_CENTER
-		hb_s.add_theme_constant_override("separation", 6)
+		hb_s.add_theme_constant_override("separation", UiScale.SPACE_2)
 		var dot_p := Panel.new()
 		dot_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		dot_p.custom_minimum_size = Vector2(20, 20)
 		dot_p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		dot_p.add_theme_stylebox_override("panel", _make_box(sk_c, Color(0.176, 0.129, 0.094, 0.25), 10, 0, 0))
+		dot_p.add_theme_stylebox_override("panel", _make_box(sk_c, Color(0.176, 0.129, 0.094, 0.25), UiScale.RADIUS_SM, UiScale.SPACE_0, UiScale.SPACE_0))
 		var sk_lbl := Label.new()
 		sk_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sk_lbl.add_theme_font_size_override("font_size", 12)
+		sk_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		sk_lbl.add_theme_color_override("font_color", dark_ink)
 		hb_s.add_child(dot_p)
 		hb_s.add_child(sk_lbl)
@@ -5058,11 +7541,11 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	vb.add_child(skin_row)
 
 	_ob_daster_lbl = Label.new()
-	_ob_daster_lbl.add_theme_font_size_override("font_size", 12)
+	_ob_daster_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_ob_daster_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	vb.add_child(_ob_daster_lbl)
 	var col_grid := HBoxContainer.new()
-	col_grid.add_theme_constant_override("separation", 8)
+	col_grid.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_ob_col_btns.clear()
 	for c_cfg in [
 		{"hex": "#4E7D63", "id": "Hijau Batik", "en": "Batik Sage"},
@@ -5076,12 +7559,12 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 		c_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cb := Button.new()
 		cb.flat = true
-		cb.custom_minimum_size = Vector2(0, 56)
+		cb.custom_minimum_size = Vector2(0, UiScale.BUTTON_LG)
 		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var cv_box := VBoxContainer.new()
 		cv_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cv_box.alignment = BoxContainer.ALIGNMENT_CENTER
-		cv_box.add_theme_constant_override("separation", 4)
+		cv_box.add_theme_constant_override("separation", UiScale.SPACE_1)
 		cv_box.set_anchors_preset(Control.PRESET_FULL_RECT)
 		var c_dot_wrap := CenterContainer.new()
 		c_dot_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -5090,14 +7573,14 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 		c_dot.custom_minimum_size = Vector2(26, 26)
 		c_dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		c_dot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		c_dot.add_theme_stylebox_override("normal", _make_box(cval, Color(0.176, 0.129, 0.094, 0.20), 13, 0, 0))
-		c_dot.add_theme_font_size_override("font_size", 12)
+		c_dot.add_theme_stylebox_override("normal", _make_box(cval, Color(0.176, 0.129, 0.094, 0.20), UiScale.RADIUS_PILL, UiScale.SPACE_0, UiScale.SPACE_0))
+		c_dot.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		c_dot.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
 		c_dot_wrap.add_child(c_dot)
 		var c_lbl := Label.new()
 		c_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		c_lbl.add_theme_font_size_override("font_size", 11)
+		c_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 		c_lbl.add_theme_color_override("font_color", dark_ink)
 		cv_box.add_child(c_dot_wrap)
 		cv_box.add_child(c_lbl)
@@ -5112,10 +7595,11 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 		_ob_col_btns.append({"btn": cb, "card": c_card, "dot": c_dot, "lbl": c_lbl, "hex": ch, "id": String(c_cfg["id"]), "en": String(c_cfg["en"])})
 	vb.add_child(col_grid)
 	ob_sc.add_child(vb)
+	_enable_drag_scroll_content(ob_sc)
 	outer_v.add_child(ob_sc)
 
 	_ob_btn_start = Button.new()
-	_ob_btn_start.custom_minimum_size = Vector2(0, 46)
+	_ob_btn_start.custom_minimum_size = Vector2(0, UiScale.BUTTON_MD)
 	_style_btn(_ob_btn_start, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	_ob_btn_start.pressed.connect(func():
 		_play_sfx(_wav_click)
@@ -5125,7 +7609,7 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 
 	_ob_season_lbl = Label.new()
 	_ob_season_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ob_season_lbl.add_theme_font_size_override("font_size", 11)
+	_ob_season_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	_ob_season_lbl.add_theme_color_override("font_color", Color(0.486, 0.388, 0.306))
 	outer_v.add_child(_ob_season_lbl)
 
@@ -5133,10 +7617,37 @@ func _build_onboarding_overlay(card_sb: StyleBoxFlat, _gold_pill: StyleBoxFlat, 
 	_onboarding_wrap.add_child(right_card)
 	hud.add_child(_onboarding_wrap)
 
+func _get_brand_font() -> Font:
+	if _brand_font == null:
+		_brand_font = load("res://assets/fonts/Fraunces-Semibold.ttf") as Font
+	return _brand_font
+
 func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Color) -> void:
 	_title_wrap = Control.new()
 	_title_wrap.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_title_wrap.visible = false
+
+	var scrim_gradient := Gradient.new()
+	scrim_gradient.offsets = PackedFloat32Array([0.0, 0.38, 0.64, 1.0])
+	scrim_gradient.colors = PackedColorArray([
+		Color(0.035, 0.080, 0.060, 0.95),
+		Color(0.035, 0.080, 0.060, 0.80),
+		Color(0.035, 0.080, 0.060, 0.16),
+		Color(0.035, 0.080, 0.060, 0.0),
+	])
+	var scrim_texture := GradientTexture2D.new()
+	scrim_texture.gradient = scrim_gradient
+	scrim_texture.width = 512
+	scrim_texture.height = 4
+	scrim_texture.fill_from = Vector2(0.0, 0.0)
+	scrim_texture.fill_to = Vector2(1.0, 0.0)
+	_title_scrim = TextureRect.new()
+	_title_scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_title_scrim.texture = scrim_texture
+	_title_scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_title_scrim.stretch_mode = TextureRect.STRETCH_SCALE
+	_title_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_wrap.add_child(_title_scrim)
 
 	var title_card := PanelContainer.new()
 	_title_card = title_card
@@ -5144,19 +7655,12 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	title_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	title_card.offset_left = 24
 	title_card.offset_bottom = -20
-	title_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), 18, 18, 16))
+	title_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), UiScale.RADIUS_LG, UiScale.SPACE_4, UiScale.SPACE_4))
 	var left_col := VBoxContainer.new()
-	left_col.add_theme_constant_override("separation", 10)
-
-	var logo := TextureRect.new()
-	logo.custom_minimum_size = Vector2(280, 114)
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.texture = Portraits.get_ui_icon("logo_art_simulator")
-	left_col.add_child(logo)
+	left_col.add_theme_constant_override("separation", UiScale.SPACE_3)
 
 	_title_btn_continue = Button.new()
-	_title_btn_continue.custom_minimum_size = Vector2(280, 48)
+	_title_btn_continue.custom_minimum_size = Vector2(280, UiScale.BUTTON_MD)
 	_title_btn_continue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(_title_btn_continue, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	_title_btn_continue.pressed.connect(func():
@@ -5176,7 +7680,7 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	)
 
 	_title_btn_new = Button.new()
-	_title_btn_new.custom_minimum_size = Vector2(280, 46)
+	_title_btn_new.custom_minimum_size = Vector2(280, UiScale.BUTTON_MD)
 	_title_btn_new.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(_title_btn_new, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), dark_ink)
 	_title_btn_new.pressed.connect(func():
@@ -5190,7 +7694,7 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	)
 
 	_title_btn_slots = Button.new()
-	_title_btn_slots.custom_minimum_size = Vector2(280, 44)
+	_title_btn_slots.custom_minimum_size = Vector2(280, UiScale.BUTTON_SM)
 	_title_btn_slots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(_title_btn_slots, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), dark_ink)
 	_title_btn_slots.pressed.connect(func():
@@ -5200,7 +7704,7 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	)
 
 	_title_btn_settings = Button.new()
-	_title_btn_settings.custom_minimum_size = Vector2(280, 44)
+	_title_btn_settings.custom_minimum_size = Vector2(280, UiScale.BUTTON_SM)
 	_title_btn_settings.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(_title_btn_settings, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), dark_ink)
 	_title_btn_settings.pressed.connect(func():
@@ -5214,6 +7718,28 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	title_card.add_child(left_col)
 	_title_wrap.add_child(title_card)
 
+	_title_brand = TextureRect.new()
+	_title_brand.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_title_brand.offset_left = 24
+	_title_brand.offset_top = 28
+	_title_brand.offset_right = 354
+	_title_brand.offset_bottom = 260
+	_title_brand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_title_brand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_title_brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_brand.texture = Portraits.get_ui_icon("logo_art_flagship")
+	_title_wrap.add_child(_title_brand)
+
+	_title_hero_light = OmniLight3D.new()
+	_title_hero_light.name = "TitleHeroLight"
+	_title_hero_light.light_color = Color(1.0, 0.86, 0.69)
+	_title_hero_light.light_energy = 0.85
+	_title_hero_light.omni_range = 3.8
+	_title_hero_light.omni_attenuation = 1.2
+	_title_hero_light.shadow_enabled = false
+	_title_hero_light.visible = false
+	add_child(_title_hero_light)
+
 	var br_info := VBoxContainer.new()
 	_title_br_info = br_info
 	br_info.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -5221,18 +7747,18 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	br_info.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	br_info.offset_right = -24
 	br_info.offset_bottom = -20
-	br_info.add_theme_constant_override("separation", 8)
+	br_info.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var ver_pill := PanelContainer.new()
 	ver_pill.size_flags_horizontal = Control.SIZE_SHRINK_END
-	ver_pill.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.94), Color(0.776, 0.612, 0.427, 0.92), 12, 12, 6))
+	ver_pill.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.94), Color(0.776, 0.612, 0.427, 0.92), UiScale.RADIUS_PILL, UiScale.SPACE_3, UiScale.SPACE_2))
 	var ver_lbl := Label.new()
-	ver_lbl.text = _t("Versi 1.6 (HD)", "Version 1.6 (HD)")
+	ver_lbl.text = _t("Versi %s (HD)" % AppInfo.VERSION_DISPLAY, "Version %s (HD)" % AppInfo.VERSION_DISPLAY)
 	ver_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	ver_lbl.add_theme_font_size_override("font_size", 12)
+	ver_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	ver_lbl.add_theme_color_override("font_color", dark_ink)
 	ver_pill.add_child(ver_lbl)
 	_title_btn_news = Button.new()
-	_title_btn_news.custom_minimum_size = Vector2(148, 44)
+	_title_btn_news.custom_minimum_size = Vector2(148, UiScale.BUTTON_SM)
 	_style_btn(_title_btn_news, Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427), dark_ink)
 	_title_btn_news.pressed.connect(func():
 		_unlock_audio()
@@ -5244,10 +7770,54 @@ func _build_title_overlay(card_sb: StyleBoxFlat, dark_ink: Color, light_ink: Col
 	_title_wrap.add_child(br_info)
 	hud.add_child(_title_wrap)
 
+func _title_camera_pose() -> Dictionary:
+	var vp := _effective_window_size()
+	var portrait := vp.x < vp.y
+	var base := player.position + (Vector3(0.40, 1.58, 3.35) if portrait else Vector3(1.62, 1.82, 2.88))
+	var target := player.position + (Vector3(0.0, 0.92, -0.08) if portrait else Vector3(-0.95, 0.78, 0.18))
+	return {"position": base, "target": target}
+
+func _update_title_camera(delta: float) -> void:
+	if player == null or cam == null:
+		return
+	_title_camera_t += delta
+	var pose := _title_camera_pose()
+	var base: Vector3 = pose["position"]
+	var target: Vector3 = pose["target"]
+	var sway := Vector3.ZERO
+	if not _reduce_motion_enabled():
+		sway = Vector3(
+			sin(_title_camera_t * 0.21) * 0.035,
+			sin(_title_camera_t * 0.17) * 0.012,
+			cos(_title_camera_t * 0.19) * 0.028
+		)
+	cam.position = cam.position.lerp(base + sway, minf(1.0, delta * 2.6))
+	cam.look_at(target, Vector3.UP)
+	cam.fov = TITLE_FOV
+
 func _open_title_screen() -> void:
 	if _title_wrap == null:
 		return
+	_home_idle_seconds = 0.0
+	_home_hero_blend = 0.0
+	_conversation_camera_npc = null
+	_conversation_camera_until_msec = 0
+	_conversation_camera_blend = 0.0
 	_title_wrap.visible = true
+	if not _title_entrance_played and _capture_path == "" and not _smoke_mode:
+		_title_entrance_played = true
+		_title_wrap.modulate.a = 0.0
+		var entrance := create_tween()
+		entrance.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		entrance.tween_property(_title_wrap, "modulate:a", 1.0, 0.50)
+		var wave_timer := create_tween()
+		wave_timer.tween_interval(0.38)
+		wave_timer.tween_callback(func():
+			if _title_wrap != null and _title_wrap.visible and player != null and player.has_method("play_wave"):
+				player.play_wave()
+		)
+	else:
+		_title_wrap.modulate.a = 1.0
 	if _onboarding_wrap != null:
 		_onboarding_wrap.visible = false
 	var has_save := bool(_save.get("onboarding_done", false))
@@ -5256,17 +7826,23 @@ func _open_title_screen() -> void:
 	_title_btn_new.text = _t("Mulai Baru", "New Game")
 	if has_save:
 		_style_btn(_title_btn_new, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
-		_title_btn_continue.call_deferred("grab_focus")
+		call_deferred("_defer_grab_focus", _title_btn_continue)
 	else:
 		_style_btn(_title_btn_new, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
-		_title_btn_new.call_deferred("grab_focus")
+		call_deferred("_defer_grab_focus", _title_btn_new)
 	_title_btn_slots.text = _t("Muat Save (3 Slot)", "Load Save (3 Slots)")
 	_title_btn_settings.text = _t("Pengaturan", "Settings")
 	_title_btn_news.text = _t("Info Terbaru", "What's New")
-	cam.position = player.position + Vector3(1.85, 2.05, 3.05)
-	cam.look_at(player.position + Vector3(0.0, 0.90, -0.35), Vector3.UP)
+	_title_camera_t = 0.0
+	var title_pose := _title_camera_pose()
+	var title_position: Vector3 = title_pose["position"]
+	var title_target: Vector3 = title_pose["target"]
+	cam.position = title_position
+	cam.look_at(title_target, Vector3.UP)
+	cam.fov = TITLE_FOV
 	_apply_mobile_safe_area()
 	_refresh_hud()
+	_sync_ambient_audio()
 
 func _open_save_slots_modal() -> void:
 	_title_was_active_before_modal = (_title_wrap != null and _title_wrap.visible)
@@ -5277,7 +7853,7 @@ func _open_save_slots_modal() -> void:
 	for entry in SaveStore.list_save_slots(_loc()):
 		var slot_idx := int(entry.get("slot", 1))
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
+		row.add_theme_constant_override("separation", UiScale.SPACE_2)
 		var btn := Button.new()
 		btn.set_meta("skip_auto_style", true)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -5309,7 +7885,7 @@ func _open_save_slots_modal() -> void:
 			var del_b := Button.new()
 			del_b.set_meta("skip_auto_style", true)
 			var is_arm := _confirm_delete_slot == slot_idx
-			del_b.custom_minimum_size = Vector2(96, 44)
+			del_b.custom_minimum_size = Vector2(96, UiScale.BUTTON_SM)
 			del_b.set_meta("skip_autowrap", true)
 			del_b.text = _t("Yakin Hapus?" if is_arm else "Hapus", "Confirm Del?" if is_arm else "Delete")
 			_style_btn(del_b, Color(0.76, 0.16, 0.16) if is_arm else Color(0.690, 0.243, 0.165), Color(0.58, 0.12, 0.12), Color(1.0, 1.0, 1.0))
@@ -5333,11 +7909,11 @@ func _open_whats_new_modal() -> void:
 	if _title_wrap != null:
 		_title_wrap.visible = false
 	_clear_modal()
-	_modal_title.text = _t("Info Terbaru — Versi 1.6 HD", "What's New — Version 1.6 HD")
+	_modal_title.text = _t("Info Terbaru — Versi %s HD" % AppInfo.VERSION_DISPLAY, "What's New — Version %s HD" % AppInfo.VERSION_DISPLAY)
 	var wn_card := PanelContainer.new()
-	wn_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 14, 12))
+	wn_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
 	var wn_v := VBoxContainer.new()
-	wn_v.add_theme_constant_override("separation", 6)
+	wn_v.add_theme_constant_override("separation", UiScale.SPACE_2)
 	for line in [
 		_t("• Potret 3D Cycles & Ikon Bergambar di seluruh menu dan HP Sari.", "• 3D Cycles Portraits & Illustrated Icons across HUD and Smartphone OS."),
 		_t("• Bank Desaku dengan target kiriman kampung & batas waktu Hari ke-10.", "• Bank Desaku with family remittance goal & Day-10 deadline."),
@@ -5347,7 +7923,7 @@ func _open_whats_new_modal() -> void:
 		var lbl := Label.new()
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl.text = line
-		lbl.add_theme_font_size_override("font_size", 12)
+		lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 		wn_v.add_child(lbl)
 	wn_card.add_child(wn_v)
@@ -5365,13 +7941,13 @@ func _build_dialogue_bar() -> void:
 	_dialogue_bar.offset_right = 520
 	_dialogue_bar.offset_top = -132
 	_dialogue_bar.offset_bottom = 0
-	_dialogue_bar.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.97), Color(0.776, 0.612, 0.427, 0.98), 16, 20, 12))
+	_dialogue_bar.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.97), Color(0.776, 0.612, 0.427, 0.98), UiScale.RADIUS_LG, UiScale.SPACE_5, UiScale.SPACE_3))
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 16)
+	hbox.add_theme_constant_override("separation", UiScale.SPACE_4)
 
 	_dlg_portrait_wrap = PanelContainer.new()
 	_dlg_portrait_wrap.custom_minimum_size = Vector2(96, 96)
-	_dlg_portrait_wrap.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), 14, 3, 3))
+	_dlg_portrait_wrap.add_theme_stylebox_override("panel", _make_box(Color(0.965, 0.925, 0.867), Color(0.776, 0.612, 0.427), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
 	var p_over := Control.new()
 	p_over.custom_minimum_size = Vector2(90, 90)
 	_dlg_portrait = TextureRect.new()
@@ -5383,26 +7959,26 @@ func _build_dialogue_bar() -> void:
 
 	var tv := VBoxContainer.new()
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tv.add_theme_constant_override("separation", 6)
+	tv.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var spk_row := HBoxContainer.new()
-	spk_row.add_theme_constant_override("separation", 8)
+	spk_row.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_dlg_speaker = Label.new()
-	_dlg_speaker.add_theme_font_size_override("font_size", 15)
+	_dlg_speaker.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 	_dlg_speaker.add_theme_color_override("font_color", Color(0.118, 0.420, 0.259))
 	_dlg_phone_badge = Label.new()
 	_dlg_phone_badge.text = _t("TELP", "CALL")
-	_dlg_phone_badge.add_theme_stylebox_override("normal", _make_box(Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), 8, 8, 2))
-	_dlg_phone_badge.add_theme_font_size_override("font_size", 11)
+	_dlg_phone_badge.add_theme_stylebox_override("normal", _make_box(Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), UiScale.RADIUS_SM, UiScale.SPACE_2, UiScale.SPACE_1))
+	_dlg_phone_badge.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	_dlg_phone_badge.add_theme_color_override("font_color", Color(1, 1, 1))
 	spk_row.add_child(_dlg_speaker)
 	spk_row.add_child(_dlg_phone_badge)
 	_dlg_body = Label.new()
 	_dlg_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_dlg_body.add_theme_font_size_override("font_size", 15)
+	_dlg_body.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 	_dlg_body.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	_dlg_next = Label.new()
 	_dlg_next.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_dlg_next.add_theme_font_size_override("font_size", 13)
+	_dlg_next.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_dlg_next.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	tv.add_child(spk_row)
 	tv.add_child(_dlg_body)
@@ -5445,11 +8021,15 @@ func _advance_dialogue() -> void:
 	_dlg_portrait.texture = _get_player_portrait_tex("happy") if spk_id == "player" else Portraits.get_portrait(spk_id, "happy")
 	_dlg_speaker.text = String(beat.get("speaker", ""))
 	_dlg_body.text = String(beat.get("text", ""))
-	_dlg_next.text = _t("KETUK UNTUK LANJUT ▸", "TAP TO CONTINUE ▸")
+	_refresh_dialogue_hint()
 	_dialogue_bar.visible = true
 	if is_ph:
 		_play_sfx(_wav_ring)
 	_refresh_hud()
+	if _dialogue_bar.visible:
+		var dialogue_vp := get_viewport()
+		if dialogue_vp != null:
+			dialogue_vp.gui_release_focus()
 
 func _open_guide_modal(guide_idx: int = 0) -> void:
 	var guides := WishlistStory.get_onboarding_guides(_save, _loc())
@@ -5464,37 +8044,37 @@ func _open_guide_modal(guide_idx: int = 0) -> void:
 	_modal_title.text = "%s · %s" % [String(g["step_label"]), String(g["title"])]
 
 	var bank_card := PanelContainer.new()
-	bank_card.add_theme_stylebox_override("panel", _make_box(Color(0.122, 0.357, 0.243), Color(0.471, 0.690, 0.557), 16, 16, 14))
+	bank_card.add_theme_stylebox_override("panel", _make_box(Color(0.122, 0.357, 0.243), Color(0.471, 0.690, 0.557), UiScale.RADIUS_LG, UiScale.SPACE_4, UiScale.SPACE_4))
 	var pb_cols := GridContainer.new()
 	pb_cols.columns = 2
-	pb_cols.add_theme_constant_override("h_separation", 14)
-	pb_cols.add_theme_constant_override("v_separation", 6)
+	pb_cols.add_theme_constant_override("h_separation", UiScale.SPACE_4)
+	pb_cols.add_theme_constant_override("v_separation", UiScale.SPACE_2)
 
 	var left_v := VBoxContainer.new()
 	left_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_v.alignment = BoxContainer.ALIGNMENT_CENTER
-	left_v.add_theme_constant_override("separation", 4)
+	left_v.add_theme_constant_override("separation", UiScale.SPACE_1)
 	var bh := Label.new()
 	bh.text = String(g["card_header"])
-	bh.add_theme_font_size_override("font_size", 11)
+	bh.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	bh.add_theme_color_override("font_color", Color(0.808, 0.922, 0.847))
 	var bb := Label.new()
 	bb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bb.text = String(g["card_balance"])
-	bb.add_theme_font_size_override("font_size", 22)
+	bb.add_theme_font_size_override("font_size", UiScale.TYPE_TITLE)
 	bb.add_theme_color_override("font_color", Color(1.0, 0.98, 0.94))
 	left_v.add_child(bh)
 	left_v.add_child(bb)
 
 	var right_box := PanelContainer.new()
 	right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right_box.add_theme_stylebox_override("panel", _make_box(Color(0.086, 0.263, 0.176), Color(0.471, 0.690, 0.557, 0.45), 12, 12, 10))
+	right_box.add_theme_stylebox_override("panel", _make_box(Color(0.086, 0.263, 0.176), Color(0.471, 0.690, 0.557, 0.45), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 	var rv := VBoxContainer.new()
-	rv.add_theme_constant_override("separation", 5)
+	rv.add_theme_constant_override("separation", UiScale.SPACE_1)
 	var gt := Label.new()
 	gt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gt.text = String(g["goal_title"])
-	gt.add_theme_font_size_override("font_size", 13)
+	gt.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	gt.add_theme_color_override("font_color", Color(1.0, 0.882, 0.549))
 	var pb_bar := ProgressBar.new()
 	pb_bar.custom_minimum_size = Vector2(0, 9)
@@ -5502,12 +8082,12 @@ func _open_guide_modal(guide_idx: int = 0) -> void:
 	var st_rem := WishlistStory.get_remittance_goal_status(_save, _loc())
 	var pb_ratio := clampf(float(int(st_rem["sent_rp"])) / maxf(1.0, float(int(st_rem["target_rp"]))), 0.0, 1.0)
 	pb_bar.value = (pb_ratio * 100.0) if guide_idx == 0 else (float(int(_save.get("energy", 100))))
-	pb_bar.add_theme_stylebox_override("background", _make_box(Color(1.0, 1.0, 1.0, 0.18), Color(0, 0, 0, 0), 5, 0, 0))
-	pb_bar.add_theme_stylebox_override("fill", _make_box(Color(0.957, 0.792, 0.392), Color(0, 0, 0, 0), 5, 0, 0))
+	pb_bar.add_theme_stylebox_override("background", _make_box(Color(1.0, 1.0, 1.0, 0.18), Color(0, 0, 0, 0), UiScale.RADIUS_SM, UiScale.SPACE_0, UiScale.SPACE_0))
+	pb_bar.add_theme_stylebox_override("fill", _make_box(Color(0.957, 0.792, 0.392), Color(0, 0, 0, 0), UiScale.RADIUS_SM, UiScale.SPACE_0, UiScale.SPACE_0))
 	var gp := Label.new()
 	gp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gp.text = String(g["goal_progress"])
-	gp.add_theme_font_size_override("font_size", 12)
+	gp.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	gp.add_theme_color_override("font_color", Color(0.925, 0.976, 0.941))
 	rv.add_child(gt)
 	rv.add_child(pb_bar)
@@ -5522,18 +8102,18 @@ func _open_guide_modal(guide_idx: int = 0) -> void:
 	var body := Label.new()
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.text = String(g["body"])
-	body.add_theme_font_size_override("font_size", 13)
+	body.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	body.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	_modal_list.add_child(body)
 
 	var foot_row := HBoxContainer.new()
 	foot_row.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	foot_row.add_theme_constant_override("separation", 10)
+	foot_row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	var cult_g_b := Button.new()
 	cult_g_b.set_meta("skip_auto_style", true)
 	cult_g_b.set_meta("skip_autowrap", true)
 	cult_g_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cult_g_b.custom_minimum_size = Vector2(0, 44)
+	cult_g_b.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 	cult_g_b.text = _t("Catatan Budaya Indonesia", "Indonesian Cultural Notes")
 	_style_btn(cult_g_b, Color(0.937, 0.890, 0.824), Color(0.776, 0.612, 0.427), Color(0.290, 0.208, 0.145))
 	cult_g_b.pressed.connect(func(): call_deferred("_open_cultural_notes_modal"))
@@ -5541,7 +8121,7 @@ func _open_guide_modal(guide_idx: int = 0) -> void:
 	next_b.set_meta("skip_auto_style", true)
 	next_b.set_meta("skip_autowrap", true)
 	next_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	next_b.custom_minimum_size = Vector2(0, 44)
+	next_b.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 	next_b.text = _t("Lanjut (2/2) →" if guide_idx == 0 else "Mengerti, Mulai!", "Next (2/2) →" if guide_idx == 0 else "Got it, Let's Go!")
 	_style_btn(next_b, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	next_b.pressed.connect(func(): _open_guide_modal(guide_idx + 1))
@@ -5551,7 +8131,7 @@ func _open_guide_modal(guide_idx: int = 0) -> void:
 	_show_modal()
 	if _btn_modal_close != null:
 		_btn_modal_close.visible = false
-	next_b.call_deferred("grab_focus")
+	call_deferred("_defer_grab_focus", next_b)
 
 func _build_spotlight_overlay() -> void:
 	_spotlight_wrap = Control.new()
@@ -5561,14 +8141,14 @@ func _build_spotlight_overlay() -> void:
 
 	_spotlight_ring = Panel.new()
 	_spotlight_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_spotlight_ring.add_theme_stylebox_override("panel", _make_box(Color(0, 0, 0, 0), Color(0.98, 0.84, 0.24, 0.98), 16, 0, 0))
+	_spotlight_ring.add_theme_stylebox_override("panel", _make_box(Color(0, 0, 0, 0), Color(0.98, 0.84, 0.24, 0.98), UiScale.RADIUS_LG, UiScale.SPACE_0, UiScale.SPACE_0))
 	_spotlight_wrap.add_child(_spotlight_ring)
 
 	var hand_badge := PanelContainer.new()
 	hand_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hand_badge.custom_minimum_size = Vector2(56, 56)
+	hand_badge.custom_minimum_size = Vector2(56, UiScale.BUTTON_LG)
 	hand_badge.size = Vector2(56, 56)
-	hand_badge.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.98), 28, 6, 6))
+	hand_badge.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.98), UiScale.RADIUS_PILL, UiScale.SPACE_2, UiScale.SPACE_2))
 	var hand_tex := TextureRect.new()
 	hand_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hand_tex.flip_v = true
@@ -5581,19 +8161,19 @@ func _build_spotlight_overlay() -> void:
 	_spotlight_wrap.add_child(_spotlight_hand)
 
 	_spotlight_card = PanelContainer.new()
-	_spotlight_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.98), Color(0.776, 0.612, 0.427), 16, 14, 12))
+	_spotlight_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.98), Color(0.776, 0.612, 0.427), UiScale.RADIUS_LG, UiScale.SPACE_4, UiScale.SPACE_3))
 	var sv := VBoxContainer.new()
-	sv.add_theme_constant_override("separation", 6)
+	sv.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_spotlight_title = Label.new()
-	_spotlight_title.add_theme_font_size_override("font_size", 13)
+	_spotlight_title.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_spotlight_title.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	_spotlight_body = Label.new()
 	_spotlight_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_spotlight_body.custom_minimum_size = Vector2(230, 0)
-	_spotlight_body.add_theme_font_size_override("font_size", 12)
+	_spotlight_body.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_spotlight_body.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	var btn_r := HBoxContainer.new()
-	btn_r.add_theme_constant_override("separation", 8)
+	btn_r.add_theme_constant_override("separation", UiScale.SPACE_2)
 	_spotlight_btn_ok = Button.new()
 	_style_btn(_spotlight_btn_ok, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 1.0, 1.0))
 	_spotlight_btn_ok.pressed.connect(func():
@@ -5676,18 +8256,18 @@ func _build_courier_toast() -> void:
 	_courier_toast.offset_left = 128
 	_courier_toast.offset_bottom = -16
 	_courier_toast.offset_top = -86
-	_courier_toast.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), 14, 10, 8))
+	_courier_toast.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.96), Color(0.776, 0.612, 0.427, 0.96), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
+	h.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var ic := TextureRect.new()
-	ic.custom_minimum_size = Vector2(36, 36)
+	ic.custom_minimum_size = Vector2(UiScale.ICON_LG, UiScale.ICON_LG)
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.texture = Portraits.get_ui_icon("icon_courier_box")
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
+	v.add_theme_constant_override("separation", UiScale.SPACE_1)
 	_courier_lbl = Label.new()
-	_courier_lbl.add_theme_font_size_override("font_size", 11)
+	_courier_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 	_courier_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	_courier_bar = ProgressBar.new()
 	_courier_bar.custom_minimum_size = Vector2(150, 8)
@@ -5722,7 +8302,7 @@ func _refresh_courier_toast() -> void:
 	if _photo_mode:
 		_courier_toast.visible = false
 		return
-	var ui_cover := (_title_wrap != null and _title_wrap.visible) or (_onboarding_wrap != null and _onboarding_wrap.visible) or (_dialogue_bar != null and _dialogue_bar.visible) or (_modal_backdrop != null and _modal_backdrop.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible)
+	var ui_cover := _practice_active or (_title_wrap != null and _title_wrap.visible) or (_onboarding_wrap != null and _onboarding_wrap.visible) or (_dialogue_bar != null and _dialogue_bar.visible) or (_modal_backdrop != null and _modal_backdrop.visible) or (_phone_os_wrap != null and _phone_os_wrap.visible)
 	var orders: Array = _save.get("courier_orders", [])
 	if ui_cover or orders.is_empty():
 		_courier_toast.visible = false
@@ -5740,6 +8320,227 @@ func _refresh_courier_toast() -> void:
 		_courier_bar.value = clampf((16.0 - rem) / 16.0 * 100.0, 0.0, 100.0)
 		_courier_claim_btn.visible = false
 
+func _emote_options() -> Array:
+	return [
+		{"anim": "Wave", "label": _t("Melambai", "Wave"), "icon": "wave"},
+		{"anim": "Celebrate", "label": _t("Sorak", "Cheer"), "icon": "cheer"},
+		{"anim": "Talk", "label": _t("Bicara", "Talk"), "icon": "talk"},
+		{"anim": "Jump", "label": _t("Lompat", "Jump"), "icon": "jump"},
+	]
+
+func _can_open_emote_wheel() -> bool:
+	if _smoke_mode or _is_sleeping or _photo_mode or _emote_open or _emote_wheel == null or player == null:
+		return false
+	if _practice_active:
+		return false
+	if _in_shift and bool(_call_state.get("active_call", false)):
+		return false
+	if _title_wrap != null and _title_wrap.visible:
+		return false
+	if _onboarding_wrap != null and _onboarding_wrap.visible:
+		return false
+	if _dialogue_bar != null and _dialogue_bar.visible:
+		return false
+	if _phone_os_wrap != null and _phone_os_wrap.visible:
+		return false
+	if _modal_backdrop != null and _modal_backdrop.visible:
+		return false
+	if _spotlight_wrap != null and _spotlight_wrap.visible:
+		return false
+	if _tutorial_panel != null and _tutorial_panel.visible:
+		return false
+	if _call_banner != null and _call_banner.visible:
+		return false
+	if player.movement_locked or bool(player._busy_cleaning):
+		return false
+	return true
+
+func _open_emote_wheel() -> void:
+	if not _can_open_emote_wheel():
+		return
+	_emote_wheel.call(
+		"configure",
+		_emote_options(),
+		_t("Gerak & Gaya", "Emotes & Poses"),
+		_t("Panah/D-pad: pilih · Enter/A: mainkan · ketuk luar / Esc / B: tutup", "Arrows/D-pad select · Enter/A play · tap outside / Esc / B closes"),
+		_t("Gaya", "Emote")
+	)
+	_emote_was_movement_locked = player.movement_locked
+	_emote_open = true
+	player.movement_locked = true
+	player.pause_for_ui()
+	_emote_wheel.call("show_wheel")
+	_play_sfx(_wav_click)
+	_refresh_hud()
+
+func _close_emote_wheel() -> void:
+	if not _emote_open:
+		return
+	_emote_open = false
+	if _emote_wheel != null:
+		_emote_wheel.call("close")
+	if player != null:
+		player.movement_locked = _emote_was_movement_locked
+	var vp := get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
+	_refresh_hud()
+
+func _on_emote_chosen(anim_name: String) -> void:
+	if not _emote_open:
+		return
+	_close_emote_wheel()
+	if player == null or not player.play_emote(anim_name):
+		return
+	_react_nearby_npcs(anim_name)
+	if anim_name == "Celebrate":
+		_play_sfx(_wav_coin)
+		_burst_chore_sparkles(player.position)
+	else:
+		_play_sfx(_wav_click)
+	_refresh_hud()
+
+func _react_nearby_npcs(player_anim_name: String) -> void:
+	if player == null or _smoke_mode:
+		return
+	var candidates: Array = []
+	for raw_list in [_street_npcs_data, _shift_npcs_data]:
+		if not (raw_list is Array):
+			continue
+		for raw_npc in raw_list:
+			if not (raw_npc is Dictionary):
+				continue
+			var npc: Dictionary = raw_npc
+			var node_val: Variant = npc.get("node", null)
+			if not (node_val is Node3D) or not is_instance_valid(node_val):
+				continue
+			var node := node_val as Node3D
+			if not node.is_visible_in_tree():
+				continue
+			var dist := node.global_position.distance_to(player.global_position)
+			if dist > float(EmoteReactions.REACT_RADIUS):
+				continue
+			var ap_val: Variant = npc.get("anim_player", null)
+			if not (ap_val is AnimationPlayer) or not is_instance_valid(ap_val):
+				continue
+			if int(npc.get("gesture_until_msec", 0)) > Time.get_ticks_msec() + 160:
+				continue
+			candidates.append({"npc": npc, "node": node, "ap": ap_val, "dist": dist})
+	candidates.sort_custom(func(a, b): return float(a["dist"]) < float(b["dist"]))
+	var reacted := 0
+	for raw_candidate in candidates:
+		if reacted >= int(EmoteReactions.MAX_REACTORS):
+			break
+		var candidate: Dictionary = raw_candidate
+		var npc: Dictionary = candidate["npc"]
+		var node: Node3D = candidate["node"]
+		var ap: AnimationPlayer = candidate["ap"]
+		if not is_instance_valid(node) or not is_instance_valid(ap):
+			continue
+		var clip := String(EmoteReactions.pick_clip(player_anim_name, ap.get_animation_list()))
+		if clip == "":
+			continue
+		var now := Time.get_ticks_msec()
+		var until := now + int(ceil(ap.get_animation(clip).length * 1000.0))
+		npc["gesture_until_msec"] = until
+		npc["reaction_until_msec"] = until
+		ap.speed_scale = 1.0
+		ap.play(clip, 0.18)
+		var npc_pos := node.global_position
+		var to_player := player.global_position - npc_pos
+		to_player.y = 0.0
+		if to_player.length_squared() > 0.0025:
+			node.rotation.y = atan2(to_player.x, to_player.z)
+		var pop_text := String(EmoteReactions.reaction_text(player_anim_name, _loc()))
+		if pop_text != "":
+			_spawn_float_popup(npc_pos + Vector3(0.0, 1.95, 0.0), pop_text, Color(0.99, 0.90, 0.58))
+		var speaker_id := String(npc.get("id", ""))
+		if speaker_id != "":
+			_play_voice_bark(speaker_id, "happy")
+		reacted += 1
+
+func _try_ambient_small_talk() -> float:
+	if (_world_mode != "street" and _world_mode != "market" and _world_mode != "hall" and _world_mode != "warung") or _photo_mode or _is_sleeping or _practice_active or _emote_open or player == null:
+		return 2.0
+	if _title_wrap != null and _title_wrap.visible:
+		return 2.0
+	if _onboarding_wrap != null and _onboarding_wrap.visible:
+		return 2.0
+	if _dialogue_bar != null and _dialogue_bar.visible:
+		return 2.0
+	if _phone_os_wrap != null and _phone_os_wrap.visible:
+		return 2.0
+	if _modal_backdrop != null and _modal_backdrop.visible:
+		return 2.0
+	if _tutorial_panel != null and _tutorial_panel.visible:
+		return 2.0
+	if _spotlight_wrap != null and _spotlight_wrap.visible:
+		return 2.0
+	if _call_banner != null and _call_banner.visible:
+		return 2.0
+	if _conversation_camera_npc != null or Time.get_ticks_msec() < _conversation_camera_until_msec:
+		return 2.0
+	if not _float_popups.is_empty():
+		return 1.2
+	var now := Time.get_ticks_msec()
+	var candidates: Array = []
+	for raw_npc in _street_npcs_data:
+		if not (raw_npc is Dictionary):
+			continue
+		var npc: Dictionary = raw_npc
+		var node_val: Variant = npc.get("node", null)
+		if not (node_val is Node3D) or not is_instance_valid(node_val):
+			continue
+		var node := node_val as Node3D
+		if not node.is_visible_in_tree():
+			continue
+		if node.global_position.distance_to(player.global_position) > 5.2:
+			continue
+		if cam != null:
+			var screen_anchor := node.global_position + Vector3(0.0, 1.9, 0.0)
+			if cam.is_position_behind(screen_anchor):
+				continue
+			var screen_pos := cam.unproject_position(screen_anchor)
+			var view_size := get_viewport().get_visible_rect().size
+			if screen_pos.x < 150.0 or screen_pos.x > view_size.x - 150.0 or screen_pos.y < 120.0 or screen_pos.y > view_size.y - 120.0:
+				continue
+		if int(npc.get("gesture_until_msec", 0)) > now or int(npc.get("reaction_until_msec", 0)) > now:
+			continue
+		var nid := String(npc.get("id", ""))
+		if nid == "":
+			continue
+		candidates.append({"npc": npc, "node": node, "id": nid})
+	if candidates.is_empty():
+		return 2.5
+	var chosen: Dictionary = candidates[randi() % candidates.size()]
+	var npc: Dictionary = chosen["npc"]
+	var node: Node3D = chosen["node"]
+	var npc_id := String(chosen["id"])
+	var day := int(_save.get("day", 1))
+	var minutes := int(_save.get("game_minutes", 360))
+	var season := LifeRhythm.get_season(day)
+	var avoid := String(_small_talk_last.get(npc_id, ""))
+	var line: Dictionary = {}
+	match _world_mode:
+		"market":
+			line = PasarPagi.ambient_line(npc_id, day, minutes, _cur_weather, season, _small_talk_serial, avoid)
+		"hall":
+			line = BalaiWarga.ambient_line(npc_id, day, minutes, _cur_weather, season, int(_save.get("community_fund_rp", 0)), _small_talk_serial, avoid)
+		"warung":
+			line = WarungBuTini.ambient_line(day, minutes, _cur_weather, season, int(Progression.get_unpaid_kasbon_total(_save)), _small_talk_serial, avoid)
+		_:
+			line = NeighborSmallTalk.pick_line(npc_id, minutes, _cur_weather, _small_talk_serial, avoid, season)
+	_small_talk_serial += 1
+	if line.is_empty():
+		return 2.5
+	var bubble_text := NeighborSmallTalk.line_text(line, _loc())
+	if bubble_text == "":
+		return 2.5
+	_small_talk_last[npc_id] = String(line.get("key", ""))
+	_spawn_speech_bubble(node.global_position + Vector3(0.0, 2.05, 0.0), bubble_text, 3.4)
+	_play_voice_bark(npc_id, "neutral")
+	return randf_range(11.0, 17.0)
+
 func _set_photo_mode(enabled: bool) -> void:
 	_photo_mode = enabled
 	_refresh_hud()
@@ -5751,13 +8552,13 @@ func _open_confirm_purchase_modal(item_label: String, cost_rp: int, on_confirm: 
 	_clear_modal()
 	_modal_title.text = _t("Konfirmasi Pembelian", "Confirm Purchase")
 	var info_card := PanelContainer.new()
-	info_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 14, 12))
+	info_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
 	var iv := VBoxContainer.new()
-	iv.add_theme_constant_override("separation", 6)
+	iv.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var item_l := Label.new()
 	item_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	item_l.text = item_label
-	item_l.add_theme_font_size_override("font_size", 15)
+	item_l.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 	item_l.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 	var info := Label.new()
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -5765,14 +8566,14 @@ func _open_confirm_purchase_modal(item_label: String, cost_rp: int, on_confirm: 
 		_t("Harga", "Amount to pay"), I18n.format_balance(int(pv["cost_rp"]), _loc()),
 		_t("Sisa uang setelah beli", "Money left after buying"), I18n.format_balance(int(pv["balance_after"]), _loc()),
 	]
-	info.add_theme_font_size_override("font_size", 13)
+	info.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	info.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	iv.add_child(item_l)
 	iv.add_child(info)
 	info_card.add_child(iv)
 	_modal_list.add_child(info_card)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", UiScale.SPACE_3)
 	var b_no := Button.new()
 	b_no.set_meta("skip_auto_style", true)
 	b_no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -5799,7 +8600,7 @@ func _open_confirm_purchase_modal(item_label: String, cost_rp: int, on_confirm: 
 	_show_modal()
 	if _btn_modal_close != null:
 		_btn_modal_close.visible = false
-	b_yes.call_deferred("grab_focus")
+	call_deferred("_defer_grab_focus", b_yes)
 
 func _build_phone_os_overlay() -> void:
 	_phone_os_wrap = ColorRect.new()
@@ -5811,38 +8612,38 @@ func _build_phone_os_overlay() -> void:
 
 	_phone_os_bezel = PanelContainer.new()
 	_phone_os_bezel.custom_minimum_size = Vector2(360, 480)
-	_phone_os_bezel.add_theme_stylebox_override("panel", _make_box(Color(0.180, 0.137, 0.114, 0.99), Color(0.620, 0.482, 0.337), 28, 12, 10))
+	_phone_os_bezel.add_theme_stylebox_override("panel", _make_box(Color(0.180, 0.137, 0.114, 0.99), Color(0.620, 0.482, 0.337), UiScale.RADIUS_XL, UiScale.SPACE_3, UiScale.SPACE_3))
 	var shell_v := VBoxContainer.new()
-	shell_v.add_theme_constant_override("separation", 6)
+	shell_v.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var speaker_bar := HBoxContainer.new()
 	speaker_bar.alignment = BoxContainer.ALIGNMENT_CENTER
-	speaker_bar.add_theme_constant_override("separation", 8)
+	speaker_bar.add_theme_constant_override("separation", UiScale.SPACE_2)
 	var cam_dot := Panel.new()
 	cam_dot.custom_minimum_size = Vector2(8, 8)
-	cam_dot.add_theme_stylebox_override("panel", _make_box(Color(0.28, 0.22, 0.18), Color(0.54, 0.42, 0.30), 4, 0, 0))
+	cam_dot.add_theme_stylebox_override("panel", _make_box(Color(0.28, 0.22, 0.18), Color(0.54, 0.42, 0.30), UiScale.RADIUS_SM, UiScale.SPACE_0, UiScale.SPACE_0))
 	var ear_slot := Panel.new()
 	ear_slot.custom_minimum_size = Vector2(46, 5)
-	ear_slot.add_theme_stylebox_override("panel", _make_box(Color(0.32, 0.25, 0.20), Color(0, 0, 0, 0), 3, 0, 0))
+	ear_slot.add_theme_stylebox_override("panel", _make_box(Color(0.32, 0.25, 0.20), Color(0, 0, 0, 0), UiScale.RADIUS_SM, UiScale.SPACE_0, UiScale.SPACE_0))
 	speaker_bar.add_child(cam_dot)
 	speaker_bar.add_child(ear_slot)
 	shell_v.add_child(speaker_bar)
 
 	var screen_panel := PanelContainer.new()
 	screen_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	screen_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 1.0), Color(0.776, 0.612, 0.427, 0.85), 18, 12, 10))
+	screen_panel.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 1.0), Color(0.776, 0.612, 0.427, 0.85), UiScale.RADIUS_LG, UiScale.SPACE_3, UiScale.SPACE_3))
 	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 8)
+	pv.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 	# Status bar
 	var status_pill := PanelContainer.new()
-	status_pill.add_theme_stylebox_override("panel", _make_box(Color(0.937, 0.890, 0.824), Color(0.86, 0.78, 0.68), 10, 10, 5))
+	status_pill.add_theme_stylebox_override("panel", _make_box(Color(0.937, 0.890, 0.824), Color(0.86, 0.78, 0.68), UiScale.RADIUS_PILL, UiScale.SPACE_3, UiScale.SPACE_1))
 	var status_row := HBoxContainer.new()
 	_phone_os_clock = Label.new()
 	_phone_os_clock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_phone_os_clock.add_theme_font_size_override("font_size", 13)
+	_phone_os_clock.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_phone_os_clock.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 	_phone_os_bal = Label.new()
-	_phone_os_bal.add_theme_font_size_override("font_size", 13)
+	_phone_os_bal.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 	_phone_os_bal.add_theme_color_override("font_color", Color(0.118, 0.420, 0.231))
 	status_row.add_child(_phone_os_clock)
 	status_row.add_child(_phone_os_bal)
@@ -5855,32 +8656,28 @@ func _build_phone_os_overlay() -> void:
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_phone_os_body = VBoxContainer.new()
 	_phone_os_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_phone_os_body.add_theme_constant_override("separation", 8)
+	_phone_os_body.add_theme_constant_override("separation", UiScale.SPACE_2)
 	sc.add_child(_phone_os_body)
 	pv.add_child(sc)
 
 	var nav := HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 6)
+	nav.add_theme_constant_override("separation", UiScale.SPACE_2)
+	nav.alignment = BoxContainer.ALIGNMENT_END
 	_phone_os_nav_back = Button.new()
-	_phone_os_nav_back.custom_minimum_size = Vector2(0, 44)
+	_phone_os_nav_back.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
 	_phone_os_nav_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_style_btn(_phone_os_nav_back, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
 	_phone_os_nav_back.pressed.connect(func(): _open_phone_os("home"))
-	_phone_os_nav_home = Button.new()
-	_phone_os_nav_home.custom_minimum_size = Vector2(0, 44)
-	_phone_os_nav_home.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_style_btn(_phone_os_nav_home, Color(0.937, 0.890, 0.824), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
-	_phone_os_nav_home.pressed.connect(func(): _open_phone_os("home"))
 	_phone_os_nav_close = Button.new()
-	_phone_os_nav_close.custom_minimum_size = Vector2(0, 44)
-	_phone_os_nav_close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_phone_os_nav_close.custom_minimum_size = Vector2(150, UiScale.BUTTON_SM)
+	_phone_os_nav_close.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_style_btn(_phone_os_nav_close, Color(0.76, 0.28, 0.22), Color(0.64, 0.20, 0.15), Color(1.0, 1.0, 1.0))
 	_phone_os_nav_close.pressed.connect(func():
+		_play_foley("ui_close")
 		_phone_os_wrap.visible = false
 		_refresh_hud()
 	)
 	nav.add_child(_phone_os_nav_back)
-	nav.add_child(_phone_os_nav_home)
 	nav.add_child(_phone_os_nav_close)
 	pv.add_child(nav)
 
@@ -5892,13 +8689,13 @@ func _build_phone_os_overlay() -> void:
 	hud.add_child(_phone_os_wrap)
 
 func _open_phone_os(app_id: String = "home") -> void:
-	_play_sfx(_wav_click)
+	_play_foley("ui_open")
 	_phone_os_app = app_id
 	_phone_os_wrap.visible = true
 	_render_phone_app()
 	_refresh_hud()
 	if _phone_os_nav_close != null:
-		_phone_os_nav_close.call_deferred("grab_focus")
+		call_deferred("_defer_grab_focus", _phone_os_nav_close)
 
 func _render_phone_app() -> void:
 	for c in _phone_os_body.get_children():
@@ -5920,42 +8717,26 @@ func _render_phone_app() -> void:
 	_phone_os_clock.text = "%s · 4G" % LifeRhythm.format_clock(int(_save.get("game_minutes", 360)))
 	_phone_os_bal.text = I18n.format_balance(int(_save.get("balance_rp", 0)), _loc())
 	_phone_os_nav_back.text = _t("Kembali", "Back")
-	_phone_os_nav_back.disabled = (_phone_os_app == "home")
-	_phone_os_nav_home.text = _t("Beranda", "Home")
+	_phone_os_nav_back.visible = (_phone_os_app != "home")
 	_phone_os_nav_close.text = _t("Tutup HP", "Close")
 
 	if _phone_os_app == "home":
 		var grid := GridContainer.new()
 		grid.columns = 5 if is_land else 3
 		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_theme_constant_override("h_separation", 12)
-		grid.add_theme_constant_override("v_separation", 14)
-		var apps := [
-			{"id": "bank", "ic": "app_bank", "id_lbl": "Bank Desaku", "en_lbl": "Village Bank"},
-			{"id": "shop", "ic": "app_shop", "id_lbl": "Belanja", "en_lbl": "Supply Shop"},
-			{"id": "chat", "ic": "app_chat", "id_lbl": "Pesan & Telp", "en_lbl": "Messages"},
-			{"id": "calendar", "ic": "app_guide", "id_lbl": "Kalender", "en_lbl": "Calendar"},
-			{"id": "reviews", "ic": "app_story", "id_lbl": "Ulasan", "en_lbl": "Reviews"},
-			{"id": "leaderboard", "ic": "icon_career", "id_lbl": "Peringkat", "en_lbl": "Leaderboard"},
-			{"id": "debt", "ic": "app_debt", "id_lbl": "Buku Kasbon", "en_lbl": "Debt Book"},
-			{"id": "log", "ic": "icon_career", "id_lbl": "Catatan Harian", "en_lbl": "Daily Log"},
-			{"id": "dreams", "ic": "app_dreams", "id_lbl": "Impian ART", "en_lbl": "Dreams"},
-			{"id": "story", "ic": "app_story", "id_lbl": "Buku Cerita", "en_lbl": "Story Book"},
-			{"id": "missions", "ic": "app_missions", "id_lbl": "Misi Harian", "en_lbl": "Missions"},
-			{"id": "map", "ic": "app_map", "id_lbl": "Peta", "en_lbl": "Map"},
-			{"id": "guide", "ic": "app_guide", "id_lbl": "Panduan", "en_lbl": "Guide"},
-		]
-		for app in apps:
+		grid.add_theme_constant_override("h_separation", UiScale.SPACE_3)
+		grid.add_theme_constant_override("v_separation", UiScale.SPACE_4)
+		for app in PHONE_APPS:
 			var aid := String(app["id"])
 			var tile_card := PanelContainer.new()
 			tile_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			tile_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 16, 8, 8))
+			tile_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_LG, UiScale.SPACE_2, UiScale.SPACE_2))
 			var tile := VBoxContainer.new()
 			tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tile.alignment = BoxContainer.ALIGNMENT_CENTER
-			tile.add_theme_constant_override("separation", 4)
+			tile.add_theme_constant_override("separation", UiScale.SPACE_1)
 			var b := Button.new()
-			b.custom_minimum_size = Vector2(76, 68)
+			b.custom_minimum_size = Vector2(76, UiScale.BUTTON_PRIMARY)
 			b.flat = true
 			var ic := TextureRect.new()
 			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -5968,9 +8749,30 @@ func _render_phone_app() -> void:
 				if aid == "dreams":
 					_phone_os_wrap.visible = false
 					_open_wishlist_modal()
+				elif aid == "business":
+					_phone_os_wrap.visible = false
+					_open_wishlist_modal("agency")
+				elif aid == "career":
+					_phone_os_wrap.visible = false
+					_open_career_modal()
+				elif aid == "wardrobe":
+					_phone_os_wrap.visible = false
+					_open_wardrobe_modal()
+				elif aid == "room":
+					_phone_os_wrap.visible = false
+					_open_kos_modal("facilities")
+				elif aid == "profile":
+					_phone_os_wrap.visible = false
+					_open_share_card_modal()
+				elif aid == "settings":
+					_phone_os_wrap.visible = false
+					_open_settings_modal()
 				elif aid == "story":
 					_phone_os_wrap.visible = false
 					_open_storybook_modal()
+				elif aid == "letters":
+					_phone_os_wrap.visible = false
+					_open_village_letters_modal()
 				elif aid == "missions":
 					_phone_os_wrap.visible = false
 					_open_retention_modal()
@@ -5986,7 +8788,7 @@ func _render_phone_app() -> void:
 			var l := Label.new()
 			l.text = String(app["en_lbl"] if _loc() == "en" else app["id_lbl"])
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			l.add_theme_font_size_override("font_size", 11)
+			l.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 			l.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 			tile.add_child(b)
 			tile.add_child(l)
@@ -5996,12 +8798,12 @@ func _render_phone_app() -> void:
 	elif _phone_os_app == "bank":
 		var st := WishlistStory.get_remittance_goal_status(_save, _loc())
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+		card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 		var cv := VBoxContainer.new()
-		cv.add_theme_constant_override("separation", 6)
+		cv.add_theme_constant_override("separation", UiScale.SPACE_2)
 		var hdr := Label.new()
 		hdr.text = _t("Bank Desaku · Kirim ke Kampung", "Village Bank · Send Home")
-		hdr.add_theme_font_size_override("font_size", 14)
+		hdr.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 		hdr.add_theme_color_override("font_color", Color(0.118, 0.420, 0.231))
 		var stat := Label.new()
 		stat.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -6053,7 +8855,7 @@ func _render_phone_app() -> void:
 		var hdr := Label.new()
 		hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hdr.text = _t("Belanja Perlengkapan (Antar Kurir 16 dtk)", "Supply Shop (16s Courier Delivery)")
-		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		_phone_os_body.add_child(hdr)
 		for raw_id in Progression.SUPPLY_SHOP_ITEMS.keys():
@@ -6084,7 +8886,7 @@ func _render_phone_app() -> void:
 	elif _phone_os_app == "chat":
 		var tab_row := HBoxContainer.new()
 		tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab_row.add_theme_constant_override("separation", 6)
+		tab_row.add_theme_constant_override("separation", UiScale.SPACE_2)
 		var btn_tab_g := Button.new()
 		btn_tab_g.set_meta("skip_auto_style", true)
 		btn_tab_g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -6118,12 +8920,12 @@ func _render_phone_app() -> void:
 			var feed: Array = RTChatFeed.get_daily_feed(cur_d, String(_save.get("active_tier_id", "kamar_kos")), _loc())
 			var grp_header := PanelContainer.new()
 			grp_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			grp_header.add_theme_stylebox_override("panel", _make_box(Color(0.910, 0.961, 0.925), Color(0.65, 0.84, 0.72), 10, 8, 6))
+			grp_header.add_theme_stylebox_override("panel", _make_box(Color(0.910, 0.961, 0.925), Color(0.65, 0.84, 0.72), UiScale.RADIUS_SM, UiScale.SPACE_2, UiScale.SPACE_2))
 			var gh_lbl := Label.new()
 			gh_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			gh_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			gh_lbl.text = _t("Grup Warga RT 04 · 6 Anggota", "RT 04 Group · 6 Members")
-			gh_lbl.add_theme_font_size_override("font_size", 12)
+			gh_lbl.text = _t("Grup Warga RT 04 · %d Anggota" % RTChatFeed.MEMBERS.size(), "RT 04 Group · %d Members" % RTChatFeed.MEMBERS.size())
+			gh_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 			gh_lbl.add_theme_color_override("font_color", Color(0.118, 0.420, 0.231))
 			grp_header.add_child(gh_lbl)
 			_phone_os_body.add_child(grp_header)
@@ -6131,22 +8933,22 @@ func _render_phone_app() -> void:
 			for msg in feed:
 				var bubble := PanelContainer.new()
 				bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				bubble.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.88, 0.84, 0.78), 10, 8, 6))
+				bubble.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.88, 0.84, 0.78), UiScale.RADIUS_SM, UiScale.SPACE_2, UiScale.SPACE_2))
 				var bv := VBoxContainer.new()
 				bv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				bv.add_theme_constant_override("separation", 2)
+				bv.add_theme_constant_override("separation", UiScale.SPACE_1)
 
 				var h_row := HBoxContainer.new()
 				h_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				var s_lbl := Label.new()
 				s_lbl.text = "%s [%s]" % [String(msg.get("sender_name", "")), String(msg.get("badge", ""))]
-				s_lbl.add_theme_font_size_override("font_size", 11)
+				s_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 				s_lbl.add_theme_color_override("font_color", Color(0.18, 0.42, 0.28))
 				var t_lbl := Label.new()
 				t_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				t_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 				t_lbl.text = String(msg.get("time", ""))
-				t_lbl.add_theme_font_size_override("font_size", 10)
+				t_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 				t_lbl.add_theme_color_override("font_color", Color(0.40, 0.35, 0.30))
 				h_row.add_child(s_lbl)
 				h_row.add_child(t_lbl)
@@ -6156,7 +8958,7 @@ func _render_phone_app() -> void:
 				txt_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				txt_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				txt_lbl.text = String(msg.get("text", ""))
-				txt_lbl.add_theme_font_size_override("font_size", 12)
+				txt_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 				txt_lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 				bv.add_child(txt_lbl)
 
@@ -6169,14 +8971,14 @@ func _render_phone_app() -> void:
 				ack.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				ack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				ack.text = _t("✓ Kamu sudah membalas kabar warga hari ini.", "✓ You've already replied to the group today.")
-				ack.add_theme_font_size_override("font_size", 11)
+				ack.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 				ack.add_theme_color_override("font_color", Color(0.18, 0.42, 0.28))
 				_phone_os_body.add_child(ack)
 			else:
 				var replies: Array = RTChatFeed.get_quick_replies(cur_d, _loc())
 				var q_box := VBoxContainer.new()
 				q_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				q_box.add_theme_constant_override("separation", 4)
+				q_box.add_theme_constant_override("separation", UiScale.SPACE_1)
 				for r_txt in replies:
 					var r_str := String(r_txt)
 					var qb := Button.new()
@@ -6197,17 +8999,17 @@ func _render_phone_app() -> void:
 				_phone_os_body.add_child(q_box)
 		else:
 			var chat_card := PanelContainer.new()
-			chat_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+			chat_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 			var cv_chat := VBoxContainer.new()
-			cv_chat.add_theme_constant_override("separation", 4)
+			cv_chat.add_theme_constant_override("separation", UiScale.SPACE_1)
 			var ch_hdr := Label.new()
 			ch_hdr.text = _t("Pesan & Aktivitas HP", "Messages & Phone Activities")
-			ch_hdr.add_theme_font_size_override("font_size", 14)
+			ch_hdr.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 			ch_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 			var ch_sub := Label.new()
 			ch_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			ch_sub.text = _t("Jawab panggilan majikan atau pulihkan semangat di waktu luang.", "Answer employer calls or recharge your mood during free time.")
-			ch_sub.add_theme_font_size_override("font_size", 12)
+			ch_sub.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 			ch_sub.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 			cv_chat.add_child(ch_hdr)
 			cv_chat.add_child(ch_sub)
@@ -6251,19 +9053,19 @@ func _render_phone_app() -> void:
 
 			var aff_card := PanelContainer.new()
 			aff_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			aff_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+			aff_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 			var av := VBoxContainer.new()
 			av.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			av.add_theme_constant_override("separation", 6)
+			av.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 			var a_hdr := Label.new()
 			a_hdr.text = _t("Buku Relasi & Keakraban Warga RT 04", "RT 04 Citizen Affinity Book")
-			a_hdr.add_theme_font_size_override("font_size", 14)
+			a_hdr.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 			a_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 			var a_sub := Label.new()
 			a_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			a_sub.text = _t("Makin akrab dengan tetangga, makin besar bonus tip harian dan perhatian warga.", "Higher affinity with neighbors unlocks bigger tip bonuses and warmer support.")
-			a_sub.add_theme_font_size_override("font_size", 11)
+			a_sub.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 			a_sub.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
 			av.add_child(a_hdr)
 			av.add_child(a_sub)
@@ -6282,23 +9084,23 @@ func _render_phone_app() -> void:
 
 				var row_box := PanelContainer.new()
 				row_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				row_box.add_theme_stylebox_override("panel", _make_box(Color(0.976, 0.965, 0.941), Color(0.88, 0.83, 0.75), 8, 8, 6))
+				row_box.add_theme_stylebox_override("panel", _make_box(Color(0.976, 0.965, 0.941), Color(0.88, 0.83, 0.75), UiScale.RADIUS_SM, UiScale.SPACE_2, UiScale.SPACE_2))
 				var rv := VBoxContainer.new()
 				rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				rv.add_theme_constant_override("separation", 2)
+				rv.add_theme_constant_override("separation", UiScale.SPACE_1)
 
 				var rh := HBoxContainer.new()
 				rh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				var r_name := Label.new()
 				r_name.text = String(n_item["name"])
-				r_name.add_theme_font_size_override("font_size", 12)
+				r_name.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 				r_name.add_theme_color_override("font_color", Color(0.20, 0.16, 0.12))
 				var r_tier := Label.new()
 				r_tier.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				r_tier.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 				var bonus_str := " (+%d%% Tip)" % bonus_pct if bonus_pct > 0 else ""
 				r_tier.text = "[%s%s]" % [String(tier_info.get("label", "")), bonus_str]
-				r_tier.add_theme_font_size_override("font_size", 11)
+				r_tier.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 				r_tier.add_theme_color_override("font_color", Color(0.18, 0.46, 0.28) if bonus_pct > 0 else Color(0.50, 0.45, 0.40))
 				rh.add_child(r_name)
 				rh.add_child(r_tier)
@@ -6320,13 +9122,13 @@ func _render_phone_app() -> void:
 		var debts: Array = _save.get("debt_book", [])
 		var unpaid := Progression.get_unpaid_kasbon_total(_save)
 		var d_card := PanelContainer.new()
-		d_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 14, 12, 10))
+		d_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 		var dv := VBoxContainer.new()
-		dv.add_theme_constant_override("separation", 5)
+		dv.add_theme_constant_override("separation", UiScale.SPACE_1)
 		var d_hdr := Label.new()
 		d_hdr.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		d_hdr.text = _t("Buku Catatan Kasbon (%s / Maks %s)" % [I18n.format_balance(unpaid, "id"), I18n.format_balance(Progression.MAX_KASBON_DEBT_RP, "id")], "Debt Ledger (%s / Cap %s)" % [I18n.format_balance(unpaid, "en"), I18n.format_balance(Progression.MAX_KASBON_DEBT_RP, "en")])
-		d_hdr.add_theme_font_size_override("font_size", 13)
+		d_hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		d_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		var d_bar := ProgressBar.new()
 		d_bar.custom_minimum_size = Vector2(0, 8)
@@ -6388,7 +9190,7 @@ func _render_phone_app() -> void:
 	elif _phone_os_app == "log":
 		var hdr := Label.new()
 		hdr.text = _t("Catatan Harian & Keuangan", "Daily Activity & Finance Log")
-		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		_phone_os_body.add_child(hdr)
 		var logs: Array = Settings.get_daily_log(_save)
@@ -6407,9 +9209,9 @@ func _render_phone_app() -> void:
 				var etitle := String(entry.get("title_en" if _loc() == "en" else "title_id", ""))
 				var edelta := int(entry.get("delta_rp", 0))
 				var card_l := PanelContainer.new()
-				card_l.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 12, 10, 8))
+				card_l.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
 				var row_l := HBoxContainer.new()
-				row_l.add_theme_constant_override("separation", 8)
+				row_l.add_theme_constant_override("separation", UiScale.SPACE_2)
 				var lbl_l := Label.new()
 				lbl_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				lbl_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -6433,7 +9235,7 @@ func _render_phone_app() -> void:
 	elif _phone_os_app == "calendar":
 		var hdr := Label.new()
 		hdr.text = _t("Jadwal Kerja & Warga 7 Hari", "7-Day Work & Village Schedule")
-		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		_phone_os_body.add_child(hdr)
 
@@ -6445,23 +9247,23 @@ func _render_phone_app() -> void:
 			var is_today: bool = bool(d.get("is_today", false))
 			var border_col := Color(0.129, 0.431, 0.263) if is_today else Color(0.898, 0.831, 0.745)
 			var bg_col := Color(0.94, 0.98, 0.95) if is_today else Color(1.0, 1.0, 1.0)
-			card_d.add_theme_stylebox_override("panel", _make_box(bg_col, border_col, 12, 10, 8))
+			card_d.add_theme_stylebox_override("panel", _make_box(bg_col, border_col, UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
 
 			var row_d := HBoxContainer.new()
-			row_d.add_theme_constant_override("separation", 10)
+			row_d.add_theme_constant_override("separation", UiScale.SPACE_3)
 
 			var lbl_day := Label.new()
 			lbl_day.text = "%s (%s %d)" % [String(d.get("day_name")), _t("Hari", "Day"), int(d.get("day_num"))]
 			if is_today:
 				lbl_day.text += " " + _t("[Hari Ini]", "[Today]")
-			lbl_day.add_theme_font_size_override("font_size", 12)
+			lbl_day.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 			lbl_day.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if is_today else Color(0.176, 0.129, 0.094))
 			lbl_day.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 			var lbl_note := Label.new()
 			lbl_note.text = String(d.get("note"))
 			lbl_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			lbl_note.add_theme_font_size_override("font_size", 11)
+			lbl_note.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 			if bool(d.get("is_payday", false)):
 				lbl_note.add_theme_color_override("font_color", Color(0.72, 0.48, 0.12))
 			else:
@@ -6475,7 +9277,7 @@ func _render_phone_app() -> void:
 	elif _phone_os_app == "reviews":
 		var hdr := Label.new()
 		hdr.text = _t("Ulasan Majikan & Rapor Kerja", "Employer Reviews & Report Card")
-		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		_phone_os_body.add_child(hdr)
 
@@ -6485,13 +9287,13 @@ func _render_phone_app() -> void:
 
 		# Weekly report summary card
 		var rep_card := PanelContainer.new()
-		rep_card.add_theme_stylebox_override("panel", _make_box(Color(0.96, 0.98, 0.96), Color(0.20, 0.50, 0.30), 14, 12, 10))
+		rep_card.add_theme_stylebox_override("panel", _make_box(Color(0.96, 0.98, 0.96), Color(0.20, 0.50, 0.30), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
 		var rep_v := VBoxContainer.new()
-		rep_v.add_theme_constant_override("separation", 6)
+		rep_v.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 		var rep_hdr := Label.new()
 		rep_hdr.text = "%s · %s" % [_t("Rapor Mingguan", "Weekly Report"), String(report.get("grade", "N/A"))]
-		rep_hdr.add_theme_font_size_override("font_size", 13)
+		rep_hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		rep_hdr.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
 		rep_v.add_child(rep_hdr)
 
@@ -6499,14 +9301,14 @@ func _render_phone_app() -> void:
 		var avg_s: float = float(report.get("avg_stars", 0.0))
 		var s_count: int = int(report.get("shift_count", 0))
 		rep_stat.text = _t("Rata-rata: %.1f / 5.0 Bintang (%d Shift Selesai)" % [avg_s, s_count], "Average: %.1f / 5.0 Stars (%d Shifts Done)" % [avg_s, s_count])
-		rep_stat.add_theme_font_size_override("font_size", 11)
+		rep_stat.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 		rep_stat.add_theme_color_override("font_color", Color(0.24, 0.17, 0.11))
 		rep_v.add_child(rep_stat)
 
 		var rep_desc := Label.new()
 		rep_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rep_desc.text = String(report.get("summary_en" if _loc() == "en" else "summary_id", ""))
-		rep_desc.add_theme_font_size_override("font_size", 11)
+		rep_desc.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 		rep_desc.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
 		rep_v.add_child(rep_desc)
 
@@ -6516,7 +9318,7 @@ func _render_phone_app() -> void:
 		# Reviews list
 		var sub_hdr := Label.new()
 		sub_hdr.text = _t("Riwayat Ulasan Shift Terakhir", "Recent Shift Reviews")
-		sub_hdr.add_theme_font_size_override("font_size", 12)
+		sub_hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		sub_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		_phone_os_body.add_child(sub_hdr)
 
@@ -6531,9 +9333,9 @@ func _render_phone_app() -> void:
 				if typeof(r) != TYPE_DICTIONARY:
 					continue
 				var card_r := PanelContainer.new()
-				card_r.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), 12, 10, 8))
+				card_r.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
 				var row_r := HBoxContainer.new()
-				row_r.add_theme_constant_override("separation", 8)
+				row_r.add_theme_constant_override("separation", UiScale.SPACE_2)
 
 				var prt_r := TextureRect.new()
 				prt_r.custom_minimum_size = Vector2(40, 40)
@@ -6544,20 +9346,20 @@ func _render_phone_app() -> void:
 
 				var v_r := VBoxContainer.new()
 				v_r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				v_r.add_theme_constant_override("separation", 2)
+				v_r.add_theme_constant_override("separation", UiScale.SPACE_1)
 
 				var author_l := Label.new()
 				var stars_n := int(r.get("stars", 5))
 				var star_str := "[%d/5 Bintang]" % stars_n if _loc() != "en" else "[%d/5 Stars]" % stars_n
 				author_l.text = "%s · %s (%s %d)" % [String(r.get("author", "Majikan")), star_str, _t("Hari", "Day"), int(r.get("day", 1))]
-				author_l.add_theme_font_size_override("font_size", 11)
+				author_l.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 				author_l.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
 				v_r.add_child(author_l)
 
 				var comm_l := Label.new()
 				comm_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				comm_l.text = "\"%s\"" % String(r.get("comment", ""))
-				comm_l.add_theme_font_size_override("font_size", 11)
+				comm_l.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 				comm_l.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 				v_r.add_child(comm_l)
 
@@ -6577,7 +9379,7 @@ func _render_phone_app() -> void:
 	elif _phone_os_app == "leaderboard":
 		var hdr := Label.new()
 		hdr.text = _t("Papan Peringkat ART RT 04", "RT 04 Housekeeper Leaderboard")
-		hdr.add_theme_font_size_override("font_size", 13)
+		hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 		hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
 		_phone_os_body.add_child(hdr)
 
@@ -6587,36 +9389,115 @@ func _render_phone_app() -> void:
 			var is_p: bool = bool(entry.get("is_player", false))
 			var b_border := Color(0.129, 0.431, 0.263) if is_p else Color(0.898, 0.831, 0.745)
 			var b_bg := Color(0.94, 0.98, 0.95) if is_p else Color(1.0, 1.0, 1.0)
-			card_b.add_theme_stylebox_override("panel", _make_box(b_bg, b_border, 12, 10, 8))
+			card_b.add_theme_stylebox_override("panel", _make_box(b_bg, b_border, UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
 
 			var row_b := HBoxContainer.new()
-			row_b.add_theme_constant_override("separation", 10)
+			row_b.add_theme_constant_override("separation", UiScale.SPACE_3)
 
 			var rank_lbl := Label.new()
 			rank_lbl.text = "#%d" % int(entry.get("rank", 1))
-			rank_lbl.add_theme_font_size_override("font_size", 14)
+			rank_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
 			rank_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263) if is_p else Color(0.541, 0.322, 0.118))
 			row_b.add_child(rank_lbl)
 
 			var v_b := VBoxContainer.new()
 			v_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			v_b.add_theme_constant_override("separation", 2)
+			v_b.add_theme_constant_override("separation", UiScale.SPACE_1)
 
 			var name_l := Label.new()
 			name_l.text = "%s · [%s]" % [String(entry.get("name")), String(entry.get("badge"))]
-			name_l.add_theme_font_size_override("font_size", 12)
+			name_l.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
 			name_l.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
 			v_b.add_child(name_l)
 
 			var stats_l := Label.new()
 			stats_l.text = _t("%d XP · %d Shift · %d Bintang" % [int(entry.get("xp")), int(entry.get("shifts")), int(entry.get("stars"))], "%d XP · %d Shifts · %d Stars" % [int(entry.get("xp")), int(entry.get("shifts")), int(entry.get("stars"))])
-			stats_l.add_theme_font_size_override("font_size", 11)
+			stats_l.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
 			stats_l.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
 			v_b.add_child(stats_l)
 
 			row_b.add_child(v_b)
 			card_b.add_child(row_b)
 			_phone_os_body.add_child(card_b)
+
+		var online_hdr := Label.new()
+		online_hdr.text = _t("Peringkat Daring", "Online Leaderboard")
+		online_hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+		online_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		_phone_os_body.add_child(online_hdr)
+		if _live_ops == null or not _live_ops.is_authenticated():
+			var online_hint := Label.new()
+			online_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			online_hint.text = _t("Masuk lewat Pengaturan → Akun & Cloud untuk memuat papan peringkat daring.", "Sign in through Settings → Account & Cloud to load the online leaderboard.")
+			online_hint.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+			online_hint.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+			_phone_os_body.add_child(online_hint)
+		else:
+			var online_btn := Button.new()
+			online_btn.set_meta("skip_auto_style", true)
+			online_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			online_btn.text = _t("Muat Peringkat Daring (%d)" % _live_ops.leaderboard_max_entries(), "Load Online Leaderboard (%d)" % _live_ops.leaderboard_max_entries())
+			online_btn.disabled = _live_ops.service_in_maintenance()
+			_style_btn(online_btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+			online_btn.pressed.connect(_live_load_leaderboard_requested)
+			_phone_os_body.add_child(online_btn)
+			if _live_ops.remote_config_loaded:
+				var cfg_note := Label.new()
+				cfg_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				var ads_daily := int((_live_ops.remote_config.get("ads", {}) as Dictionary).get("rewarded_energy_daily", 0))
+				cfg_note.text = _t("Info layanan: maks %d peringkat · hadiah iklan %d/hari" % [_live_ops.leaderboard_max_entries(), ads_daily], "Service info: up to %d entries · rewarded ads %d/day" % [_live_ops.leaderboard_max_entries(), ads_daily])
+				cfg_note.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+				cfg_note.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+				_phone_os_body.add_child(cfg_note)
+			var promo_text := _live_ops.promo_banner()
+			if not promo_text.is_empty():
+				var promo_lbl := Label.new()
+				promo_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				promo_lbl.text = promo_text
+				promo_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+				promo_lbl.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+				_phone_os_body.add_child(promo_lbl)
+			if _live_ops.service_in_maintenance():
+				var maint_lbl := Label.new()
+				maint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				maint_lbl.text = _t("Layanan sedang dalam pemeliharaan. Papan daring dimuat ulang nanti.", "The service is under maintenance. Try loading the online board again later.")
+				maint_lbl.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+				maint_lbl.add_theme_color_override("font_color", Color(0.690, 0.243, 0.165))
+				_phone_os_body.add_child(maint_lbl)
+			elif _live_ops.last_leaderboard.is_empty():
+				var empty_online := Label.new()
+				empty_online.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				empty_online.text = _t("Peringkat daring belum dimuat. Tekan tombol di atas.", "The online leaderboard is not loaded yet. Use the button above.")
+				empty_online.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+				empty_online.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+				_phone_os_body.add_child(empty_online)
+			for entry in _live_ops.last_leaderboard:
+				var online_card := PanelContainer.new()
+				online_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
+				var online_row := HBoxContainer.new()
+				online_row.add_theme_constant_override("separation", UiScale.SPACE_3)
+				var online_rank := Label.new()
+				online_rank.text = "#%d" % int(entry.get("rank", 1))
+				online_rank.add_theme_font_size_override("font_size", UiScale.TYPE_LABEL)
+				online_rank.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+				online_row.add_child(online_rank)
+				var online_v := VBoxContainer.new()
+				online_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				online_v.add_theme_constant_override("separation", UiScale.SPACE_1)
+				var online_name := Label.new()
+				online_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				online_name.text = String(entry.get("display_name", "ART"))
+				online_name.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+				online_name.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+				online_v.add_child(online_name)
+				var online_stats := Label.new()
+				online_stats.text = _t("%d XP · %d Shift selesai" % [int(entry.get("xp", 0)), int(entry.get("completed_shifts", 0))], "%d XP · %d Shifts completed" % [int(entry.get("xp", 0)), int(entry.get("completed_shifts", 0))])
+				online_stats.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+				online_stats.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+				online_v.add_child(online_stats)
+				online_row.add_child(online_v)
+				online_card.add_child(online_row)
+				_phone_os_body.add_child(online_card)
 
 		var btn_share_lead := Button.new()
 		btn_share_lead.set_meta("skip_auto_style", true)
@@ -6627,9 +9508,315 @@ func _render_phone_app() -> void:
 		)
 		_phone_os_body.add_child(btn_share_lead)
 
+	elif _phone_os_app == "skills":
+		var sk_hdr := Label.new()
+		sk_hdr.text = _t("Keahlian ART", "ART Skills")
+		sk_hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+		sk_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		_phone_os_body.add_child(sk_hdr)
+		var sk_hint := Label.new()
+		sk_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sk_hint.text = _t("Latih keahlian lewat tugas harian. Perk istimewa terbuka di Lv.3.", "Practice each skill through daily chores. Special perks unlock at Lv.3.")
+		sk_hint.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		sk_hint.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+		_phone_os_body.add_child(sk_hint)
+		var skill_tabs := HBoxContainer.new()
+		skill_tabs.add_theme_constant_override("separation", UiScale.SPACE_2)
+		for skill_tab in [
+			{"id": "skills", "label": _t("Keahlian", "Skills")},
+			{"id": "practice", "label": _t("Latihan Harian", "Daily Practice")},
+		]:
+			var tab_id := String(skill_tab["id"])
+			var tab_btn := Button.new()
+			tab_btn.text = String(skill_tab["label"])
+			tab_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_SM)
+			tab_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tab_btn.set_meta("skip_auto_style", true)
+			tab_btn.set_meta("skip_autowrap", true)
+			if tab_id == _phone_skills_tab:
+				_style_btn(tab_btn, Color(0.176, 0.478, 0.325), Color(0.145, 0.396, 0.271), Color(1.0, 0.98, 0.94))
+			else:
+				_style_btn(tab_btn, Color(0.937, 0.890, 0.824), Color(0.86, 0.78, 0.68), Color(0.361, 0.263, 0.188))
+			tab_btn.pressed.connect(func():
+				_play_foley("ui_tab")
+				_phone_skills_tab = tab_id
+				_render_phone_app()
+				call_deferred("_reset_phone_scroll_top")
+			)
+			skill_tabs.add_child(tab_btn)
+		_phone_os_body.add_child(skill_tabs)
+		var skill_section := VBoxContainer.new()
+		skill_section.add_theme_constant_override("separation", UiScale.SPACE_2)
+		_phone_os_body.add_child(skill_section)
+		var practice_section := VBoxContainer.new()
+		practice_section.add_theme_constant_override("separation", UiScale.SPACE_2)
+		_phone_os_body.add_child(practice_section)
+		var all_skill_xp: Dictionary = _save.get("skill_xp", {})
+		for raw_skill in Progression.SKILL_KEYS:
+			var skill_id := String(raw_skill)
+			var skill_name := skill_id
+			var skill_perk := ""
+			match skill_id:
+				"sweeping":
+					skill_name = _t("Menyapu", "Sweeping")
+					skill_perk = _t("Perk Lv.3: +1 Ketuk Cepat", "Lv.3 Perk: +1 Tap Boost")
+				"tidiness":
+					skill_name = _t("Merapikan", "Tidying")
+					skill_perk = _t("Perk Lv.3: Boost 0,85 detik", "Lv.3 Perk: 0.85s Boost")
+				"cooking":
+					skill_name = _t("Memasak", "Cooking")
+					skill_perk = _t("Perk Lv.3: Bekal makan gratis", "Lv.3 Perk: Free daily meal")
+				"laundry":
+					skill_name = _t("Mencuci & Menyetrika", "Laundry & Ironing")
+					skill_perk = _t("Perk Lv.3: Tip +10%", "Lv.3 Perk: +10% Tip")
+			var sxp := maxi(0, int(all_skill_xp.get(skill_id, 0)))
+			var slevel := Progression.skill_level_from_xp(sxp)
+			var maxed := slevel >= Progression.SKILL_THRESHOLDS.size()
+			var floor_xp := int(Progression.SKILL_THRESHOLDS[clampi(slevel - 1, 0, Progression.SKILL_THRESHOLDS.size() - 1)])
+			var next_xp := int(Progression.SKILL_THRESHOLDS[clampi(slevel, 0, Progression.SKILL_THRESHOLDS.size() - 1)])
+			var skill_card := PanelContainer.new()
+			skill_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
+			var skill_v := VBoxContainer.new()
+			skill_v.add_theme_constant_override("separation", UiScale.SPACE_1)
+			var skill_row := HBoxContainer.new()
+			skill_row.add_theme_constant_override("separation", UiScale.SPACE_2)
+			var skill_name_l := Label.new()
+			skill_name_l.text = skill_name
+			skill_name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			skill_name_l.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+			skill_name_l.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+			skill_row.add_child(skill_name_l)
+			_add_cozy_pill(skill_row, "Lv.%d" % slevel, Color(0.910, 0.961, 0.925), Color(0.129, 0.431, 0.263))
+			skill_v.add_child(skill_row)
+			var skill_bar := ProgressBar.new()
+			skill_bar.custom_minimum_size = Vector2(0, 9)
+			skill_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			skill_bar.max_value = 1.0 if maxed else float(maxi(1, next_xp - floor_xp))
+			skill_bar.value = 1.0 if maxed else float(clampi(sxp - floor_xp, 0, maxi(1, next_xp - floor_xp)))
+			skill_bar.show_percentage = false
+			_style_bar(skill_bar, Color(0.176, 0.478, 0.325), Color(0.925, 0.890, 0.835))
+			skill_v.add_child(skill_bar)
+			var skill_progress_l := Label.new()
+			if maxed:
+				skill_progress_l.text = _t("Level maksimum · %d XP" % sxp, "Max level · %d XP" % sxp)
+			else:
+				skill_progress_l.text = _t("%d / %d XP menuju Lv.%d" % [maxi(0, sxp - floor_xp), next_xp - floor_xp, slevel + 1], "%d / %d XP to Lv.%d" % [maxi(0, sxp - floor_xp), next_xp - floor_xp, slevel + 1])
+			skill_progress_l.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+			skill_progress_l.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+			skill_v.add_child(skill_progress_l)
+			var skill_perk_l := Label.new()
+			skill_perk_l.text = skill_perk
+			skill_perk_l.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+			skill_perk_l.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+			skill_v.add_child(skill_perk_l)
+			skill_card.add_child(skill_v)
+			skill_section.add_child(skill_card)
+
+		var practice_hdr := Label.new()
+		practice_hdr.text = _t("Latihan Harian ART", "ART Daily Practice")
+		practice_hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+		practice_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		practice_section.add_child(practice_hdr)
+		var practice_hint := Label.new()
+		practice_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		practice_hint.text = _t("Empat belas latihan singkat untuk melatih keahlian. Setiap latihan memberi hadiah sekali sehari.", "Fourteen short exercises to sharpen your skills. Each exercise rewards you once a day.")
+		practice_hint.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		practice_hint.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+		practice_section.add_child(practice_hint)
+		var completed_practice: Array = HomeActivities.get_completed_today(_save, _today_date_str())
+		for raw_practice_id in HomeActivities.ACTIVITIES:
+			var practice_id := String(raw_practice_id)
+			var practice_act: Dictionary = HomeActivities.ACTIVITIES[raw_practice_id]
+			var practice_done := practice_id in completed_practice
+			var mech_info: Dictionary = HomeActivities.get_mechanic_info(String(practice_act["mechanic"]), _loc())
+			var practice_card := PanelContainer.new()
+			practice_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 1.0, 1.0), Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
+			var practice_row := HBoxContainer.new()
+			practice_row.add_theme_constant_override("separation", UiScale.SPACE_3)
+			var practice_v := VBoxContainer.new()
+			practice_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			practice_v.add_theme_constant_override("separation", UiScale.SPACE_1)
+			var practice_title := Label.new()
+			practice_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			practice_title.text = String(practice_act["title_en"] if _loc() == "en" else practice_act["title_id"])
+			practice_title.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+			practice_title.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+			practice_v.add_child(practice_title)
+			var practice_meta_l := Label.new()
+			practice_meta_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			practice_meta_l.text = _t("%s · +%d XP keahlian · +%d Semangat" % [String(mech_info.get("label", "")), int(practice_act["reward_skill_xp"]), int(practice_act["reward_mood"])], "%s · +%d skill XP · +%d Mood" % [String(mech_info.get("label", "")), int(practice_act["reward_skill_xp"]), int(practice_act["reward_mood"])])
+			practice_meta_l.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+			practice_meta_l.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+			practice_v.add_child(practice_meta_l)
+			practice_row.add_child(practice_v)
+			var practice_btn := Button.new()
+			practice_btn.custom_minimum_size = Vector2(92, UiScale.BUTTON_SM)
+			practice_btn.set_meta("skip_auto_style", true)
+			if practice_done:
+				practice_btn.text = _t("Selesai ✓", "Done ✓")
+				practice_btn.disabled = true
+				_style_btn(practice_btn, Color(0.925, 0.894, 0.847), Color(0.82, 0.76, 0.68), Color(0.361, 0.263, 0.188))
+			else:
+				practice_btn.text = _t("Mulai", "Start")
+				_style_btn(practice_btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+				practice_btn.pressed.connect(_open_practice_activity.bind(practice_id, true))
+			practice_row.add_child(practice_btn)
+			practice_card.add_child(practice_row)
+			practice_section.add_child(practice_card)
+		skill_section.visible = _phone_skills_tab == "skills"
+		practice_section.visible = _phone_skills_tab == "practice"
+
+	elif _phone_os_app == "achievements":
+		var ach_hdr := Label.new()
+		ach_hdr.text = _t("Prestasi ART RT 04", "ART RT 04 Achievements")
+		ach_hdr.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+		ach_hdr.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+		_phone_os_body.add_child(ach_hdr)
+		var unlocked_ach: Array = _save.get("unlocked_badges", [])
+		var ach_hint := Label.new()
+		ach_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ach_hint.text = _t("%d dari %d lencana terbuka · masing-masing memberi +25 XP." % [unlocked_ach.size(), Retention.BADGES.size()], "%d of %d badges unlocked · each grants +25 XP." % [unlocked_ach.size(), Retention.BADGES.size()])
+		ach_hint.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+		ach_hint.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+		_phone_os_body.add_child(ach_hint)
+		for raw_bid in Retention.BADGES.keys():
+			var badge_id := String(raw_bid)
+			var badge: Dictionary = Retention.BADGES[badge_id]
+			var badge_got: bool = badge_id in unlocked_ach
+			var badge_card := PanelContainer.new()
+			badge_card.add_theme_stylebox_override("panel", _make_box(Color(0.94, 0.98, 0.95) if badge_got else Color(1.0, 1.0, 1.0), Color(0.65, 0.84, 0.72) if badge_got else Color(0.898, 0.831, 0.745), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_2))
+			var badge_row := HBoxContainer.new()
+			badge_row.add_theme_constant_override("separation", UiScale.SPACE_2)
+			var badge_star := Label.new()
+			badge_star.text = "★" if badge_got else "☆"
+			badge_star.custom_minimum_size = Vector2(26, 0)
+			badge_star.add_theme_font_size_override("font_size", UiScale.TYPE_TITLE)
+			badge_star.add_theme_color_override("font_color", Color(0.52, 0.34, 0.06) if badge_got else Color(0.45, 0.36, 0.27))
+			badge_row.add_child(badge_star)
+			var badge_v := VBoxContainer.new()
+			badge_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			badge_v.add_theme_constant_override("separation", UiScale.SPACE_1)
+			var badge_title := Label.new()
+			badge_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			badge_title.text = String(badge["label_en"] if _loc() == "en" else badge["label_id"])
+			badge_title.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+			badge_title.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+			badge_v.add_child(badge_title)
+			var badge_desc := Label.new()
+			badge_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			badge_desc.text = String(badge["desc_en"] if _loc() == "en" else badge["desc_id"])
+			badge_desc.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+			badge_desc.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+			badge_v.add_child(badge_desc)
+			badge_row.add_child(badge_v)
+			_add_cozy_pill(badge_row, _t("✓ Terbuka", "✓ Unlocked") if badge_got else _t("Terkunci", "Locked"), Color(0.910, 0.961, 0.925) if badge_got else Color(0.945, 0.918, 0.878), Color(0.129, 0.431, 0.263) if badge_got else Color(0.361, 0.263, 0.188))
+			badge_card.add_child(badge_row)
+			_phone_os_body.add_child(badge_card)
+	_enable_drag_scroll_content(_phone_os_body)
+
+func _reset_phone_scroll_top() -> void:
+	if _phone_os_body == null:
+		return
+	var sc := _phone_os_body.get_parent() as ScrollContainer
+	if sc != null:
+		sc.scroll_vertical = 0
+
+func _reduce_motion_enabled() -> bool:
+	return bool(_save.get("reduce_motion", false))
+
+func _apply_ui_scale() -> void:
+	Settings.apply_ui_scale(get_window(), _save.get("ui_scale", "100"))
+
+func _conversation_camera_allowed() -> bool:
+	if player == null or _conversation_camera_npc == null or _photo_mode or _practice_active:
+		return false
+	if _reduce_motion_enabled():
+		return false
+	if not (_conversation_camera_npc is Dictionary):
+		return false
+	if _conversation_camera_until_msec <= 0 or Time.get_ticks_msec() > _conversation_camera_until_msec:
+		return false
+	if _title_wrap != null and _title_wrap.visible:
+		return false
+	if _onboarding_wrap != null and _onboarding_wrap.visible:
+		return false
+	if _modal_backdrop != null and _modal_backdrop.visible:
+		return false
+	if _phone_os_wrap != null and _phone_os_wrap.visible:
+		return false
+	if _dialogue_bar != null and _dialogue_bar.visible:
+		return false
+	if _tutorial_panel != null and _tutorial_panel.visible:
+		return false
+	if _spotlight_wrap != null and _spotlight_wrap.visible:
+		return false
+	if _in_shift and bool(_call_state.get("active_call", false)):
+		return false
+	if player.velocity.length() > 0.25:
+		return false
+	var node_val: Variant = _conversation_camera_npc.get("node", null)
+	if not (node_val is Node3D) or not is_instance_valid(node_val):
+		return false
+	var npc_node := node_val as Node3D
+	var offset := Vector2(npc_node.global_position.x - player.global_position.x, npc_node.global_position.z - player.global_position.z)
+	return offset.length() <= 3.6
+
+func _conversation_camera_pose() -> Dictionary:
+	if player == null or _conversation_camera_npc == null or not (_conversation_camera_npc is Dictionary):
+		return {}
+	var node_val: Variant = _conversation_camera_npc.get("node", null)
+	if not (node_val is Node3D) or not is_instance_valid(node_val):
+		return {}
+	var npc_node := node_val as Node3D
+	var npc_pos := to_local(npc_node.global_position)
+	var player_pos := player.position
+	var midpoint := (player_pos + npc_pos) * 0.5
+	var base_offset := ArtAtmosphere.get_camera_offset("street" if _world_mode == "market" or _world_mode == "garden" else _world_mode)
+	var base_dir := Vector3(base_offset.x, 0.0, base_offset.z)
+	if base_dir.length_squared() < 0.0001:
+		base_dir = Vector3(0.0, 0.0, 1.0)
+	base_dir = base_dir.normalized()
+	var pair_vec := Vector3(npc_pos.x - player_pos.x, 0.0, npc_pos.z - player_pos.z)
+	var side_dir := Vector3(-pair_vec.z, 0.0, pair_vec.x)
+	if side_dir.length_squared() < 0.0001:
+		side_dir = Vector3(base_dir.z, 0.0, -base_dir.x)
+	side_dir = side_dir.normalized()
+	if side_dir.dot(base_dir) < 0.0:
+		side_dir = -side_dir
+	var view_dir := (base_dir * 0.55 + side_dir * 0.85).normalized()
+	var cam_pos := midpoint + view_dir * CONVERSATION_CAM_DISTANCE + Vector3(0.0, CONVERSATION_CAM_HEIGHT, 0.0)
+	var cam_look := midpoint + Vector3(0.0, CONVERSATION_CAM_LOOK_HEIGHT, 0.0)
+	return {"position": cam_pos, "look": cam_look, "fov": CONVERSATION_CAM_FOV}
+
+func _home_hero_camera_allowed() -> bool:
+	if _world_mode != "home" or _in_shift or _is_sleeping or player == null:
+		return false
+	if _reduce_motion_enabled():
+		return false
+	if _conversation_camera_allowed() or _conversation_camera_blend > 0.001:
+		return false
+	if _practice_active or _photo_mode:
+		return false
+	if _title_wrap != null and _title_wrap.visible:
+		return false
+	if _onboarding_wrap != null and _onboarding_wrap.visible:
+		return false
+	if _modal_backdrop != null and _modal_backdrop.visible:
+		return false
+	if _phone_os_wrap != null and _phone_os_wrap.visible:
+		return false
+	if _dialogue_bar != null and _dialogue_bar.visible:
+		return false
+	return player.velocity.length() <= 0.04
+
 func _open_onboarding() -> void:
 	if _title_wrap != null:
 		_title_wrap.visible = false
+	_home_idle_seconds = 0.0
+	_home_hero_blend = 0.0
+	_conversation_camera_npc = null
+	_conversation_camera_until_msec = 0
+	_conversation_camera_blend = 0.0
 	_ob_style = String(_save.get("starter_style", "cepol"))
 	_ob_skin = String(_save.get("skin_hex", "#CA8E5E"))
 	_ob_color = String(_save.get("outfit_color_hex", "#4E7D63"))
@@ -6656,7 +9843,8 @@ func _open_onboarding() -> void:
 	_preview_onboarding_character()
 	_refresh_onboarding_texts()
 	if _ob_btn_start != null:
-		_ob_btn_start.call_deferred("grab_focus")
+		call_deferred("_defer_grab_focus", _ob_btn_start)
+	_sync_ambient_audio()
 
 func _preview_onboarding_character() -> void:
 	var mpath := "res://assets/models/char_art_hijab.glb" if _ob_style == "hijab" else "res://assets/models/char_art.glb"
@@ -6685,7 +9873,7 @@ func _refresh_onboarding_texts() -> void:
 		var is_sel_sk := (_ob_skin == String(entry["hex"]))
 		lbl_s.text = String(entry["en"] if _loc() == "en" else entry["id"])
 		lbl_s.add_theme_color_override("font_color", Color(0.118, 0.357, 0.227) if is_sel_sk else Color(0.176, 0.129, 0.094))
-		chip.add_theme_stylebox_override("panel", _make_box(Color(0.914, 0.957, 0.933) if is_sel_sk else Color(1.0, 1.0, 1.0), Color(0.176, 0.478, 0.325) if is_sel_sk else Color(0.875, 0.796, 0.698), 22, 0, 0))
+		chip.add_theme_stylebox_override("panel", _make_box(Color(0.914, 0.957, 0.933) if is_sel_sk else Color(1.0, 1.0, 1.0), Color(0.176, 0.478, 0.325) if is_sel_sk else Color(0.875, 0.796, 0.698), UiScale.RADIUS_XL, UiScale.SPACE_0, UiScale.SPACE_0))
 	if _ob_daster_lbl != null:
 		_ob_daster_lbl.text = _t("Warna Daster Batik", "Batik Daster Color")
 	for c_entry in _ob_col_btns:
@@ -6698,7 +9886,7 @@ func _refresh_onboarding_texts() -> void:
 		c_dot.text = "✓" if is_sel else ""
 		c_lbl.text = nm
 		c_lbl.add_theme_color_override("font_color", Color(0.118, 0.357, 0.227) if is_sel else Color(0.176, 0.129, 0.094))
-		c_card.add_theme_stylebox_override("panel", _make_box(Color(0.914, 0.957, 0.933) if is_sel else Color(1.0, 1.0, 1.0), Color(0.176, 0.478, 0.325) if is_sel else Color(0.875, 0.796, 0.698), 14, 2, 2))
+		c_card.add_theme_stylebox_override("panel", _make_box(Color(0.914, 0.957, 0.933) if is_sel else Color(1.0, 1.0, 1.0), Color(0.176, 0.478, 0.325) if is_sel else Color(0.875, 0.796, 0.698), UiScale.RADIUS_MD, UiScale.SPACE_1, UiScale.SPACE_1))
 	_ob_btn_lang.text = "EN" if _loc() == "id" else "ID"
 	_ob_btn_cepol.text = _t("Cepol (Daster)", "Bun (Daster)")
 	_ob_btn_hijab.text = _t("Hijab (Bergo)", "Hijab (Bergo)")
@@ -6725,6 +9913,7 @@ func _finish_onboarding() -> void:
 	_sync_player_outfit()
 	_play_sfx(_wav_fanfare)
 	_refresh_hud()
+	_sync_ambient_audio()
 	if not _smoke_mode and _capture_path == "":
 		_start_intro_cutscene()
 	else:
@@ -6739,6 +9928,165 @@ func _run_headless_smoke_test() -> void:
 	assert(_street_npcs_data.size() >= 2)
 	_talk_to_street_npc(_street_npcs_data[0])
 	assert(int(_save["mood"]) == 77)
+	var market_portal: Node3D = null
+	for raw_market_portal in _portal_nodes:
+		var market_portal_node := raw_market_portal as Node3D
+		if String(market_portal_node.get_meta("portal_id", "")) == "enter_market":
+			market_portal = market_portal_node
+			break
+	assert(market_portal != null)
+	player.position = market_portal.position
+	_trigger_world_action()
+	assert(_world_mode == "market")
+	assert(_street_npcs_data.size() == 4)
+	assert(_portal_nodes.size() == 1)
+	_open_market_modal(_street_npcs_data[0])
+	assert(_modal_backdrop != null and _modal_backdrop.visible)
+	_modal_backdrop.visible = false
+	player.position = (_portal_nodes[0] as Node3D).position
+	_trigger_world_action()
+	assert(_world_mode == "street")
+	var hall_portal: Node3D = null
+	for raw_hall_portal in _portal_nodes:
+		var hall_portal_node := raw_hall_portal as Node3D
+		if String(hall_portal_node.get_meta("portal_id", "")) == "enter_hall":
+			hall_portal = hall_portal_node
+			break
+	assert(hall_portal != null)
+	player.position = hall_portal.position
+	_trigger_world_action()
+	assert(_world_mode == "hall")
+	assert(_street_npcs_data.size() == 2)
+	assert(_portal_nodes.size() == 2)
+	_open_hall_modal()
+	assert(_modal_backdrop != null and _modal_backdrop.visible)
+	_modal_backdrop.visible = false
+	var smoke_event_day := int(_save.get("day", 1))
+	var smoke_event_marker := int(_save.get("seasonal_event_day", 0))
+	var smoke_event_balance := int(_save.get("balance_rp", 0))
+	var smoke_event_fund := int(_save.get("community_fund_rp", 0))
+	var smoke_event_xp := int(_save.get("xp", 0))
+	var smoke_event_mood := int(_save.get("mood", 0))
+	var smoke_event_log: Array = (_save.get("daily_log", []) as Array).duplicate(true)
+	_save["day"] = 11
+	_save["seasonal_event_day"] = 0
+	_save["balance_rp"] = 100000
+	_save["community_fund_rp"] = 0
+	_save["xp"] = 0
+	_save["mood"] = 50
+	_open_hall_modal()
+	assert(_modal_backdrop != null and _modal_backdrop.visible)
+	var smoke_event_btn: Button = null
+	for raw_smoke_event_btn in _modal_list.find_children("*", "Button", true, false):
+		var smoke_event_candidate := raw_smoke_event_btn as Button
+		if String(smoke_event_candidate.get_meta("hall_action", "")) == "seasonal":
+			smoke_event_btn = smoke_event_candidate
+			break
+	assert(smoke_event_btn != null)
+	smoke_event_btn.emit_signal("pressed")
+	assert(int(_save.get("seasonal_event_day", 0)) == 11)
+	assert(int(_save.get("balance_rp", 0)) == 95000)
+	assert(int(_save.get("xp", 0)) == 10)
+	assert(int(_save.get("mood", 0)) == 56)
+	assert(int(_save.get("community_fund_rp", 0)) == 0)
+	_modal_backdrop.visible = false
+	_save["day"] = smoke_event_day
+	_save["seasonal_event_day"] = smoke_event_marker
+	_save["balance_rp"] = smoke_event_balance
+	_save["community_fund_rp"] = smoke_event_fund
+	_save["xp"] = smoke_event_xp
+	_save["mood"] = smoke_event_mood
+	_save["daily_log"] = smoke_event_log
+	player.position = Vector3(0.0, 0.0, 1.65)
+	_trigger_world_action()
+	assert(_world_mode == "street")
+	_enter_garden_mode()
+	assert(_world_mode == "garden")
+	assert(_street_npcs_data.is_empty())
+	assert(_portal_nodes.size() == 2)
+	_open_garden_modal()
+	assert(_modal_backdrop != null and _modal_backdrop.visible)
+	_modal_backdrop.visible = false
+	player.position = Vector3(3.0, 0.0, 1.6)
+	_trigger_world_action()
+	assert(_world_mode == "street")
+	var office_portal: Node3D = null
+	for raw_office_portal in _portal_nodes:
+		var office_portal_node := raw_office_portal as Node3D
+		if String(office_portal_node.get_meta("portal_id", "")) == "enter_office":
+			office_portal = office_portal_node
+			break
+	assert(office_portal != null)
+	player.position = office_portal.position
+	_trigger_world_action()
+	assert(_world_mode == "office")
+	assert(_street_npcs_data.is_empty())
+	assert(_portal_nodes.size() == 2)
+	var smoke_office_day := int(_save.get("day", 1))
+	var smoke_office_marker := int(_save.get("career_office_day", 0))
+	var smoke_office_xp := int(_save.get("xp", 0))
+	var smoke_office_mood := int(_save.get("mood", 0))
+	var smoke_office_log: Array = (_save.get("daily_log", []) as Array).duplicate(true)
+	_save["day"] = 12
+	_save["career_office_day"] = 0
+	_save["xp"] = 0
+	_save["mood"] = 50
+	_save["daily_log"] = []
+	_open_office_modal()
+	assert(_modal_backdrop != null and _modal_backdrop.visible)
+	var smoke_office_btn: Button = null
+	for raw_smoke_office_btn in _modal_list.find_children("*", "Button", true, false):
+		var smoke_office_candidate := raw_smoke_office_btn as Button
+		if String(smoke_office_candidate.get_meta("career_action", "")) == "consult":
+			smoke_office_btn = smoke_office_candidate
+			break
+	assert(smoke_office_btn != null)
+	smoke_office_btn.emit_signal("pressed")
+	assert(int(_save.get("career_office_day", 0)) == 12)
+	assert(int(_save.get("xp", 0)) == 4)
+	assert(int(_save.get("mood", 0)) == 53)
+	assert(Settings.get_daily_log(_save).size() == 1)
+	_modal_backdrop.visible = false
+	_save["day"] = smoke_office_day
+	_save["career_office_day"] = smoke_office_marker
+	_save["xp"] = smoke_office_xp
+	_save["mood"] = smoke_office_mood
+	_save["daily_log"] = smoke_office_log
+	var office_exit_portal: Node3D = null
+	for raw_office_exit in _portal_nodes:
+		var office_exit_node := raw_office_exit as Node3D
+		if String(office_exit_node.get_meta("portal_id", "")) == "exit_office":
+			office_exit_portal = office_exit_node
+			break
+	assert(office_exit_portal != null)
+	player.position = office_exit_portal.position
+	_trigger_world_action()
+	assert(_world_mode == "street")
+	var warung_portal: Node3D = null
+	for raw_warung_portal in _portal_nodes:
+		var warung_portal_node := raw_warung_portal as Node3D
+		if String(warung_portal_node.get_meta("portal_id", "")) == "enter_warung":
+			warung_portal = warung_portal_node
+			break
+	assert(warung_portal != null)
+	player.position = warung_portal.position
+	_trigger_world_action()
+	assert(_world_mode == "warung")
+	assert(_street_npcs_data.size() == 1)
+	assert(_portal_nodes.size() == 2)
+	_open_warung_modal()
+	assert(_modal_backdrop != null and _modal_backdrop.visible)
+	_modal_backdrop.visible = false
+	var warung_exit_portal: Node3D = null
+	for raw_warung_exit in _portal_nodes:
+		var warung_exit_node := raw_warung_exit as Node3D
+		if String(warung_exit_node.get_meta("portal_id", "")) == "exit_warung":
+			warung_exit_portal = warung_exit_node
+			break
+	assert(warung_exit_portal != null)
+	player.position = warung_exit_portal.position
+	_trigger_world_action()
+	assert(_world_mode == "street")
 	var bal_before_abort := int(_save["balance_rp"])
 	_start_shift()
 	assert(_in_shift)
@@ -6759,6 +10107,1165 @@ func _run_headless_smoke_test() -> void:
 	SaveStore.save_to_path(_save, "user://smoke_test_v1.json")
 	print("MAIN_GAME SMOKE TEST PASS: balance=%d xp=%d mood=%d" % [int(_save["balance_rp"]), int(_save["xp"]), int(_save["mood"])])
 	get_tree().quit(0)
+
+func _build_practice_overlay() -> void:
+	_practice_backdrop = ColorRect.new()
+	_practice_backdrop.color = Color(0.09, 0.07, 0.05, 0.66)
+	_practice_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_practice_backdrop.visible = false
+	_practice_backdrop.z_index = 30
+	_practice_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud.add_child(_practice_backdrop)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_practice_backdrop.add_child(center)
+
+	_practice_card = PanelContainer.new()
+	_practice_card.custom_minimum_size = Vector2(620, 0)
+	_practice_card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_practice_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.995), Color(0.776, 0.612, 0.427, 0.98), UiScale.RADIUS_LG, UiScale.SPACE_4, UiScale.SPACE_3))
+	center.add_child(_practice_card)
+	var pv := VBoxContainer.new()
+	pv.add_theme_constant_override("separation", UiScale.SPACE_0)
+	_practice_card.add_child(pv)
+
+	_practice_header = PanelContainer.new()
+	_practice_header.add_theme_stylebox_override("panel", _make_box(Color(0.129, 0.431, 0.263), Color(0.35, 0.58, 0.41), UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override("separation", UiScale.SPACE_3)
+	_practice_header.add_child(hdr)
+	_practice_badge = TextureRect.new()
+	_practice_badge.custom_minimum_size = Vector2(UiScale.ICON_XL, UiScale.ICON_XL)
+	_practice_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_practice_badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_practice_badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_practice_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hdr.add_child(_practice_badge)
+	var hdr_text := VBoxContainer.new()
+	hdr_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr_text.add_theme_constant_override("separation", UiScale.SPACE_1)
+	_practice_kicker = Label.new()
+	_practice_kicker.text = _t("LATIHAN HARIAN", "DAILY PRACTICE")
+	_practice_kicker.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	_practice_kicker.add_theme_color_override("font_color", Color(1.0, 0.93, 0.78, 0.92))
+	hdr_text.add_child(_practice_kicker)
+	_practice_title = Label.new()
+	_practice_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_practice_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_practice_title.add_theme_font_size_override("font_size", UiScale.TYPE_SUBHEAD)
+	_practice_title.add_theme_color_override("font_color", Color(1.0, 0.985, 0.95))
+	hdr_text.add_child(_practice_title)
+	_practice_subtitle = Label.new()
+	_practice_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_practice_subtitle.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	_practice_subtitle.add_theme_color_override("font_color", Color(1.0, 0.95, 0.88, 0.88))
+	hdr_text.add_child(_practice_subtitle)
+	_practice_meta = HFlowContainer.new()
+	_practice_meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_practice_meta.add_theme_constant_override("h_separation", UiScale.SPACE_2)
+	_practice_meta.add_theme_constant_override("v_separation", UiScale.SPACE_1)
+	hdr_text.add_child(_practice_meta)
+	hdr.add_child(hdr_text)
+	var practice_close := Button.new()
+	practice_close.text = "×"
+	practice_close.custom_minimum_size = Vector2(44, UiScale.BUTTON_SM)
+	practice_close.set_meta("skip_auto_style", true)
+	_style_btn(practice_close, Color(1.0, 0.973, 0.933), Color(0.88, 0.80, 0.67), Color(0.176, 0.129, 0.094))
+	practice_close.pressed.connect(_close_practice_activity)
+	hdr.add_child(practice_close)
+	_practice_close_btn = practice_close
+	pv.add_child(_practice_header)
+
+	var body_margin := MarginContainer.new()
+	body_margin.add_theme_constant_override("margin_left", UiScale.SPACE_4)
+	body_margin.add_theme_constant_override("margin_right", UiScale.SPACE_4)
+	body_margin.add_theme_constant_override("margin_top", UiScale.SPACE_4)
+	body_margin.add_theme_constant_override("margin_bottom", UiScale.SPACE_4)
+	pv.add_child(body_margin)
+	var body_row := HBoxContainer.new()
+	body_row.add_theme_constant_override("separation", UiScale.SPACE_4)
+	body_margin.add_child(body_row)
+
+	_practice_side = PanelContainer.new()
+	_practice_side.custom_minimum_size = Vector2(225, 0)
+	_practice_side.add_theme_stylebox_override("panel", _make_box(Color(0.961, 0.929, 0.878, 0.92), Color(0.86, 0.78, 0.67), UiScale.RADIUS_MD, UiScale.SPACE_3, UiScale.SPACE_3))
+	body_row.add_child(_practice_side)
+	var side_v := VBoxContainer.new()
+	side_v.add_theme_constant_override("separation", UiScale.SPACE_2)
+	_practice_side.add_child(side_v)
+	_practice_side_kicker = Label.new()
+	_practice_side_kicker.text = _t("JALUR KEAHLIAN", "SKILL PATH")
+	_practice_side_kicker.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	_practice_side_kicker.add_theme_color_override("font_color", Color(0.541, 0.322, 0.118))
+	side_v.add_child(_practice_side_kicker)
+	var side_skill_row := HBoxContainer.new()
+	side_skill_row.add_theme_constant_override("separation", UiScale.SPACE_2)
+	_practice_side_skill = Label.new()
+	_practice_side_skill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_practice_side_skill.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	_practice_side_skill.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+	side_skill_row.add_child(_practice_side_skill)
+	_practice_side_level = Label.new()
+	_practice_side_level.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	_practice_side_level.add_theme_color_override("font_color", Color(0.176, 0.478, 0.325))
+	side_skill_row.add_child(_practice_side_level)
+	side_v.add_child(side_skill_row)
+	_practice_side_bar = ProgressBar.new()
+	_practice_side_bar.custom_minimum_size = Vector2(0, 9)
+	_practice_side_bar.show_percentage = false
+	_style_bar(_practice_side_bar, Color(0.176, 0.478, 0.325), Color(0.88, 0.84, 0.78))
+	side_v.add_child(_practice_side_bar)
+	_practice_side_next = Label.new()
+	_practice_side_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_practice_side_next.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	_practice_side_next.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+	side_v.add_child(_practice_side_next)
+	var side_divider := ColorRect.new()
+	side_divider.custom_minimum_size = Vector2(0, 1)
+	side_divider.color = Color(0.86, 0.78, 0.67)
+	side_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	side_v.add_child(side_divider)
+	_practice_progress_label = Label.new()
+	_practice_progress_label.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	_practice_progress_label.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	side_v.add_child(_practice_progress_label)
+	_practice_progress = ProgressBar.new()
+	_practice_progress.custom_minimum_size = Vector2(0, 9)
+	_practice_progress.show_percentage = false
+	_style_bar(_practice_progress, Color(0.78, 0.53, 0.24), Color(0.88, 0.84, 0.78))
+	side_v.add_child(_practice_progress)
+	_practice_side_hint = Label.new()
+	_practice_side_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_practice_side_hint.add_theme_font_size_override("font_size", UiScale.TYPE_CAPTION)
+	_practice_side_hint.add_theme_color_override("font_color", Color(0.431, 0.337, 0.255))
+	side_v.add_child(_practice_side_hint)
+
+	var main_col := VBoxContainer.new()
+	main_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_col.add_theme_constant_override("separation", UiScale.SPACE_2)
+	body_row.add_child(main_col)
+
+	_practice_scroll = ScrollContainer.new()
+	_practice_scroll.custom_minimum_size = Vector2(0, 300)
+	_practice_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_practice_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	main_col.add_child(_practice_scroll)
+	_practice_stage = VBoxContainer.new()
+	_practice_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_practice_stage.add_theme_constant_override("separation", UiScale.SPACE_2)
+	_practice_scroll.add_child(_practice_stage)
+
+	_practice_feedback = Label.new()
+	_practice_feedback.custom_minimum_size = Vector2(0, 22)
+	_practice_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_practice_feedback.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+	_practice_feedback.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	main_col.add_child(_practice_feedback)
+
+func _practice_skill_name(skill_id: String) -> String:
+	match skill_id:
+		"sweeping":
+			return _t("Menyapu", "Sweeping")
+		"tidiness":
+			return _t("Merapikan", "Tidying")
+		"cooking":
+			return _t("Memasak", "Cooking")
+		"laundry":
+			return _t("Mencuci & Menyetrika", "Laundry & Ironing")
+	return skill_id
+
+func _practice_skill_icon_name(skill_id: String) -> String:
+	match skill_id:
+		"sweeping":
+			return "icon_broom"
+		"tidiness":
+			return "app_room"
+		"cooking":
+			return "app_shop"
+		"laundry":
+			return "app_wardrobe"
+	return "app_skills"
+
+func _practice_skill_style(skill_id: String) -> Dictionary:
+	match skill_id:
+		"sweeping":
+			return {
+				"header": Color(0.44, 0.29, 0.10),
+				"border": Color(0.80, 0.60, 0.31),
+				"backdrop": Color(0.13, 0.09, 0.05, 0.78),
+				"bar": Color(0.83, 0.58, 0.23),
+			}
+		"tidiness":
+			return {
+				"header": Color(0.10, 0.32, 0.25),
+				"border": Color(0.40, 0.62, 0.46),
+				"backdrop": Color(0.03, 0.11, 0.10, 0.78),
+				"bar": Color(0.25, 0.58, 0.42),
+			}
+		"cooking":
+			return {
+				"header": Color(0.50, 0.22, 0.12),
+				"border": Color(0.84, 0.52, 0.30),
+				"backdrop": Color(0.16, 0.06, 0.04, 0.78),
+				"bar": Color(0.82, 0.44, 0.22),
+			}
+		"laundry":
+			return {
+				"header": Color(0.16, 0.27, 0.44),
+				"border": Color(0.50, 0.64, 0.80),
+				"backdrop": Color(0.03, 0.08, 0.15, 0.78),
+				"bar": Color(0.33, 0.50, 0.74),
+			}
+	return {
+		"header": Color(0.129, 0.431, 0.263),
+		"border": Color(0.37, 0.58, 0.42),
+		"backdrop": Color(0.09, 0.07, 0.05, 0.72),
+		"bar": Color(0.176, 0.478, 0.325),
+	}
+
+func _apply_practice_style(skill_id: String) -> void:
+	if _practice_card == null or _practice_header == null:
+		return
+	var style := _practice_skill_style(skill_id)
+	var header: Color = style["header"]
+	var border: Color = style["border"]
+	var backdrop: Color = style["backdrop"]
+	var bar: Color = style["bar"]
+	_practice_backdrop.color = backdrop
+	_practice_card.add_theme_stylebox_override("panel", _make_box(Color(1.0, 0.973, 0.933, 0.995), border, UiScale.RADIUS_LG, UiScale.SPACE_4, UiScale.SPACE_3))
+	_practice_header.add_theme_stylebox_override("panel", _make_box(header, border, UiScale.RADIUS_MD, UiScale.SPACE_4, UiScale.SPACE_3))
+	_practice_badge.texture = Portraits.get_ui_icon(_practice_skill_icon_name(skill_id))
+	_style_bar(_practice_side_bar, bar, Color(0.88, 0.84, 0.78))
+	_style_bar(_practice_progress, bar, Color(0.88, 0.84, 0.78))
+
+func _refresh_practice_side() -> void:
+	if _practice_activity.is_empty() or _practice_side_skill == null:
+		return
+	var skill_id := String(_practice_activity.get("skill", ""))
+	_practice_side_skill.text = _practice_skill_name(skill_id)
+	var all_skill_xp: Dictionary = _save.get("skill_xp", {})
+	var sxp := maxi(0, int(all_skill_xp.get(skill_id, 0)))
+	var slevel := Progression.skill_level_from_xp(sxp)
+	var maxed := slevel >= Progression.SKILL_THRESHOLDS.size()
+	var floor_xp := int(Progression.SKILL_THRESHOLDS[clampi(slevel - 1, 0, Progression.SKILL_THRESHOLDS.size() - 1)])
+	var next_xp := int(Progression.SKILL_THRESHOLDS[clampi(slevel, 0, Progression.SKILL_THRESHOLDS.size() - 1)])
+	_practice_side_level.text = _t("Maks", "Max") if maxed else "Lv.%d" % slevel
+	_practice_side_bar.max_value = 1.0 if maxed else float(maxi(1, next_xp - floor_xp))
+	_practice_side_bar.value = 1.0 if maxed else float(clampi(sxp - floor_xp, 0, maxi(1, next_xp - floor_xp)))
+	if maxed:
+		_practice_side_next.text = _t("Keahlian sudah di level maksimum · %d XP" % sxp, "Skill is at max level · %d XP" % sxp)
+	else:
+		_practice_side_next.text = _t("%d / %d XP menuju Lv.%d" % [maxi(0, sxp - floor_xp), next_xp - floor_xp, slevel + 1], "%d / %d XP to Lv.%d" % [maxi(0, sxp - floor_xp), next_xp - floor_xp, slevel + 1])
+	var mechanics: Dictionary = HomeActivities.get_mechanic_info(_practice_mechanic, _loc())
+	_practice_side_hint.text = _t("Cara bermain: ", "How to play: ") + String(mechanics.get("hint", ""))
+	_refresh_practice_progress()
+
+func _refresh_practice_header_texts() -> void:
+	if _practice_kicker != null:
+		_practice_kicker.text = _t("LATIHAN HARIAN", "DAILY PRACTICE")
+	if _practice_side_kicker != null:
+		_practice_side_kicker.text = _t("JALUR KEAHLIAN", "SKILL PATH")
+
+func _refresh_world_label_texts() -> void:
+	for portal_value in _portal_nodes:
+		if not is_instance_valid(portal_value):
+			continue
+		var portal := portal_value as Node
+		if not portal.has_meta("label_id") or not portal.has_meta("label_en"):
+			continue
+		var portal_label := portal.find_child("_Label3D", false, false) as Label3D
+		if portal_label != null:
+			portal_label.text = String(portal.get_meta("label_en")) if _loc() == "en" else String(portal.get_meta("label_id"))
+	if _npcs_root == null:
+		return
+	for npc_value in _npcs_root.get_children():
+		if not is_instance_valid(npc_value):
+			continue
+		var holder := npc_value as Node
+		if not holder.has_meta("label_id") or not holder.has_meta("label_en"):
+			continue
+		var npc_label := holder.find_child("_Label3D", false, false) as Label3D
+		if npc_label != null:
+			npc_label.text = String(holder.get_meta("label_en")) if _loc() == "en" else String(holder.get_meta("label_id"))
+
+func _refresh_practice_progress() -> void:
+	if _practice_progress == null or _practice_progress_label == null:
+		return
+	var total := 1
+	var completed := 0
+	var finished := bool(_practice_state.get("finished", false))
+	match _practice_mechanic:
+		"target", "stop", "hold":
+			total = maxi(1, _practice_round_count)
+			completed = total if finished else int(_practice_state.get("hits", 0))
+		"match":
+			total = maxi(1, int(_practice_state.get("pair_total", _practice_round_count)))
+			completed = total if finished else total - int(_practice_state.get("remaining", total))
+		"count":
+			total = 1
+			completed = 1 if finished else 0
+		_:
+			total = maxi(1, _practice_round_count)
+			completed = total if finished else _practice_round_index
+	completed = clampi(completed, 0, total)
+	var visible_progress := total > 1
+	_practice_progress.visible = visible_progress
+	_practice_progress_label.visible = visible_progress
+	var progress_key := "%d/%d" % [completed, total]
+	if String(_practice_state.get("ui_progress_key", "")) == progress_key:
+		return
+	_practice_state["ui_progress_key"] = progress_key
+	_practice_progress.max_value = 1.0
+	_practice_progress.value = float(completed) / float(total)
+	_practice_progress_label.text = _t("Sesi %d/%d" % [completed, total], "Session %d/%d" % [completed, total])
+
+func _fit_practice_overlay() -> void:
+	var canvas_sz := get_viewport().get_visible_rect().size
+	if canvas_sz.x <= 1.0 or canvas_sz.y <= 1.0:
+		canvas_sz = Vector2(1280.0, 720.0)
+	var card_w := (canvas_sz.x - 24.0) if canvas_sz.x < 720.0 else minf(1040.0, canvas_sz.x - 80.0)
+	_practice_card.custom_minimum_size = Vector2(card_w, 0.0)
+	_practice_side.visible = canvas_sz.x >= 1000.0 and canvas_sz.y >= 560.0
+	_practice_scroll.custom_minimum_size = Vector2(0.0, clampf(canvas_sz.y - 240.0, 160.0, 380.0))
+	_practice_card.reset_size()
+	if _practice_card.get_parent() is Container:
+		(_practice_card.get_parent() as Container).queue_sort()
+
+func _fit_practice_scroll_height() -> void:
+	if _practice_scroll == null or _practice_stage == null or not _practice_active:
+		return
+	var canvas_sz := get_viewport().get_visible_rect().size
+	if canvas_sz.x <= 1.0 or canvas_sz.y <= 1.0:
+		canvas_sz = Vector2(1280.0, 720.0)
+	var max_h := clampf(canvas_sz.y - 240.0, 140.0, 380.0)
+	var content_h := _practice_stage.get_combined_minimum_size().y + 6.0
+	_practice_scroll.custom_minimum_size = Vector2(0.0, clampf(content_h, 120.0, max_h))
+	_practice_card.reset_size()
+	if _practice_card.get_parent() is Container:
+		(_practice_card.get_parent() as Container).queue_sort()
+
+func _rebuild_practice_meta() -> void:
+	for c in _practice_meta.get_children():
+		_practice_meta.remove_child(c)
+		c.queue_free()
+	var act := _practice_activity
+	if act.is_empty():
+		return
+	var mechanics: Dictionary = HomeActivities.get_mechanic_info(String(act.get("mechanic", "")), _loc())
+	_add_cozy_pill(_practice_meta, _practice_skill_name(String(act.get("skill", ""))), Color(0.910, 0.961, 0.925), Color(0.129, 0.431, 0.263))
+	_add_cozy_pill(_practice_meta, String(mechanics.get("label", "")), Color(0.961, 0.910, 0.827), Color(0.541, 0.322, 0.118))
+	_add_cozy_pill(_practice_meta, _t("+%d XP keahlian · +%d Semangat" % [int(act.get("reward_skill_xp", 0)), int(act.get("reward_mood", 0))], "+%d skill XP · +%d Mood" % [int(act.get("reward_skill_xp", 0)), int(act.get("reward_mood", 0))]), Color(1.0, 0.973, 0.933), Color(0.361, 0.263, 0.188))
+	_refresh_practice_side()
+
+func _open_practice_activity(activity_id: String, from_phone: bool = false) -> void:
+	if not HomeActivities.ACTIVITIES.has(activity_id):
+		return
+	_play_sfx(_wav_click)
+	if _photo_mode:
+		_set_photo_mode(false)
+	if _modal_backdrop != null:
+		_modal_backdrop.visible = false
+	if _phone_os_wrap != null:
+		_phone_os_wrap.visible = false
+	_practice_from_phone = from_phone
+	_practice_activity_id = activity_id
+	_practice_activity = HomeActivities.ACTIVITIES[activity_id]
+	_practice_mechanic = String(_practice_activity.get("mechanic", ""))
+	_practice_round_index = 0
+	_practice_round_count = 1
+	match _practice_mechanic:
+		"target", "stop", "hold":
+			_practice_round_count = int(_practice_activity.get("rounds", 1))
+		"sequence", "sort", "pick":
+			_practice_round_count = (_practice_activity.get("rounds", []) as Array).size()
+		"match":
+			_practice_round_count = (_practice_activity.get("pairs_en", []) as Array).size()
+	_practice_state = {"finished": false}
+	_practice_active = true
+	_practice_backdrop.visible = true
+	_practice_title.text = String(_practice_activity["title_en"] if _loc() == "en" else _practice_activity["title_id"])
+	_practice_subtitle.text = String(_practice_activity["desc_en"] if _loc() == "en" else _practice_activity["desc_id"])
+	_practice_feedback.text = ""
+	_practice_feedback.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	_apply_practice_style(String(_practice_activity.get("skill", "")))
+	_rebuild_practice_meta()
+	_fit_practice_overlay()
+	_refresh_hud()
+	_render_practice_round()
+
+func _close_practice_activity() -> void:
+	if not _practice_active:
+		return
+	_practice_active = false
+	_practice_backdrop.visible = false
+	_practice_quick_clear_stage()
+	_practice_state = {}
+	_practice_activity = {}
+	_practice_activity_id = ""
+	var reopen_phone := _practice_from_phone
+	_practice_from_phone = false
+	_play_sfx(_wav_click)
+	if reopen_phone:
+		_open_phone_os("skills")
+	else:
+		_refresh_hud()
+
+func _practice_quick_clear_stage() -> void:
+	if _practice_stage == null:
+		return
+	for c in _practice_stage.get_children():
+		_practice_stage.remove_child(c)
+		c.queue_free()
+	_practice_buttons.clear()
+	_practice_match_board = null
+	_practice_dust_board = null
+	_practice_fold_board = null
+	_practice_stain_board = null
+	_practice_spice_board = null
+	_practice_count_board = null
+	_practice_scene_board = null
+	_practice_bar = null
+	_practice_bar_label = null
+
+func _practice_make_label(txt: String, font_size: int = UiScale.TYPE_BODY, centered: bool = false) -> Label:
+	var lbl := Label.new()
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.text = txt
+	lbl.add_theme_font_size_override("font_size", font_size)
+	lbl.add_theme_color_override("font_color", Color(0.176, 0.129, 0.094))
+	if centered:
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return lbl
+
+func _practice_add_round_label() -> void:
+	_practice_stage.add_child(_practice_make_label(_t("Ronde %d/%d" % [_practice_round_index + 1, maxi(1, _practice_round_count)], "Round %d/%d" % [_practice_round_index + 1, maxi(1, _practice_round_count)]), UiScale.TYPE_CAPTION))
+
+func _practice_board_focus_only() -> void:
+	if _practice_close_btn != null:
+		_practice_close_btn.focus_mode = Control.FOCUS_NONE
+
+func _practice_focus_first() -> void:
+	if _practice_scene_board != null and is_instance_valid(_practice_scene_board):
+		_defer_grab_focus(_practice_scene_board)
+		return
+	if _practice_count_board != null and is_instance_valid(_practice_count_board):
+		_defer_grab_focus(_practice_count_board)
+		return
+	if _practice_spice_board != null and is_instance_valid(_practice_spice_board):
+		_defer_grab_focus(_practice_spice_board)
+		return
+	if _practice_stain_board != null and is_instance_valid(_practice_stain_board):
+		_defer_grab_focus(_practice_stain_board)
+		return
+	if _practice_fold_board != null and is_instance_valid(_practice_fold_board):
+		_defer_grab_focus(_practice_fold_board)
+		return
+	if _practice_dust_board != null and is_instance_valid(_practice_dust_board):
+		_defer_grab_focus(_practice_dust_board)
+		return
+	if _practice_match_board != null and is_instance_valid(_practice_match_board):
+		_defer_grab_focus(_practice_match_board)
+		return
+	for b in _practice_buttons:
+		if b is Button and is_instance_valid(b) and not (b as Button).disabled:
+			_defer_grab_focus(b)
+			return
+
+func _practice_shuffled(items: Array, seed_val: int) -> Array:
+	var out := items.duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_val
+	for i in range(out.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp: Variant = out[i]
+		out[i] = out[j]
+		out[j] = tmp
+	return out
+
+func _render_practice_round() -> void:
+	_practice_quick_clear_stage()
+	if _practice_feedback != null:
+		_practice_feedback.text = ""
+	if _practice_close_btn != null:
+		_practice_close_btn.focus_mode = Control.FOCUS_ALL
+	if _practice_activity.is_empty():
+		return
+	match _practice_mechanic:
+		"target":
+			_render_practice_target()
+		"sequence":
+			_render_practice_sequence()
+		"sort", "pick":
+			_render_practice_choice()
+		"count":
+			_render_practice_count()
+		"stop":
+			_render_practice_stop()
+		"hold":
+			_render_practice_hold()
+		"match":
+			_render_practice_match()
+	_refresh_practice_progress()
+	call_deferred("_practice_focus_first")
+	call_deferred("_fit_practice_scroll_height")
+
+func _render_practice_target() -> void:
+	var act := _practice_activity
+	var items: Array = act["items_en"] if _loc() == "en" else act["items_id"]
+	_practice_round_count = int(act.get("rounds", 3))
+	if not _practice_state.has("hits"):
+		_practice_state["hits"] = 0
+		_practice_state["target_index"] = 0
+		_practice_state["target_timer"] = 0.0
+	_practice_state["items"] = items
+	_practice_state["found"] = []
+	_practice_bar_label = _practice_make_label("", UiScale.TYPE_BODY, true)
+	_practice_stage.add_child(_practice_bar_label)
+	var dust_board := DustHuntBoardScene.new()
+	dust_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_practice_stage.add_child(dust_board)
+	_practice_board_focus_only()
+	dust_board.configure(items, _practice_round_count)
+	dust_board.target_pressed.connect(_practice_target_press)
+	_practice_dust_board = dust_board
+	_practice_update_target_visuals()
+
+func _practice_update_target_visuals() -> void:
+	var items: Array = _practice_state.get("items", [])
+	if items.is_empty():
+		return
+	var target_idx := int(_practice_state.get("target_index", 0)) % items.size()
+	var hits := int(_practice_state.get("hits", 0))
+	var found: Array = _practice_state.get("found", [])
+	if _practice_dust_board != null and is_instance_valid(_practice_dust_board):
+		_practice_dust_board.set_state(target_idx, hits, _practice_round_count, found)
+	if _practice_bar_label != null:
+		_practice_bar_label.text = _t("Sasaran %d/%d · ketuk debu yang bersinar" % [hits, _practice_round_count], "Targets %d/%d · tap the glowing dust" % [hits, _practice_round_count])
+
+func _practice_target_press(index: int) -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)):
+		return
+	if index != int(_practice_state.get("target_index", -1)):
+		_practice_feedback.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+		_practice_feedback.text = _t("Belum kena. Perhatikan debu yang bersinar.", "Not quite. Watch for the glowing dust.")
+		_play_sfx(_wav_buzz)
+		return
+	var hits := int(_practice_state.get("hits", 0)) + 1
+	_practice_state["hits"] = hits
+	var found: Array = _practice_state.get("found", [])
+	if not found.has(index):
+		found.append(index)
+	_practice_state["found"] = found
+	_practice_feedback.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+	_practice_feedback.text = _t("Kena! Debu itu tidak lolos.", "Got it! That dust had nowhere to hide.")
+	_play_sfx(_wav_coin)
+	if hits >= _practice_round_count:
+		_complete_practice_activity()
+		return
+	_practice_state["target_index"] = _practice_next_target_index(index + 1)
+	_practice_state["target_timer"] = 0.0
+	_practice_update_target_visuals()
+
+func _practice_next_target_index(start: int) -> int:
+	var items: Array = _practice_state.get("items", [])
+	var found: Array = _practice_state.get("found", [])
+	var count := items.size()
+	if count <= 0:
+		return 0
+	for step in range(count):
+		var candidate := posmod(start + step, count)
+		if not found.has(candidate):
+			return candidate
+	return posmod(start, count)
+
+func _render_practice_sequence() -> void:
+	_practice_add_round_label()
+	var rounds: Array = _practice_activity.get("rounds", [])
+	if _practice_round_index < 0 or _practice_round_index >= rounds.size():
+		return
+	var round_d: Dictionary = rounds[_practice_round_index]
+	var steps: Array = (round_d["steps_en"] if _loc() == "en" else round_d["steps_id"]).duplicate()
+	_practice_state["correct_steps"] = steps.duplicate()
+	_practice_state["progress"] = 0
+	if _practice_activity_id == "fold_sequence":
+		_practice_stage.add_child(_practice_make_label(_t("Pilih urutan lipatan dari awal sampai akhir.", "Pick the folding steps from first to last."), UiScale.TYPE_BODY, true))
+		var fold_shuffled := _practice_shuffled(steps, hash(_practice_activity_id) + _practice_round_index * 37)
+		var fold_board := FoldSequenceBoardScene.new()
+		fold_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_practice_stage.add_child(fold_board)
+		_practice_board_focus_only()
+		fold_board.configure(fold_shuffled)
+		fold_board.step_pressed.connect(_practice_fold_step_pressed)
+		_practice_fold_board = fold_board
+		return
+	if _practice_activity_id == "guest_sequence" or _practice_activity_id == "kitchen_sequence":
+		var is_kitchen := _practice_activity_id == "kitchen_sequence"
+		if is_kitchen:
+			_practice_stage.add_child(_practice_make_label(_t("Pilih langkah memasak dari awal sampai akhir.", "Pick the cooking steps from first to last."), UiScale.TYPE_BODY, true))
+		else:
+			_practice_stage.add_child(_practice_make_label(_t("Pilih langkah menyambut tamu dari awal sampai akhir.", "Pick the guest-welcome steps from first to last."), UiScale.TYPE_BODY, true))
+		var scene_shuffled := _practice_shuffled(steps, hash(_practice_activity_id) + _practice_round_index * 37)
+		var scene_board := SequenceSceneBoardScene.new()
+		scene_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_practice_stage.add_child(scene_board)
+		_practice_board_focus_only()
+		var default_scene := "wok" if is_kitchen else "door"
+		scene_board.configure(scene_shuffled, "kitchen" if is_kitchen else "guest", String(round_d.get("scene", default_scene)))
+		scene_board.step_pressed.connect(_practice_order_step_pressed)
+		_practice_scene_board = scene_board
+		call_deferred("_defer_grab_focus", scene_board)
+		return
+	_practice_stage.add_child(_practice_make_label(_t("Pilih langkah dari awal sampai akhir.", "Pick each step from first to last."), UiScale.TYPE_BODY))
+	var shuffled := _practice_shuffled(steps, hash(_practice_activity_id) + _practice_round_index * 37)
+	for step in shuffled:
+		var btn := Button.new()
+		btn.text = String(step)
+		btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_MD)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.set_meta("skip_auto_style", true)
+		btn.set_meta("used_step", false)
+		btn.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+		btn.pressed.connect(_practice_sequence_press.bind(String(step), btn))
+		_style_btn(btn, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+		_practice_stage.add_child(btn)
+		_practice_buttons.append(btn)
+
+func _practice_sequence_press(step_label: String, btn: Button) -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)) or bool(btn.get_meta("used_step", false)):
+		return
+	var correct: Array = _practice_state.get("correct_steps", [])
+	var progress := int(_practice_state.get("progress", 0))
+	if progress >= correct.size() or step_label != String(correct[progress]):
+		_practice_feedback.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+		_practice_feedback.text = _t("Urutan belum tepat. Mulai lagi dari langkah pertama.", "That order is not right. Start again from the first step.")
+		_play_sfx(_wav_buzz)
+		_render_practice_round()
+		return
+	progress += 1
+	_practice_state["progress"] = progress
+	btn.set_meta("used_step", true)
+	btn.text = "✓ " + step_label
+	_style_btn(btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+	_practice_feedback.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+	_practice_feedback.text = _t("Langkah benar (%d/%d)." % [progress, correct.size()], "Correct step (%d/%d)." % [progress, correct.size()])
+	_play_sfx(_wav_click)
+	if progress >= correct.size():
+		_practice_advance_round()
+
+func _practice_fold_step_pressed(step_label: String) -> void:
+	_practice_order_step_pressed(step_label)
+
+func _practice_order_step_pressed(step_label: String) -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)):
+		return
+	var correct: Array = _practice_state.get("correct_steps", [])
+	var progress := int(_practice_state.get("progress", 0))
+	if progress >= correct.size() or step_label != String(correct[progress]):
+		_practice_feedback.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+		_practice_feedback.text = _t("Urutan belum tepat. Mulai lagi dari langkah pertama.", "That order is not right. Start again from the first step.")
+		_play_sfx(_wav_buzz)
+		_practice_state["progress"] = 0
+		_sync_order_boards()
+		return
+	progress += 1
+	_practice_state["progress"] = progress
+	_practice_feedback.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+	_practice_feedback.text = _t("Langkah benar (%d/%d)." % [progress, correct.size()], "Correct step (%d/%d)." % [progress, correct.size()])
+	_play_sfx(_wav_click)
+	_sync_order_boards()
+	if progress >= correct.size():
+		_practice_advance_round()
+
+func _sync_order_boards() -> void:
+	_sync_fold_board()
+	_sync_scene_board()
+
+func _sync_fold_board() -> void:
+	if _practice_fold_board == null or not is_instance_valid(_practice_fold_board):
+		return
+	var correct: Array = _practice_state.get("correct_steps", [])
+	var progress := int(_practice_state.get("progress", 0))
+	var done_labels: Array = []
+	for i in range(mini(progress, correct.size())):
+		done_labels.append(String(correct[i]))
+	_practice_fold_board.set_progress(progress, done_labels)
+
+func _sync_scene_board() -> void:
+	if _practice_scene_board == null or not is_instance_valid(_practice_scene_board):
+		return
+	var correct: Array = _practice_state.get("correct_steps", [])
+	var progress := int(_practice_state.get("progress", 0))
+	var done_labels: Array = []
+	for i in range(mini(progress, correct.size())):
+		done_labels.append(String(correct[i]))
+	_practice_scene_board.set_progress(progress, done_labels)
+
+func _render_practice_choice() -> void:
+	var rounds: Array = _practice_activity.get("rounds", [])
+	if _practice_round_index < 0 or _practice_round_index >= rounds.size():
+		return
+	var rd: Dictionary = rounds[_practice_round_index]
+	if _practice_activity_id == "laundry_sort":
+		_practice_add_round_label()
+		_practice_stage.add_child(_practice_make_label(_t("Seret pakaian ke keranjang yang tepat, atau ketuk keranjangnya.", "Drag the garment to the right basket, or tap a basket."), UiScale.TYPE_BODY, true))
+		var board := LaundrySortBoardScene.new()
+		board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_practice_stage.add_child(board)
+		_practice_board_focus_only()
+		var drag_labels: Array = rd["options_en"] if _loc() == "en" else rd["options_id"]
+		board.configure(String(rd["item_id"]), String(rd["item_en"] if _loc() == "en" else rd["item_id"]), drag_labels)
+		board.sorted.connect(_practice_choice_press)
+		call_deferred("_defer_grab_focus", board)
+		return
+	if _practice_activity_id == "fridge_sort":
+		_practice_add_round_label()
+		_practice_stage.add_child(_practice_make_label(_t("Seret makanan ke rak kulkas atau ke tempat sampah, atau ketuk zonanya.", "Drag the food to the fridge shelf or the bin, or tap a zone."), UiScale.TYPE_BODY, true))
+		var fridge_board := FridgeSortBoardScene.new()
+		fridge_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_practice_stage.add_child(fridge_board)
+		_practice_board_focus_only()
+		var fridge_labels: Array = rd["options_en"] if _loc() == "en" else rd["options_id"]
+		fridge_board.configure(String(rd["item_id"]), String(rd["item_en"] if _loc() == "en" else rd["item_id"]), fridge_labels)
+		fridge_board.sorted.connect(_practice_choice_press)
+		call_deferred("_defer_grab_focus", fridge_board)
+		return
+	if _practice_activity_id == "stain_pick":
+		_practice_add_round_label()
+		var stain_question := String(rd["question_en" if _loc() == "en" else "question_id"])
+		_practice_stage.add_child(_practice_make_label(stain_question, UiScale.TYPE_LABEL))
+		var stain_board := StainPickBoardScene.new()
+		stain_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_practice_stage.add_child(stain_board)
+		_practice_board_focus_only()
+		var stain_options: Array = rd["options_en"] if _loc() == "en" else rd["options_id"]
+		stain_board.configure(stain_options, String(rd.get("stain", "oil")))
+		stain_board.chosen.connect(_practice_choice_press)
+		_practice_stain_board = stain_board
+		call_deferred("_defer_grab_focus", stain_board)
+		return
+	if _practice_activity_id == "spice_pick":
+		_practice_add_round_label()
+		var spice_question := String(rd["question_en" if _loc() == "en" else "question_id"])
+		_practice_stage.add_child(_practice_make_label(spice_question, UiScale.TYPE_LABEL))
+		var spice_board := SpicePickBoardScene.new()
+		spice_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_practice_stage.add_child(spice_board)
+		_practice_board_focus_only()
+		var spice_options: Array = rd["options_en"] if _loc() == "en" else rd["options_id"]
+		spice_board.configure(spice_options)
+		spice_board.chosen.connect(_practice_choice_press)
+		_practice_spice_board = spice_board
+		call_deferred("_defer_grab_focus", spice_board)
+		return
+	_practice_add_round_label()
+	var is_sort := _practice_mechanic == "sort"
+	var prompt := String(rd["item_en" if _loc() == "en" else "item_id"]) if is_sort else String(rd["question_en" if _loc() == "en" else "question_id"])
+	_practice_stage.add_child(_practice_make_label(prompt, UiScale.TYPE_LABEL))
+	var options: Array = rd["options_en"] if _loc() == "en" else rd["options_id"]
+	for i in range(options.size()):
+		var btn := Button.new()
+		btn.text = String(options[i])
+		btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_MD)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.set_meta("skip_auto_style", true)
+		btn.add_theme_font_size_override("font_size", UiScale.TYPE_BODY)
+		btn.pressed.connect(_practice_choice_press.bind(i))
+		_style_btn(btn, Color(1.0, 1.0, 1.0), Color(0.84, 0.74, 0.62), Color(0.176, 0.129, 0.094))
+		_practice_stage.add_child(btn)
+		_practice_buttons.append(btn)
+
+func _practice_choice_press(answer_idx: int) -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)):
+		return
+	if not HomeActivities.round_answer_ok(_practice_activity_id, _practice_round_index, answer_idx):
+		_practice_feedback.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+		_practice_feedback.text = _t("Belum tepat. Perhatikan kembali pilihanmu.", "Not quite. Look at the choices once more.")
+		_play_sfx(_wav_buzz)
+		return
+	_practice_feedback.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+	_practice_feedback.text = _t("Tepat! Pengetahuan rumah tanggamu bertambah.", "Correct! Your household knowledge grows.")
+	_play_sfx(_wav_coin)
+	_practice_advance_round()
+
+func _practice_advance_round() -> void:
+	if _practice_round_index + 1 >= maxi(1, _practice_round_count):
+		_complete_practice_activity()
+		return
+	_practice_round_index += 1
+	_render_practice_round()
+
+func _render_practice_count() -> void:
+	var act := _practice_activity
+	var target := int(act.get("target", 0))
+	_practice_state["count"] = 0
+	_practice_state["target"] = target
+	_practice_state["unit"] = String(act["unit_en"] if _loc() == "en" else act["unit_id"])
+	var is_rice := _practice_activity_id == "rice_count"
+	var max_items := target
+	if is_rice:
+		max_items = target + 2
+	var board := CountBoardScene.new()
+	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_practice_stage.add_child(board)
+	_practice_board_focus_only()
+	var target_caption := _t("Target: %d %s" % [target, String(act["unit_id"])], "Target: %d %s" % [target, String(act["unit_en"])])
+	board.configure("rice" if is_rice else "table", target, max_items, target_caption, _t("Konfirmasi", "Confirm"))
+	board.count_changed.connect(_practice_count_board_changed)
+	board.confirmed.connect(_practice_count_confirm)
+	_practice_count_board = board
+	call_deferred("_defer_grab_focus", board)
+
+func _practice_count_board_changed(new_count: int) -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)):
+		return
+	var target := int(_practice_state.get("target", 0))
+	_practice_state["count"] = clampi(new_count, 0, target + 5)
+	_play_sfx(_wav_click)
+
+func _practice_count_change(delta_value: int) -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)):
+		return
+	var target := int(_practice_state.get("target", 0))
+	_practice_state["count"] = clampi(int(_practice_state.get("count", 0)) + delta_value, 0, target + 5)
+	_play_sfx(_wav_click)
+	_practice_update_count_label()
+
+func _practice_update_count_label() -> void:
+	var lbl := _practice_state.get("count_label", null) as Label
+	if lbl != null:
+		lbl.text = "%d %s" % [int(_practice_state.get("count", 0)), String(_practice_state.get("unit", ""))]
+	if _practice_count_board != null and is_instance_valid(_practice_count_board):
+		_practice_count_board.call("set_count", int(_practice_state.get("count", 0)))
+
+func _practice_count_confirm() -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)):
+		return
+	if int(_practice_state.get("count", 0)) != int(_practice_state.get("target", 0)):
+		_practice_feedback.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+		_practice_feedback.text = _t("Jumlahnya belum pas. Hitung perlahan lalu coba lagi.", "The count is not right yet. Count slowly and try again.")
+		_play_sfx(_wav_buzz)
+		return
+	_practice_feedback.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+	if _practice_activity_id == "rice_count":
+		_practice_feedback.text = _t("Jumlahnya pas! Takaran beras siap dimasak.", "Exactly right! The rice is measured.")
+	else:
+		_practice_feedback.text = _t("Jumlahnya pas! Meja siap digunakan.", "Exactly right! The table is ready.")
+	_play_sfx(_wav_coin)
+	_complete_practice_activity()
+
+func _render_practice_stop() -> void:
+	var act := _practice_activity
+	_practice_round_count = int(act.get("rounds", 2))
+	if not _practice_state.has("hits"):
+		_practice_state["hits"] = 0
+		_practice_state["t"] = 0.0
+		_practice_state["value"] = 0.0
+	_practice_bar_label = _practice_make_label("", UiScale.TYPE_BODY, true)
+	_practice_stage.add_child(_practice_bar_label)
+	var gauge := PracticeGauge.new()
+	gauge.custom_minimum_size = Vector2(0, 34)
+	gauge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gauge.zone_start = 0.42
+	gauge.zone_end = 0.62
+	gauge.show_fill = false
+	gauge.marker_color = Color(0.23, 0.14, 0.07)
+	gauge.value = float(_practice_state.get("value", 0.0))
+	_practice_bar = gauge
+	_practice_stage.add_child(_practice_bar)
+	_practice_stage.add_child(_practice_make_label(_t("Zona hijau: 42%–62%.", "Green zone: 42%–62%."), UiScale.TYPE_CAPTION, true))
+	var stop_btn := Button.new()
+	stop_btn.text = _t("HENTIKAN", "STOP")
+	stop_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_LG)
+	stop_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stop_btn.set_meta("skip_auto_style", true)
+	stop_btn.pressed.connect(_practice_stop_press)
+	_style_btn(stop_btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+	_practice_stage.add_child(stop_btn)
+	_practice_buttons.append(stop_btn)
+	_practice_update_stop_label()
+
+func _practice_stop_press() -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)):
+		return
+	var value := float(_practice_state.get("value", 0.0))
+	if value < 0.42 or value > 0.62:
+		_practice_feedback.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+		_practice_feedback.text = _t("Waktunya belum pas. Coba lagi saat penanda di zona hijau.", "Not the right moment. Try again in the green zone.")
+		_play_sfx(_wav_buzz)
+		return
+	var hits := int(_practice_state.get("hits", 0)) + 1
+	_practice_state["hits"] = hits
+	_play_sfx(_wav_coin)
+	if hits >= _practice_round_count:
+		_complete_practice_activity()
+		return
+	_practice_state["t"] = 0.0
+	_practice_state["value"] = 0.0
+	if _practice_bar != null:
+		_practice_bar.value = 0.0
+	_practice_feedback.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+	_practice_feedback.text = _t("Tepat! Seduhan siap disajikan.", "Perfect! The brew is ready to serve.")
+	_practice_update_stop_label()
+
+func _practice_update_stop_label() -> void:
+	if _practice_bar_label != null:
+		_practice_bar_label.text = _t("Waktu tepat %d/%d · tekan HENTIKAN di zona hijau" % [int(_practice_state.get("hits", 0)), _practice_round_count], "Perfect timing %d/%d · press STOP in the green zone" % [int(_practice_state.get("hits", 0)), _practice_round_count])
+
+func _render_practice_hold() -> void:
+	var act := _practice_activity
+	_practice_round_count = int(act.get("rounds", 2))
+	if not _practice_state.has("hits"):
+		_practice_state["hits"] = 0
+		_practice_state["charge"] = 0.0
+		_practice_state["holding"] = false
+	_practice_bar_label = _practice_make_label("", UiScale.TYPE_BODY, true)
+	_practice_stage.add_child(_practice_bar_label)
+	var gauge := PracticeGauge.new()
+	gauge.custom_minimum_size = Vector2(0, 34)
+	gauge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gauge.zone_start = 0.55
+	gauge.zone_end = 0.85
+	gauge.show_fill = true
+	gauge.marker_color = Color(0.23, 0.14, 0.07)
+	gauge.value = float(_practice_state.get("charge", 0.0))
+	_practice_bar = gauge
+	_practice_stage.add_child(_practice_bar)
+	_practice_stage.add_child(_practice_make_label(_t("Zona hijau: 55%–85%.", "Green zone: 55%–85%."), UiScale.TYPE_CAPTION, true))
+	var hold_btn := Button.new()
+	hold_btn.text = _t("Tahan & Lepas", "Hold & Release")
+	hold_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_LG)
+	hold_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hold_btn.set_meta("skip_auto_style", true)
+	hold_btn.button_down.connect(_practice_hold_start)
+	hold_btn.button_up.connect(_practice_hold_release)
+	_style_btn(hold_btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+	_practice_stage.add_child(hold_btn)
+	_practice_buttons.append(hold_btn)
+	_practice_update_hold_label()
+
+func _practice_hold_start() -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)):
+		return
+	_practice_state["holding"] = true
+	_practice_feedback.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+	_practice_feedback.text = _t("Tahan... lepas saat isi bar memasuki zona hijau.", "Keep holding... release when the bar reaches the green zone.")
+
+func _practice_hold_release() -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)) or not bool(_practice_state.get("holding", false)):
+		return
+	_practice_state["holding"] = false
+	var charge := float(_practice_state.get("charge", 0.0))
+	if charge < 0.55 or charge > 0.85:
+		_practice_state["charge"] = 0.0
+		if _practice_bar != null:
+			_practice_bar.value = 0.0
+		_practice_feedback.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+		_practice_feedback.text = _t("Tarikannya belum pas. Coba tahan sedikit lebih lama atau lebih singkat.", "That pull was off. Hold a little longer or shorter.")
+		_play_sfx(_wav_buzz)
+		_practice_update_hold_label()
+		return
+	var hits := int(_practice_state.get("hits", 0)) + 1
+	_practice_state["hits"] = hits
+	_practice_state["charge"] = 0.0
+	if _practice_bar != null:
+		_practice_bar.value = 0.0
+	_play_sfx(_wav_coin)
+	if hits >= _practice_round_count:
+		_complete_practice_activity()
+		return
+	_practice_feedback.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+	_practice_feedback.text = _t("Licin dan rapi! Lanjut ke tarikan berikutnya.", "Smooth and neat! On to the next pull.")
+	_practice_update_hold_label()
+
+func _practice_update_hold_label() -> void:
+	if _practice_bar_label != null:
+		_practice_bar_label.text = _t("Tahan & lepas %d/%d · lepas di zona hijau" % [int(_practice_state.get("hits", 0)), _practice_round_count], "Hold & release %d/%d · release in the green zone" % [int(_practice_state.get("hits", 0)), _practice_round_count])
+
+func _render_practice_match() -> void:
+	var act := _practice_activity
+	var pairs: Array = act["pairs_en"] if _loc() == "en" else act["pairs_id"]
+	var secrets: Array = []
+	for pair in pairs:
+		secrets.append(String(pair))
+		secrets.append(String(pair))
+	_practice_state = {"finished": false, "first": -1, "matched": [], "flip_timer": 0.0, "flip_a": -1, "flip_b": -1, "secrets": secrets, "labels": secrets.duplicate(), "remaining": pairs.size()}
+	_practice_state["pair_total"] = pairs.size()
+	_practice_stage.add_child(_practice_make_label(_t("Buka dua kartu. Temukan pasangan kaus kaki yang sama.", "Turn over two cards. Find the matching sock pairs."), UiScale.TYPE_BODY, true))
+	var shuffled := _practice_shuffled(_practice_state["labels"], hash(_practice_activity_id))
+	_practice_state["labels"] = shuffled
+	_practice_state["secrets"] = shuffled.duplicate()
+	var style_by_label := {}
+	for i in range(pairs.size()):
+		style_by_label[String(pairs[i])] = i
+	var card_styles: Array = []
+	for raw_label in shuffled:
+		card_styles.append(int(style_by_label.get(String(raw_label), 0)))
+	var board := SockMatchBoardScene.new()
+	_practice_stage.add_child(board)
+	_practice_board_focus_only()
+	board.configure(shuffled, card_styles)
+	board.card_pressed.connect(_practice_match_press)
+	_practice_match_board = board
+
+func _practice_match_face_up(index: int) -> void:
+	if _practice_match_board != null and is_instance_valid(_practice_match_board):
+		_practice_match_board.call("face_up", index)
+
+func _practice_match_face_down(index: int) -> void:
+	if _practice_match_board != null and is_instance_valid(_practice_match_board):
+		_practice_match_board.call("face_down", index)
+
+func _practice_match_mark_matched(index: int) -> void:
+	if _practice_match_board != null and is_instance_valid(_practice_match_board):
+		_practice_match_board.call("mark_matched", index)
+
+func _practice_match_press(index: int) -> void:
+	if not _practice_active or bool(_practice_state.get("finished", false)):
+		return
+	if float(_practice_state.get("flip_timer", 0.0)) > 0.0:
+		return
+	var matched: Array = _practice_state.get("matched", [])
+	if index in matched:
+		return
+	var first := int(_practice_state.get("first", -1))
+	if index == first:
+		return
+	_practice_match_face_up(index)
+	_play_sfx(_wav_click)
+	if first < 0:
+		_practice_state["first"] = index
+		_practice_feedback.add_theme_color_override("font_color", Color(0.361, 0.263, 0.188))
+		_practice_feedback.text = _t("Kartu terbuka. Cari pasangan yang sama.", "Card turned. Find its matching pair.")
+		return
+	var secrets: Array = _practice_state.get("secrets", [])
+	if String(secrets[first]) == String(secrets[index]):
+		matched.append(first)
+		matched.append(index)
+		_practice_state["matched"] = matched
+		_practice_match_mark_matched(first)
+		_practice_match_mark_matched(index)
+		_practice_state["first"] = -1
+		_practice_state["remaining"] = int(_practice_state.get("remaining", 0)) - 1
+		_practice_feedback.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+		_practice_feedback.text = _t("Pasangan cocok! Sisa %d pasang." % int(_practice_state.get("remaining", 0)), "Matching pair! %d pairs to go." % int(_practice_state.get("remaining", 0)))
+		_play_sfx(_wav_coin)
+		if int(_practice_state.get("remaining", 0)) <= 0:
+			_complete_practice_activity()
+		return
+	_practice_state["flip_a"] = first
+	_practice_state["flip_b"] = index
+	_practice_state["flip_timer"] = 0.75
+	_practice_state["first"] = -1
+	_practice_feedback.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+	_practice_feedback.text = _t("Bukan pasangan. Ingat posisinya lalu coba lagi.", "Not a pair. Remember their spots and try again.")
+	_play_sfx(_wav_buzz)
+
+func _process_practice(delta: float) -> void:
+	if not _practice_active or _practice_activity.is_empty():
+		return
+	if bool(_practice_state.get("finished", false)):
+		return
+	_refresh_practice_progress()
+	match _practice_mechanic:
+		"target":
+			var timer := float(_practice_state.get("target_timer", 0.0)) + delta
+			if timer >= 0.95:
+				timer = 0.0
+				var items: Array = _practice_state.get("items", [])
+				if not items.is_empty():
+					_practice_state["target_index"] = _practice_next_target_index(int(_practice_state.get("target_index", 0)) + 1)
+					_practice_update_target_visuals()
+			_practice_state["target_timer"] = timer
+			if _practice_dust_board != null and is_instance_valid(_practice_dust_board):
+				_practice_dust_board.set_pulse(timer)
+		"stop":
+			var t := float(_practice_state.get("t", 0.0)) + delta * 0.75
+			_practice_state["t"] = t
+			var phase := fmod(t, 2.0)
+			var value := phase if phase <= 1.0 else 2.0 - phase
+			_practice_state["value"] = value
+			if _practice_bar != null:
+				_practice_bar.value = value
+		"hold":
+			if bool(_practice_state.get("holding", false)):
+				var charge := minf(1.0, float(_practice_state.get("charge", 0.0)) + delta * 0.70)
+				_practice_state["charge"] = charge
+				if _practice_bar != null:
+					_practice_bar.value = charge
+				if charge >= 0.96:
+					_practice_state["holding"] = false
+					_practice_state["charge"] = 0.0
+					if _practice_bar != null:
+						_practice_bar.value = 0.0
+					_practice_feedback.add_theme_color_override("font_color", Color(0.55, 0.20, 0.12))
+					_practice_feedback.text = _t("Terlalu lama menahan. Lepas saat bar di zona hijau.", "Held too long. Release while the bar is in the green zone.")
+					_play_sfx(_wav_buzz)
+		"match":
+			var flip_timer := float(_practice_state.get("flip_timer", 0.0))
+			if flip_timer > 0.0:
+				flip_timer = maxf(0.0, flip_timer - delta)
+				_practice_state["flip_timer"] = flip_timer
+				if flip_timer <= 0.0:
+					_practice_match_face_down(int(_practice_state.get("flip_a", -1)))
+					_practice_match_face_down(int(_practice_state.get("flip_b", -1)))
+					_practice_state["flip_a"] = -1
+					_practice_state["flip_b"] = -1
+
+func _complete_practice_activity() -> void:
+	if bool(_practice_state.get("finished", false)):
+		return
+	_practice_state["finished"] = true
+	_refresh_practice_progress()
+	var res := HomeActivities.record_result(_save, _practice_activity_id, true, _today_date_str())
+	_practice_quick_clear_stage()
+	var rewarded := bool(res.get("rewarded", false))
+	_live_track("practice_completed", {
+		"activity": _practice_activity_id,
+		"skill": String(res.get("skill", "")),
+		"rewarded": rewarded,
+		"day": int(_save.get("day", 1)),
+	})
+	if rewarded:
+		_save = res["save"]
+		_save = Settings.append_daily_log(_save, {
+			"day": int(_save.get("day", 1)),
+			"kind": "practice",
+			"title_id": "Latihan: " + String(_practice_activity.get("title_id", "")),
+			"title_en": "Practice: " + String(_practice_activity.get("title_en", "")),
+			"delta_rp": 0,
+		})
+		SaveStore.save_to_slot(_save, _active_slot)
+		_play_sfx(_wav_fanfare)
+		var skill_name := _practice_skill_name(String(res.get("skill", "")))
+		var success_lbl := _practice_make_label(_t("Latihan selesai!\n+%d XP %s · +%d Semangat" % [int(res.get("reward_skill_xp", 0)), skill_name, int(res.get("reward_mood", 0))], "Practice complete!\n+%d %s XP · +%d Mood" % [int(res.get("reward_skill_xp", 0)), skill_name, int(res.get("reward_mood", 0))]), UiScale.TYPE_SUBHEAD, true)
+		success_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+		_practice_stage.add_child(success_lbl)
+		var note := _practice_make_label(_t("Keahlian ini akan terpakai saat shift nanti. Hadiah latihan ini sudah diambil untuk hari ini.", "This skill will serve you in upcoming shifts. Today's reward for this exercise has been collected."), UiScale.TYPE_BODY, true)
+		_practice_stage.add_child(note)
+		_practice_feedback.text = ""
+	else:
+		_play_sfx(_wav_coin)
+		var repeat_lbl := _practice_make_label(_t("Latihan selesai!\nHadiah hari ini sudah kamu ambil.", "Practice complete!\nYou already collected today's reward."), UiScale.TYPE_SUBHEAD, true)
+		repeat_lbl.add_theme_color_override("font_color", Color(0.129, 0.431, 0.263))
+		_practice_stage.add_child(repeat_lbl)
+		var repeat_note := _practice_make_label(_t("Latihan ulang tetap boleh untuk mengasah ingatan. Besok hadiahnya tersedia lagi.", "You can replay any time for extra practice. The reward returns tomorrow."), UiScale.TYPE_BODY, true)
+		_practice_stage.add_child(repeat_note)
+		_practice_feedback.text = ""
+	_refresh_practice_side()
+	var done_btn := Button.new()
+	done_btn.text = _t("Selesai", "Done")
+	done_btn.custom_minimum_size = Vector2(0, UiScale.BUTTON_MD)
+	done_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	done_btn.set_meta("skip_auto_style", true)
+	_style_btn(done_btn, Color(0.129, 0.431, 0.263), Color(0.10, 0.35, 0.20), Color(1.0, 1.0, 1.0))
+	done_btn.pressed.connect(_close_practice_activity)
+	_practice_stage.add_child(done_btn)
+	_practice_buttons.append(done_btn)
+	call_deferred("_practice_focus_first")
+	call_deferred("_fit_practice_scroll_height")
 
 func _do_capture() -> void:
 	await RenderingServer.frame_post_draw

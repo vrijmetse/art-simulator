@@ -184,6 +184,16 @@ static func get_home_npcs(_tier_id: String) -> Array:
 	# Private bedroom belongs solely to the player; neighbors & fellow ARTs live outside on the street!
 	return []
 
+static func get_shift_npcs_for_profile(profile: Dictionary) -> Array:
+	var tier_id := String(profile.get("tier_id", "kamar_kos"))
+	var npcs: Array = get_shift_npcs(tier_id).duplicate(true)
+	var family: Array = profile.get("shift_family", [])
+	for i in range(mini(npcs.size(), family.size())):
+		var label: Dictionary = family[i]
+		npcs[i]["label_id"] = String(label.get("label_id", npcs[i].get("label_id", "")))
+		npcs[i]["label_en"] = String(label.get("label_en", npcs[i].get("label_en", "")))
+	return npcs
+
 static func get_street_config(tier_id: String) -> Dictionary:
 	match tier_id:
 		"cluster_elite":
@@ -213,6 +223,22 @@ static func get_street_config(tier_id: String) -> Dictionary:
 					{"id": "kakak_maya", "label_id": "Kakak Maya", "label_en": "Kakak Maya", "model_path": "res://assets/models/char_kakak.glb", "pos": Vector3(-0.1, 0.0, 1.45), "rot_y": 0.25, "anim": "Idle"},
 					{"id": "bang_ojek", "label_id": "Bang Ojek", "label_en": "Ojek Rider", "model_path": "res://assets/models/char_ojek.glb", "pos": Vector3(-3.0, 0.0, 1.55), "rot_y": 0.40, "anim": "Idle"},
 					{"id": "anak_sekolah", "label_id": "Anak Sekolah", "label_en": "Student", "model_path": "res://assets/models/char_pelajar.glb", "pos": Vector3(2.8, 0.0, 1.60), "rot_y": -0.50, "anim": "Idle"},
+				],
+			}
+		"kampung":
+			return {
+				"street_scene": "res://assets/models/kampung_gang.glb",
+				"walk_rect": Rect2(-5.2, 0.35, 10.4, 1.70),
+				"player_spawn": Vector3(-1.4, 0.0, 1.25),
+				"portal_home": Vector3(-3.9, 0.0, 0.55),
+				"portal_work": Vector3(2.9, 0.0, 0.55),
+				"street_npcs": [
+					{"id": "ibu_melati", "label_id": "Ibu Melati", "label_en": "Ibu Melati", "model_path": "res://assets/models/char_ibu.glb", "pos": Vector3(-0.18, 0.0, 1.20), "rot_y": -0.35, "anim": "Idle"},
+					{"id": "mbak_dewi", "label_id": "Mbak Dewi", "label_en": "Mbak Dewi", "model_path": "res://assets/models/char_dewi.glb", "pos": Vector3(-2.75, 0.0, 1.65), "rot_y": 0.45, "anim": "Idle"},
+					{"id": "pak_agus", "label_id": "Pak Agus", "label_en": "Pak Agus", "model_path": "res://assets/models/char_agus.glb", "pos": Vector3(5.10, 0.0, 1.45), "rot_y": -0.75, "anim": "Idle"},
+					{"id": "pak_rt", "label_id": "Pak RT", "label_en": "Pak RT", "model_path": "res://assets/models/char_pak_rt.glb", "pos": Vector3(1.55, 0.0, 1.85), "rot_y": -0.35, "anim": "Idle"},
+					{"id": "adik_bima", "label_id": "Adik Bima", "label_en": "Bima", "model_path": "res://assets/models/char_pelajar.glb", "pos": Vector3(3.35, 0.0, 1.88), "rot_y": -0.25, "anim": "Idle"},
+					{"id": "ibu_tini", "label_id": "Ibu Tini", "label_en": "Ibu Tini", "model_path": "res://assets/models/char_rina.glb", "pos": Vector3(-5.0, 0.0, 1.40), "rot_y": 0.35, "anim": "Idle"},
 				],
 			}
 		_:

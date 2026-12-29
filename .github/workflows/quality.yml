@@ -1,0 +1,65 @@
+name: Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GODOT_VERSION: 4.7.2-stable
+      GODOT_LINUX_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install display and GL dependencies for rendered QA
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1 libgl1-mesa-dri
+
+      - name: Install Godot 4.7.2
+        run: |
+          mkdir -p "$HOME/.local/bin" /tmp/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          echo "${GODOT_LINUX_SHA256}  /tmp/godot.zip" | sha256sum -c -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          GODOT_BINARY="$(find /tmp/godot -maxdepth 1 -type f -name 'Godot_v4.7.2*' | head -1)"
+          chmod +x "$GODOT_BINARY"
+          ln -sf "$GODOT_BINARY" "$HOME/.local/bin/godot4"
+          echo "GODOT_BIN=$HOME/.local/bin/godot4" >> "$GITHUB_ENV"
+
+      - name: Install Node dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Import Godot resources
+        run: godot4 --headless --path godot --import
+
+      - name: Run full offline quality gate
+        run: python3 scripts/qa_gate.py --skip-live-web --skip-vision --report qa-scorecard.json
+
+      - name: Upload quality scorecard
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-scorecard
+          path: qa-scorecard.json
+          if-no-files-found: ignore

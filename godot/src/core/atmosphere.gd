@@ -69,15 +69,19 @@ static func clamp_world_prompt_pos(scr_pos: Vector2, prompt_size: Vector2, vp_si
 static func should_show_keyboard_hints(viewport_size: Vector2, is_touch: bool, is_mobile_os: bool = false) -> bool:
 	return not should_show_virtual_joystick(viewport_size, is_touch, is_mobile_os)
 
-static func format_action_prompt(action_label: String, locale: String = "id", show_key_hint: bool = true) -> String:
-	if show_key_hint:
-		return "[E] %s" % action_label
-	return ("%s: %s" % ["Tap" if locale == "en" else "Ketuk", action_label])
+static func format_action_prompt(action_label: String, locale: String = "id", show_key_hint: bool = true, input_mode: String = "keyboard") -> String:
+	if input_mode == "gamepad":
+		return "[A] %s" % action_label
+	if input_mode == "touch" or not show_key_hint:
+		return ("%s: %s" % ["Tap" if locale == "en" else "Ketuk", action_label])
+	return "[E] %s" % action_label
 
-static func format_tasks_hint(locale: String = "id", show_key_hint: bool = true) -> String:
-	if show_key_hint:
-		return "How: walk to green ring & press [E]" if locale == "en" else "Cara: dekati lingkaran hijau & tekan [E]"
-	return "How: walk to green ring & tap action" if locale == "en" else "Cara: dekati lingkaran hijau lalu ketuk aksi"
+static func format_tasks_hint(locale: String = "id", show_key_hint: bool = true, input_mode: String = "keyboard") -> String:
+	if input_mode == "gamepad":
+		return "How: walk to green ring & press [A]" if locale == "en" else "Cara: dekati lingkaran hijau & tekan [A]"
+	if input_mode == "touch" or not show_key_hint:
+		return "How: walk to green ring & tap action" if locale == "en" else "Cara: dekati lingkaran hijau lalu ketuk aksi"
+	return "How: walk to green ring & press [E]" if locale == "en" else "Cara: dekati lingkaran hijau & tekan [E]"
 
 static func get_camera_offset(world_mode: String) -> Vector3:
 	return Vector3(2.65, 2.65, 3.45) if world_mode == "street" else Vector3(2.62, 2.58, 2.94)
@@ -190,8 +194,22 @@ static func apply_lighting(sun: DirectionalLight3D, bounce: DirectionalLight3D, 
 				sky_mat.ground_horizon_color = g_horizon
 				sky_mat.ground_bottom_color = g_bottom
 			else:
-				sky_mat.ground_horizon_color = g_horizon.lerp(Color(0.72, 0.78, 0.84), 0.22)
-				sky_mat.ground_bottom_color = g_bottom.lerp(Color(0.24, 0.34, 0.22), 0.25)
+				# Interior stages sit on a finished studio backdrop, not a grass void.
+				# Match the charcoal ground configured in main_game.tscn while keeping
+				# phase and weather variation alive.
+				var studio_horizon := Color(0.24, 0.22, 0.20)
+				var studio_bottom := Color(0.11, 0.10, 0.12)
+				if phase == "sore":
+					studio_horizon = Color(0.28, 0.21, 0.19)
+					studio_bottom = Color(0.12, 0.09, 0.10)
+				elif phase == "malam":
+					studio_horizon = Color(0.09, 0.11, 0.16)
+					studio_bottom = Color(0.04, 0.06, 0.09)
+				if weather == "hujan":
+					studio_horizon = studio_horizon.lerp(Color(0.20, 0.22, 0.24), 0.35)
+					studio_bottom = studio_bottom.lerp(Color(0.08, 0.10, 0.12), 0.35)
+				sky_mat.ground_horizon_color = studio_horizon
+				sky_mat.ground_bottom_color = studio_bottom
 
 static func get_room_lights_config(phase: String) -> Array:
 	var warm := 0.48
@@ -228,7 +246,7 @@ static func sync_stage_lights(stage_root: Node, world_mode: String, phase: Strin
 		holder.name = "_WarmStageLights"
 		stage_root.add_child(holder)
 	var cfgs: Array = []
-	if world_mode == "home" or world_mode == "shift":
+	if world_mode == "home" or world_mode == "shift" or world_mode == "warung":
 		cfgs = get_room_lights_config(phase)
 	elif world_mode == "street":
 		cfgs = get_street_lights_config(phase)
